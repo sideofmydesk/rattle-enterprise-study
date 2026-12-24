@@ -1,0 +1,17 @@
+INFO: Invocation ID: 2fa9047e-fca1-4ade-ac9f-295ef878ff0d
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //step2:hello (0 packages loaded, 0 targets configured)
+Analyzing: target //step2:hello (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //step2:hello (0 packages loaded, 0 targets configured).
+INFO: Found 1 target...
+Target //step2:hello up-to-date:
+  bazel-bin/step2/hello
+INFO: Elapsed time: 0.619s, Critical Path: 0.01s
+INFO: 1 process: 1 internal.
+INFO: Build completed successfully, 1 total action
+INFO: Running command line: bazel-bin/step2/hello
+Hello, Rattle!
+max(3, 7) = 7

@@ -1,0 +1,353 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+pub mod Properties
+
+from Rattle.core.specs.Lemmas.Auto use auto, with_elements
+from Rattle.recon.crate.needs use hit_at-index-requires-goal, hit_at-returns-goal, hit_at-returns-then-hk-h-goal, led_hit_at-index-requires-goal, led_hit_at-returns-goal, led_hit_at-returns-then-hk-h-goal,
+  ref_count_ix-loop-j-preserved-goal, ref_count_ix-returns-goal, in_ledger_ix-loop-j-preserved-goal, in_ledger_ix-returns-goal, in_ledger_ix-returns-then-led_hit_at-goal
+from Rattle.recon.specs use all_ok_n, drop_lines, hk_list, hkey, hkey_from, st_list, starts, byte, cents_n, cents_of, class_of, classes_n, digits_from, has, in_ledger_n, index_of, lines_n, parse_num, past, ref_count_n, ref_of, row_ok, run_len, same, upto
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, Some, cond, eqb, false, length, not, refl, true, ℕ, ◌&&◌, ◌+◌, ◌-◌, ◌<◌, ◌≡◌, ◌≤◌, ◌||◌, ◌∷◌, []
+from native.List use drop, drop-drop, get_or, drop-eq-get_or-cons, drop_of_length-le, get_elem?, get_elem?-eq-get_or, length-drop
+from std.List use append-nil, append_assoc
+from std.Path use ap
+
+-- A field that isn't empty is read by `digits_from 0`.
+pub parse_num-nonempty : (xs : List ℕ) → zero < length xs → parse_num xs ≡ digits_from zero xs
+parse_num-nonempty [] h = absurd omega
+parse_num-nonempty (x ∷ xs) h = refl
+
+-- An element found by index heads the list dropped to that index.
+pub drop-elem : (l : List ℕ) (j v : ℕ) → get_elem? l j ≡ Some v → drop j l ≡ v ∷ drop (suc j) l
+drop-elem [] j v h = absurd (grind (h))
+drop-elem (x ∷ xs) zero v h = grind (h)
+drop-elem (x ∷ xs) (suc j) v h = drop-elem xs j v h
+
+-- Each counted walk, unfolded once at a count that isn't written as `suc`, and at zero.
+pub run_len-step : (k : ℕ) (r : List ℕ) (c : ℕ) → zero < c
+  → run_len k r c ≡ cond (has 10 r && eqb (byte r 0) k) (suc (index_of 10 r) + run_len k (past 10 r) (c - 1)) 0
+run_len-step k r zero h = absurd omega
+run_len-step k r (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub run_len-none : (k : ℕ) (r : List ℕ) (c : ℕ) → c ≡ zero → run_len k r c ≡ 0
+run_len-none k r zero h = refl
+run_len-none k r (suc c) h = absurd omega
+
+pub lines_n-step : (s : List ℕ) (c : ℕ) → zero < c
+  → lines_n s c ≡ cond (has 10 s) (suc (lines_n (past 10 s) (c - 1))) 0
+lines_n-step s zero h = absurd omega
+lines_n-step s (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub lines_n-none : (s : List ℕ) (c : ℕ) → c ≡ zero → lines_n s c ≡ 0
+lines_n-none s zero h = refl
+lines_n-none s (suc c) h = absurd omega
+
+pub all_ok_n-step : (k : ℕ) (s : List ℕ) (c : ℕ) → zero < c
+  → all_ok_n k s c ≡ (not (has 10 s) || (row_ok k (upto 10 s) && all_ok_n k (past 10 s) (c - 1)))
+all_ok_n-step k s zero h = absurd omega
+all_ok_n-step k s (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub all_ok_n-none : (k : ℕ) (s : List ℕ) (c : ℕ) → c ≡ zero → all_ok_n k s c ≡ false
+all_ok_n-none k s zero h = refl
+all_ok_n-none k s (suc c) h = absurd omega
+
+pub cents_n-step : (s : List ℕ) (c : ℕ) → zero < c
+  → cents_n s c ≡ cond (has 10 s) (cond (row_ok 80 (upto 10 s)) (cents_of (upto 10 s)) 0 + cents_n (past 10 s) (c - 1)) 0
+cents_n-step s zero h = absurd omega
+cents_n-step s (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub cents_n-none : (s : List ℕ) (c : ℕ) → c ≡ zero → cents_n s c ≡ 0
+cents_n-none s zero h = refl
+cents_n-none s (suc c) h = absurd omega
+
+pub ref_count_n-step : (ref s : List ℕ) (c : ℕ) → zero < c
+  → ref_count_n ref s c ≡ cond (has 10 s) (cond (row_ok 80 (upto 10 s) && same ref (ref_of (upto 10 s))) 1 0 + ref_count_n ref (past 10 s) (c - 1)) 0
+ref_count_n-step ref s zero h = absurd omega
+ref_count_n-step ref s (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub ref_count_n-none : (ref s : List ℕ) (c : ℕ) → c ≡ zero → ref_count_n ref s c ≡ 0
+ref_count_n-none ref s zero h = refl
+ref_count_n-none ref s (suc c) h = absurd omega
+
+pub in_ledger_n-step : (ref : List ℕ) (m : ℕ) (s : List ℕ) (c : ℕ) → zero < c
+  → in_ledger_n ref m s c ≡ (has 10 s && ((same ref (ref_of (upto 10 s)) && eqb m (cents_of (upto 10 s))) || in_ledger_n ref m (past 10 s) (c - 1)))
+in_ledger_n-step ref m s zero h = absurd omega
+in_ledger_n-step ref m s (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub in_ledger_n-none : (ref : List ℕ) (m : ℕ) (s : List ℕ) (c : ℕ) → c ≡ zero → in_ledger_n ref m s c ≡ false
+in_ledger_n-none ref m s zero h = refl
+in_ledger_n-none ref m s (suc c) h = absurd omega
+
+pub classes_n-step : (s prows led : List ℕ) (c : ℕ) → zero < c
+  → classes_n s prows led c ≡ cond (has 10 s) (class_of (upto 10 s) prows led ∷ classes_n (past 10 s) prows led (c - 1)) []
+classes_n-step s prows led zero h = absurd omega
+classes_n-step s prows led (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub classes_n-none : (s prows led : List ℕ) (c : ℕ) → c ≡ zero → classes_n s prows led c ≡ []
+classes_n-none s prows led zero h = refl
+classes_n-none s prows led (suc c) h = absurd omega
+
+-- The index of a byte is at most the length, and what follows a found byte is shorter.
+pub index_of-le : (b : ℕ) (xs : List ℕ) → index_of b xs ≤ length xs
+index_of-le b [] = omega
+index_of-le b (x ∷ xs) = let ih = index_of-le b xs in grind (ih)
+
+pub past-length : (b : ℕ) (xs : List ℕ) → has b xs ≡ true → length (past b xs) + suc (index_of b xs) ≡ length xs
+past-length b xs h = let d = length-drop (suc (index_of b xs)) xs in grind (d, h)
+
+pub drop-shorter : (e : ℕ) (r : List ℕ) → e < length r → length (drop (e + 1) r) + (e + 1) ≡ length r
+drop-shorter e r h = let d = length-drop (e + 1) r in grind (d, h)
+
+-- Parse once (Edition 5 gap fix): the index built in one pass agrees with the spec's walk.
+pub st_list-step : (s : List ℕ) (o c : ℕ) → zero < c
+  → st_list s o c ≡ cond (has 10 s) (o ∷ st_list (past 10 s) (o + index_of 10 s + 1) (c - 1)) []
+st_list-step s o zero h = absurd omega
+st_list-step s o (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub st_list-none : (s : List ℕ) (o c : ℕ) → c ≡ zero → st_list s o c ≡ []
+st_list-none s o zero h = refl
+st_list-none s o (suc c) h = absurd omega
+
+pub hk_list-step : (s : List ℕ) (c : ℕ) → zero < c
+  → hk_list s c ≡ cond (has 10 s) (hkey (ref_of (upto 10 s)) ∷ hk_list (past 10 s) (c - 1)) []
+hk_list-step s zero h = absurd omega
+hk_list-step s (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub hk_list-none : (s : List ℕ) (c : ℕ) → c ≡ zero → hk_list s c ≡ []
+hk_list-none s zero h = refl
+hk_list-none s (suc c) h = absurd omega
+
+-- Taking one more line off.
+pub drop_lines-next : (s : List ℕ) (j : ℕ) → drop_lines s (suc j) ≡ past 10 (drop_lines s j)
+drop_lines-next s zero = refl
+drop_lines-next s (suc j) = drop_lines-next (past 10 s) j
+
+-- The index lists have one entry per line.
+pub st_list-length : (s : List ℕ) (o n : ℕ) → length (st_list s o n) ≡ lines_n s n
+st_list-length s o zero = refl
+st_list-length s o (suc n) = grind (st_list-length (past 10 s) (o + index_of 10 s + 1) n)
+
+pub hk_list-length : (s : List ℕ) (n : ℕ) → length (hk_list s n) ≡ lines_n s n
+hk_list-length s zero = refl
+hk_list-length s (suc n) = grind (hk_list-length (past 10 s) n)
+
+pub lines_n-le : (s : List ℕ) (n : ℕ) → lines_n s n ≤ length s
+lines_n-le s zero = omega
+lines_n-le s (suc n) =
+  let ih = lines_n-le (past 10 s) n in
+  let pl : has 10 s ≡ true → length (past 10 s) + suc (index_of 10 s) ≡ length s = past-length 10 s in
+  grind (ih, pl)
+
+-- Line j of the index is where line j starts, it has an LF, and its hash is its ref's.
+pub st_list-at : (S s : List ℕ) (o n j : ℕ) → drop o S ≡ s → j < length (st_list s o n)
+  → drop (get_or (st_list s o n) j 0) S ≡ drop_lines s j
+st_list-at S s o zero j e h = absurd (grind_qf (h))
+st_list-at S s o (suc n) zero e h = grind (e, h)
+st_list-at S s o (suc n) (suc j) e h =
+  let e2 : has 10 s ≡ true → drop (o + index_of 10 s + 1) S ≡ past 10 s = λ hh. grind (e, drop-drop (suc (index_of 10 s)) o S) in
+  let ih : has 10 s ≡ true → j < length (st_list (past 10 s) (o + index_of 10 s + 1) n)
+      → drop (get_or (st_list (past 10 s) (o + index_of 10 s + 1) n) j 0) S ≡ drop_lines (past 10 s) j
+      = λ hh hj. st_list-at S (past 10 s) (o + index_of 10 s + 1) n j (e2 hh) hj in
+  grind (ih, h)
+
+pub st_list-below : (s : List ℕ) (o n j L : ℕ) → o + length s ≡ L → j < length (st_list s o n)
+  → get_or (st_list s o n) j 0 < L
+st_list-below s o zero j L e h = absurd (grind_qf (h))
+st_list-below s o (suc n) zero L e h = grind (e, h)
+st_list-below s o (suc n) (suc j) L e h =
+  let pl : has 10 s ≡ true → length (past 10 s) + suc (index_of 10 s) ≡ length s = past-length 10 s in
+  let ih : has 10 s ≡ true → j < length (st_list (past 10 s) (o + index_of 10 s + 1) n)
+      → get_or (st_list (past 10 s) (o + index_of 10 s + 1) n) j 0 < L
+      = λ hh hj. st_list-below (past 10 s) (o + index_of 10 s + 1) n j L (omega (e, pl hh)) hj in
+  grind (ih, h)
+
+pub st_list-has : (s : List ℕ) (o n j : ℕ) → j < length (st_list s o n) → has 10 (drop_lines s j) ≡ true
+st_list-has s o zero j h = absurd (grind_qf (h))
+st_list-has s o (suc n) zero h = grind (h)
+st_list-has s o (suc n) (suc j) h =
+  let ih : has 10 s ≡ true → j < length (st_list (past 10 s) (o + index_of 10 s + 1) n) → has 10 (drop_lines (past 10 s) j) ≡ true
+      = λ hh hj. st_list-has (past 10 s) (o + index_of 10 s + 1) n j hj in
+  grind (ih, h)
+
+pub hk_list-at : (s : List ℕ) (n j : ℕ) → j < length (hk_list s n)
+  → get_or (hk_list s n) j 0 ≡ hkey (ref_of (upto 10 (drop_lines s j)))
+hk_list-at s zero j h = absurd (grind_qf (h))
+hk_list-at s (suc n) zero h = grind (h)
+hk_list-at s (suc n) (suc j) h =
+  let ih : has 10 s ≡ true → j < length (hk_list (past 10 s) n)
+      → get_or (hk_list (past 10 s) n) j 0 ≡ hkey (ref_of (upto 10 (drop_lines (past 10 s) j)))
+      = λ hh hj. hk_list-at (past 10 s) n j hj in
+  grind (ih, h)
+
+-- Once the lines run out before the count does, what is left has no LF.
+pub lines_n-end : (s : List ℕ) (n : ℕ) → lines_n s n < n → has 10 (drop_lines s (lines_n s n)) ≡ false
+lines_n-end s zero h = absurd omega
+lines_n-end s (suc n) h =
+  let ih : has 10 s ≡ true → lines_n (past 10 s) n < n → has 10 (drop_lines (past 10 s) (lines_n (past 10 s) n)) ≡ false
+      = λ hh hl. lines_n-end (past 10 s) n hl in
+  grind (ih, h)
+
+-- Equal refs have equal hashes, so a hash that differs rules a line out.
+pub starts-eq : (a b : List ℕ) → length a ≡ length b → starts a b ≡ true → a ≡ b
+starts-eq [] [] l h = refl
+starts-eq [] (y ∷ ys) l h = absurd (grind_qf (l))
+starts-eq (x ∷ xs) [] l h = absurd (grind_qf (h))
+starts-eq (x ∷ xs) (y ∷ ys) l h = grind (starts-eq xs ys (grind (l)) (grind (h)))
+
+pub same-hkey : (a b : List ℕ) → same a b ≡ true → hkey a ≡ hkey b
+same-hkey a b h = let e : a ≡ b = starts-eq a b (grind (h)) (grind (h)) in ap hkey e
+
+-- An element found by index is inside the list, and is its `get_or`.
+pub elem-lt : (l : List ℕ) (j v : ℕ) → get_elem? l j ≡ Some v → j < length l
+elem-lt [] j v h = absurd (grind (h))
+elem-lt (x ∷ xs) zero v h = omega
+elem-lt (x ∷ xs) (suc j) v h = let ih = elem-lt xs j v h in omega (ih)
+
+pub elem-at : (l : List ℕ) (j v : ℕ) → get_elem? l j ≡ Some v → get_or l j 0 ≡ v
+elem-at [] j v h = absurd (grind (h))
+elem-at (x ∷ xs) zero v h = grind (h)
+elem-at (x ∷ xs) (suc j) v h = elem-at xs j v h
+
+-- The same facts, in the form the index loops know them: element j of the index, found by `get_elem?`.
+pub ix-length : (s st : List ℕ) → st ≡ st_list s 0 (suc (length s)) → length st ≤ length s
+ix-length s st e = grind (e, st_list-length s 0 (suc (length s)), lines_n-le s (suc (length s)))
+
+pub ix-hk-length : (s st hk : List ℕ) → st ≡ st_list s 0 (suc (length s)) → hk ≡ hk_list s (suc (length s)) → length hk ≡ length st
+ix-hk-length s st hk e1 e2 = grind (e1, e2, st_list-length s 0 (suc (length s)), hk_list-length s (suc (length s)))
+
+pub ix-end : (s st : List ℕ) → st ≡ st_list s 0 (suc (length s)) → has 10 (drop_lines s (length st)) ≡ false
+ix-end s st e =
+  let l1 = st_list-length s 0 (suc (length s)) in
+  let l2 = lines_n-le s (suc (length s)) in
+  grind (e, l1, lines_n-end s (suc (length s)) (omega (l2)))
+
+pub ix-below : (s st : List ℕ) → st ≡ st_list s 0 (suc (length s)) → (j v : ℕ) → get_elem? st j ≡ Some v → v < length s
+ix-below s st e j v g =
+  let jl : j < length st = elem-lt st j v g in
+  let at : get_or st j 0 ≡ v = elem-at st j v g in
+  grind (at, st_list-below s 0 (suc (length s)) j (length s) (omega) (grind (e, jl)), e)
+
+pub ix-drop : (s st : List ℕ) → st ≡ st_list s 0 (suc (length s)) → (j v : ℕ) → get_elem? st j ≡ Some v → drop v s ≡ drop_lines s j
+ix-drop s st e j v g =
+  let jl : j < length st = elem-lt st j v g in
+  let at : get_or st j 0 ≡ v = elem-at st j v g in
+  grind (at, e, st_list-at s s 0 (suc (length s)) j refl (grind (e, jl)))
+
+pub ix-has : (s st : List ℕ) → st ≡ st_list s 0 (suc (length s)) → (j v : ℕ) → get_elem? st j ≡ Some v → has 10 (drop_lines s j) ≡ true
+ix-has s st e j v g =
+  let jl : j < length st = elem-lt st j v g in
+  st_list-has s 0 (suc (length s)) j (grind (e, jl))
+
+pub ix-hk : (s hk : List ℕ) → hk ≡ hk_list s (suc (length s)) → (j v : ℕ) → get_elem? hk j ≡ Some v
+  → v ≡ hkey (ref_of (upto 10 (drop_lines s j)))
+ix-hk s hk e j v g =
+  let jl : j < length hk = elem-lt hk j v g in
+  let at : get_or hk j 0 ≡ v = elem-at hk j v g in
+  grind (at, e, hk_list-at s (suc (length s)) j (grind (e, jl)))
+
+pub ruleset default_tactic = (auto, with_elements, append-nil, append_assoc,
+  parse_num-nonempty, drop-eq-get_or-cons, drop_of_length-le, drop-elem,
+  get_elem?-eq-get_or, index_of-le, past-length, drop-shorter,
+  run_len-step, run_len-none, lines_n-step, lines_n-none, all_ok_n-step, all_ok_n-none, cents_n-step, cents_n-none, ref_count_n-step, ref_count_n-none, in_ledger_n-step, in_ledger_n-none, classes_n-step, classes_n-none,
+  st_list-step, st_list-none, hk_list-step, hk_list-none, drop_lines-next, st_list-length, hk_list-length, lines_n-le, lines_n-end)
+
+
+-- One step of each index loop, and its end, in terms of the spec's walk.
+pub ix-has-lt : (s st : List ℕ) → st ≡ st_list s 0 (suc (length s)) → (j : ℕ) → j < length st → has 10 (drop_lines s j) ≡ true
+ix-has-lt s st e j jl = st_list-has s 0 (suc (length s)) j (grind (e, jl))
+
+pub rc-step : (rf s st : List ℕ) → st ≡ st_list s 0 (suc (length s)) → (j : ℕ) → j < length st
+  → ref_count_n rf (drop_lines s j) (suc (length s) - j)
+    ≡ cond (row_ok 80 (upto 10 (drop_lines s j)) && same rf (ref_of (upto 10 (drop_lines s j)))) 1 0
+      + ref_count_n rf (drop_lines s (j + 1)) (suc (length s) - (j + 1))
+rc-step rf s st e j jl =
+  let hs = ix-has-lt s st e j jl in
+  let le = ix-length s st e in
+  let st1 = ref_count_n-step rf (drop_lines s j) (suc (length s) - j) (omega (le, jl)) in
+  let f : suc (length s) - j - 1 ≡ suc (length s) - (j + 1) = omega in
+  let n1 : drop_lines s (j + 1) ≡ past 10 (drop_lines s j) = grind (drop_lines-next s j) in
+  grind (hs, st1, f, n1)
+
+pub il-step : (rf : List ℕ) (c : ℕ) (s st : List ℕ) → st ≡ st_list s 0 (suc (length s)) → (j : ℕ) → j < length st
+  → in_ledger_n rf c (drop_lines s j) (suc (length s) - j)
+    ≡ ((same rf (ref_of (upto 10 (drop_lines s j))) && eqb c (cents_of (upto 10 (drop_lines s j))))
+      || in_ledger_n rf c (drop_lines s (j + 1)) (suc (length s) - (j + 1)))
+il-step rf c s st e j jl =
+  let hs = ix-has-lt s st e j jl in
+  let le = ix-length s st e in
+  let st1 = in_ledger_n-step rf c (drop_lines s j) (suc (length s) - j) (omega (le, jl)) in
+  let f : suc (length s) - j - 1 ≡ suc (length s) - (j + 1) = omega in
+  let n1 : drop_lines s (j + 1) ≡ past 10 (drop_lines s j) = grind (drop_lines-next s j) in
+  grind (hs, st1, f, n1)
+
+pub rc-end : (rf s st : List ℕ) → st ≡ st_list s 0 (suc (length s)) → ref_count_n rf (drop_lines s (length st)) (suc (length s) - length st) ≡ 0
+rc-end rf s st e =
+  let le = ix-length s st e in
+  let st1 = ref_count_n-step rf (drop_lines s (length st)) (suc (length s) - length st) (omega (le)) in
+  grind (ix-end s st e, st1)
+
+pub il-end : (rf : List ℕ) (c : ℕ) (s st : List ℕ) → st ≡ st_list s 0 (suc (length s)) → in_ledger_n rf c (drop_lines s (length st)) (suc (length s) - length st) ≡ false
+il-end rf c s st e =
+  let le = ix-length s st e in
+  let st1 = in_ledger_n-step rf c (drop_lines s (length st)) (suc (length s) - length st) (omega (le)) in
+  grind (ix-end s st e, st1)
+
+-- The goals, with these facts at this call's lists.
+pub hit_at-index-requires {𝓁} : hit_at-index-requires-goal {𝓁}
+hit_at-index-requires known =
+  let st-eq : known.args.st.now ≡ st_list known.args.s.now 0 (suc (length known.args.s.now)) = grind_qf in
+  grind (ix-below known.args.s.now known.args.st.now st-eq known.args.j known.element-st.value known.element-st.is)
+
+pub hit_at-returns-then-hk-h {𝓁} : hit_at-returns-then-hk-h-goal {𝓁}
+hit_at-returns-then-hk-h known =
+  let hk-eq : known.args.hk.now ≡ hk_list known.args.s.now (suc (length known.args.s.now)) = grind_qf in
+  let at = ix-hk known.args.s.now known.args.hk.now hk-eq known.args.j known.element-hk.value known.element-hk.is in
+  grind (at, same-hkey known.args.rf.now (ref_of (upto 10 (drop_lines known.args.s.now known.args.j))))
+
+pub hit_at-returns {𝓁} : hit_at-returns-goal {𝓁}
+hit_at-returns known =
+  let st-eq : known.args.st.now ≡ st_list known.args.s.now 0 (suc (length known.args.s.now)) = grind_qf in
+  grind (ix-drop known.args.s.now known.args.st.now st-eq known.args.j known.element-st.value known.element-st.is)
+
+pub led_hit_at-index-requires {𝓁} : led_hit_at-index-requires-goal {𝓁}
+led_hit_at-index-requires known =
+  let st-eq : known.args.st.now ≡ st_list known.args.s.now 0 (suc (length known.args.s.now)) = grind_qf in
+  grind (ix-below known.args.s.now known.args.st.now st-eq known.args.j known.element-st.value known.element-st.is)
+
+pub led_hit_at-returns-then-hk-h {𝓁} : led_hit_at-returns-then-hk-h-goal {𝓁}
+led_hit_at-returns-then-hk-h known =
+  let hk-eq : known.args.hk.now ≡ hk_list known.args.s.now (suc (length known.args.s.now)) = grind_qf in
+  let at = ix-hk known.args.s.now known.args.hk.now hk-eq known.args.j known.element-hk.value known.element-hk.is in
+  grind (at, same-hkey known.args.rf.now (ref_of (upto 10 (drop_lines known.args.s.now known.args.j))))
+
+pub led_hit_at-returns {𝓁} : led_hit_at-returns-goal {𝓁}
+led_hit_at-returns known =
+  let st-eq : known.args.st.now ≡ st_list known.args.s.now 0 (suc (length known.args.s.now)) = grind_qf in
+  grind (ix-drop known.args.s.now known.args.st.now st-eq known.args.j known.element-st.value known.element-st.is)
+
+pub ref_count_ix-loop-j-preserved {𝓁} : ref_count_ix-loop-j-preserved-goal {𝓁}
+ref_count_ix-loop-j-preserved known =
+  let st-eq : known.args.st.now ≡ st_list known.args.s.now 0 (suc (length known.args.s.now)) = grind_qf in
+  grind (rc-step known.args.rf.now known.args.s.now known.args.st.now st-eq known.loop-j.j (grind_qf))
+
+pub ref_count_ix-returns {𝓁} : ref_count_ix-returns-goal {𝓁}
+ref_count_ix-returns known =
+  let st-eq : known.args.st.now ≡ st_list known.args.s.now 0 (suc (length known.args.s.now)) = grind_qf in
+  let j-eq : known.loop-j.j ≡ length known.args.st.now = grind_qf in
+  grind (rc-end known.args.rf.now known.args.s.now known.args.st.now st-eq, j-eq)
+
+pub in_ledger_ix-loop-j-preserved {𝓁} : in_ledger_ix-loop-j-preserved-goal {𝓁}
+in_ledger_ix-loop-j-preserved known =
+  let st-eq : known.args.st.now ≡ st_list known.args.s.now 0 (suc (length known.args.s.now)) = grind_qf in
+  grind (il-step known.args.rf.now known.args.cents known.args.s.now known.args.st.now st-eq known.loop-j.j (grind_qf))
+
+pub in_ledger_ix-returns-then-led_hit_at {𝓁} : in_ledger_ix-returns-then-led_hit_at-goal {𝓁}
+in_ledger_ix-returns-then-led_hit_at known =
+  let st-eq : known.args.st.now ≡ st_list known.args.s.now 0 (suc (length known.args.s.now)) = grind_qf in
+  grind (il-step known.args.rf.now known.args.cents known.args.s.now known.args.st.now st-eq known.loop-j.j (grind_qf))
+
+pub in_ledger_ix-returns {𝓁} : in_ledger_ix-returns-goal {𝓁}
+in_ledger_ix-returns known =
+  let st-eq : known.args.st.now ≡ st_list known.args.s.now 0 (suc (length known.args.s.now)) = grind_qf in
+  let j-eq : known.loop-j.j ≡ length known.args.st.now = grind_qf in
+  grind (il-end known.args.rf.now known.args.cents known.args.s.now known.args.st.now st-eq, j-eq)

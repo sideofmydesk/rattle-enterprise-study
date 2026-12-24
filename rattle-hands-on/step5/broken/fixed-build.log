@@ -1,0 +1,14 @@
+INFO: Invocation ID: 53bef472-66b1-4269-8534-68b5e9620fa0
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //step5/broken:broken (0 packages loaded, 0 targets configured)
+Analyzing: target //step5/broken:broken (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //step5/broken:broken (0 packages loaded, 0 targets configured).
+INFO: Found 1 target...
+Target //step5/broken:broken up-to-date:
+  bazel-bin/step5/broken/broken
+INFO: Elapsed time: 0.201s, Critical Path: 0.01s
+INFO: 4 processes: 3 action cache hit, 3 disk cache hit, 1 internal.
+INFO: Build completed successfully, 4 total actions

@@ -1,0 +1,347 @@
+//! jwt-claims-check: reads a policy line and a claims line (see specs/Lib.antt), prints
+//! `allow` and exits 0, or prints `deny N` and exits with the verdict N.
+
+#![targets("x86_64-linux")]
+
+use std::io::Read;
+
+/// Where the first b is in xs, or the length of xs.
+#[total]
+fn index_of(b: u8, xs: &[u8]) -> usize
+    ensures exact { result ≡ specs.index_of b xs.now }
+    ensures bounded { result ≤ length xs.now }
+{
+    let mut i: usize = 0;
+    for &x in xs {
+        if x == b {
+            return i;
+        }
+        i += 1;
+    }
+    i
+}
+
+#[total]
+fn has(b: u8, xs: &[u8]) -> bool
+    ensures { result ≡ specs.has b xs.now }
+{
+    index_of(b, xs) < xs.len()
+}
+
+/// The bytes before the first b.
+#[total]
+fn upto(b: u8, xs: &[u8]) -> &[u8]
+    ensures { result.now ≡ specs.upto b xs.now }
+{
+    &xs[..index_of(b, xs)]
+}
+
+/// The bytes after the first b, or none.
+#[total]
+fn past(b: u8, xs: &[u8]) -> &[u8]
+    ensures { result.now ≡ specs.past b xs.now }
+{
+    let i = index_of(b, xs);
+    if i < xs.len() {
+        &xs[i + 1..]
+    } else {
+        &xs[xs.len()..]
+    }
+}
+
+/// Does f start with k?
+#[total]
+fn starts(k: &[u8], f: &[u8]) -> bool
+    ensures { result ≡ specs.starts k.now f.now }
+{
+    let mut i: usize = 0;
+    for &x in k {
+        if i >= f.len() || f[i] != x {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
+#[total]
+fn same(a: &[u8], b: &[u8]) -> bool
+    ensures { result ≡ specs.same a.now b.now }
+{
+    a.len() == b.len() && starts(a, b)
+}
+
+/// What follows the key k in f (none if f is shorter).
+#[total]
+fn val<'a>(k: &[u8], f: &'a [u8]) -> &'a [u8]
+    ensures { result.now ≡ specs.val k.now f.now }
+{
+    if k.len() <= f.len() {
+        &f[k.len()..]
+    } else {
+        &f[f.len()..]
+    }
+}
+
+#[total]
+fn is_tok(b: u8) -> bool
+    ensures { result ≡ specs.is_tok b }
+{
+    (b >= b'0' && b <= b'9') || (b >= b'A' && b <= b'Z') || (b >= b'a' && b <= b'z')
+        || b == b'.' || b == b'_' || b == b':' || b == b'/' || b == b'-'
+}
+
+#[total]
+fn all_tok(t: &[u8]) -> bool
+    ensures { result ≡ specs.all_tok t.now }
+{
+    for &x in t {
+        if !is_tok(x) {
+            return false;
+        }
+    }
+    true
+}
+
+#[total]
+fn tok_ok(t: &[u8]) -> bool
+    ensures { result ≡ specs.tok_ok t.now }
+{
+    t.len() > 0 && all_tok(t)
+}
+
+#[total]
+fn list_ok_n(l: &[u8], n: usize) -> bool
+    ensures { result ≡ specs.list_ok_n l.now n }
+{
+    let mut r: &[u8] = l;
+    let mut k = n;
+    'items: loop {
+        if k == 0 {
+            return false;
+        }
+        if !tok_ok(upto(b',', r)) {
+            return false;
+        }
+        if !has(b',', r) {
+            return true;
+        }
+        r = past(b',', r);
+        k -= 1;
+    }
+}
+
+/// A comma-separated list of one or more tokens.
+#[total]
+fn list_ok(l: &[u8]) -> bool
+    ensures { result ≡ specs.list_ok l.now }
+{
+    list_ok_n(l, l.len() + 1)
+}
+
+#[total]
+fn in_list_n(t: &[u8], l: &[u8], n: usize) -> bool
+    ensures { result ≡ specs.in_list_n t.now l.now n }
+{
+    let mut r: &[u8] = l;
+    let mut k = n;
+    'items: loop {
+        if k == 0 {
+            return false;
+        }
+        if same(t, upto(b',', r)) {
+            return true;
+        }
+        if !has(b',', r) {
+            return false;
+        }
+        r = past(b',', r);
+        k -= 1;
+    }
+}
+
+/// t is one of the items of l.
+#[total]
+fn in_list(t: &[u8], l: &[u8]) -> bool
+    ensures { result ≡ specs.in_list t.now l.now }
+{
+    in_list_n(t, l, l.len() + 1)
+}
+
+#[total]
+fn all_in_n(need: &[u8], l: &[u8], n: usize) -> bool
+    ensures { result ≡ specs.all_in_n need.now l.now n }
+{
+    let mut r: &[u8] = need;
+    let mut k = n;
+    'items: loop {
+        if k == 0 {
+            return false;
+        }
+        if !in_list(upto(b',', r), l) {
+            return false;
+        }
+        if !has(b',', r) {
+            return true;
+        }
+        r = past(b',', r);
+        k -= 1;
+    }
+}
+
+/// Every item of need is an item of l.
+#[total]
+fn all_in(need: &[u8], l: &[u8]) -> bool
+    ensures { result ≡ specs.all_in need.now l.now }
+{
+    all_in_n(need, l, need.len() + 1)
+}
+
+/// One or more digits, refused if it would not fit (see `specs.num_limit`).
+#[total]
+fn parse_num(field: &[u8]) -> Option<u64>
+    ensures { result ≡ specs.parse_num field.now }
+{
+    if field.len() == 0 {
+        return None;
+    }
+    let mut value: u64 = 0;
+    for &b in field {
+        if b < b'0' || b > b'9' || value > 1844674407370955160 {
+            return None;
+        }
+        value = value * 10 + (b - b'0') as u64;
+    }
+    Some(value)
+}
+
+#[total]
+fn num_ok(v: &[u8]) -> bool
+    ensures { result ≡ specs.num_ok v.now }
+{
+    match parse_num(v) {
+        Some(_) => true,
+        None => false,
+    }
+}
+
+#[total]
+fn num(v: &[u8]) -> u64
+    ensures { result ≡ specs.num v.now }
+{
+    match parse_num(v) {
+        Some(n) => n,
+        None => 0,
+    }
+}
+
+#[total]
+fn policy_ok(p: &[u8]) -> bool
+    ensures { result ≡ specs.policy_ok p.now }
+{
+    let r1 = past(b' ', p);
+    let r2 = past(b' ', r1);
+    let r3 = past(b' ', r2);
+    let f0 = upto(b' ', p);
+    let f1 = upto(b' ', r1);
+    let f2 = upto(b' ', r2);
+    let f3 = upto(b' ', r3);
+    starts(b"now=", f0) && num_ok(val(b"now=", f0))
+        && starts(b"iss=", f1) && tok_ok(val(b"iss=", f1))
+        && starts(b"aud=", f2) && list_ok(val(b"aud=", f2))
+        && starts(b"scope=", f3) && list_ok(val(b"scope=", f3)) && !has(b' ', r3)
+}
+
+#[total]
+fn claims_ok(c: &[u8]) -> bool
+    ensures { result ≡ specs.claims_ok c.now }
+{
+    let r1 = past(b' ', c);
+    let r2 = past(b' ', r1);
+    let r3 = past(b' ', r2);
+    let r4 = past(b' ', r3);
+    let f0 = upto(b' ', c);
+    let f1 = upto(b' ', r1);
+    let f2 = upto(b' ', r2);
+    let f3 = upto(b' ', r3);
+    let f4 = upto(b' ', r4);
+    starts(b"exp=", f0) && num_ok(val(b"exp=", f0))
+        && starts(b"nbf=", f1) && num_ok(val(b"nbf=", f1))
+        && starts(b"iss=", f2) && tok_ok(val(b"iss=", f2))
+        && starts(b"aud=", f3) && tok_ok(val(b"aud=", f3))
+        && starts(b"scope=", f4) && list_ok(val(b"scope=", f4)) && !has(b' ', r4)
+}
+
+#[total]
+fn decide(now: u64, iss: &[u8], auds: &[u8], need: &[u8], exp: u64, nbf: u64, ciss: &[u8], caud: &[u8], scopes: &[u8]) -> u8
+    ensures { result ≡ specs.decide now iss.now auds.now need.now exp nbf ciss.now caud.now scopes.now }
+{
+    if !(now <= exp) {
+        2
+    } else if !(nbf <= now) {
+        3
+    } else if !in_list(caud, auds) {
+        4
+    } else if !same(ciss, iss) {
+        5
+    } else if !all_in(need, scopes) {
+        6
+    } else {
+        0
+    }
+}
+
+/// The verdict on the whole input: 0 accepts.
+#[total]
+fn check(w: &[u8]) -> u8
+    ensures { result ≡ specs.verdict w.now }
+{
+    let p = upto(b'\n', w);
+    let r = past(b'\n', w);
+    let c = upto(b'\n', r);
+    let tail = past(b'\n', r);
+    if !(has(b'\n', w) && has(b'\n', r) && tail.len() == 0) {
+        return 1;
+    }
+    if !(policy_ok(p) && claims_ok(c)) {
+        return 1;
+    }
+    let p1 = past(b' ', p);
+    let p2 = past(b' ', p1);
+    let p3 = past(b' ', p2);
+    let c1 = past(b' ', c);
+    let c2 = past(b' ', c1);
+    let c3 = past(b' ', c2);
+    let c4 = past(b' ', c3);
+    decide(
+        num(val(b"now=", upto(b' ', p))),
+        val(b"iss=", upto(b' ', p1)),
+        val(b"aud=", upto(b' ', p2)),
+        val(b"scope=", upto(b' ', p3)),
+        num(val(b"exp=", upto(b' ', c))),
+        num(val(b"nbf=", upto(b' ', c1))),
+        val(b"iss=", upto(b' ', c2)),
+        val(b"aud=", upto(b' ', c3)),
+        val(b"scope=", upto(b' ', c4)),
+    )
+}
+
+#[unconfined]
+fn main() -> u8 {
+    let mut input = Vec::new();
+    if std::io::stdin().read_to_end(&mut input).is_err() {
+        return 20;
+    }
+    let v = check(input.as_slice());
+    if v == 0 {
+        if std::io::write_all(1, b"allow\n").is_err() {
+            return 20;
+        }
+    } else {
+        let msg: [u8; 7] = [b'd', b'e', b'n', b'y', b' ', b'0' + v, b'\n'];
+        if std::io::write_all(1, &msg).is_err() {
+            return 20;
+        }
+    }
+    v
+}

@@ -1,0 +1,212 @@
+//! Retention filter (Edition 5, part 7): reads `today` on the first line, then records
+//! `<id> <category> <end_day> <hold 0|1> <erase 0|1>`, one per line, and prints the ids to purge.
+//! Any malformed line prints nothing and exits 1: it fails closed (purges nothing).
+//! (Synthetic: invented rules and records.)
+
+#![targets("x86_64-linux")]
+
+use std::io::Read;
+
+/// Days a category is kept after its end day; 0 for a category we don't know (it is kept anyway).
+#[total]
+fn period(cat: u32) -> u64
+    ensures { result ≡ specs.period cat }
+{
+    if cat == 1 {
+        90
+    } else if cat == 2 {
+        2555
+    } else if cat == 3 {
+        3650
+    } else if cat == 4 {
+        30
+    } else {
+        0
+    }
+}
+
+/// Whether to keep a record (category, end day, hold, erase) today.
+#[total]
+fn keep(today: u32, cat: u32, end: u32, hold: bool, erase: bool) -> bool
+    ensures { result ≡ specs.keep today cat end hold erase }
+{
+    if hold {
+        return true;
+    }
+    if !(cat >= 1 && cat <= 4) {
+        return true;
+    }
+    let expired = (end as u64) + period(cat) <= today as u64;
+    let erasable = erase && cat == 4;
+    !(expired || erasable)
+}
+
+/// The indices of the records to purge, in order.
+#[total]
+fn purge(today: u32, records: &[(u32, u32, bool, bool)]) -> Vec<usize>
+    ensures { result ≡ specs.purge today records.now }
+{
+    let mut out = Vec::new();
+    let mut i: usize = 0;
+    for r in records {
+        if !keep(today, r.0, r.1, r.2, r.3) {
+            out.push(i);
+        }
+        i += 1;
+    }
+    out
+}
+
+/// Reads an id: one or more ASCII digits, refused if it would not fit (see `specs.id_limit`).
+#[total]
+fn parse_id(field: &[u8]) -> Option<u64>
+    ensures { result ≡ specs.parse_id field.now }
+{
+    if field.len() == 0 {
+        return None;
+    }
+    let mut value: u64 = 0;
+    for &b in field {
+        if b < b'0' || b > b'9' || value > 1844674407370955160 {
+            return None;
+        }
+        value = value * 10 + (b - b'0') as u64;
+    }
+    Some(value)
+}
+
+/// Where the field that starts at `start` ends: at the next `stop` byte, or at the end.
+#[total]
+fn field_end(line: &[u8], start: usize, stop: u8) -> usize
+    requires { start ≤ length line.now }
+    ensures { start ≤ result × result ≤ length line.now }
+{
+    let mut i = start;
+    while i < line.len() && line[i] != stop {
+        i += 1;
+    }
+    i
+}
+
+fn u32_of(x: u64) -> Option<u32> {
+    if x <= 4294967295 {
+        Some(x as u32)
+    } else {
+        None
+    }
+}
+
+fn bool_of(x: u64) -> Option<bool> {
+    if x == 0 {
+        Some(false)
+    } else if x == 1 {
+        Some(true)
+    } else {
+        None
+    }
+}
+
+/// The numbers of a line, split at spaces; None if a field isn't a number.
+fn numbers(line: &[u8]) -> Option<Vec<u64>> {
+    let mut v: Vec<u64> = Vec::new();
+    let mut pos: usize = 0;
+    loop {
+        if pos > line.len() {
+            return None;
+        }
+        let end = field_end(line, pos, b' ');
+        let Some(f) = line.get(pos..end) else {
+            return None;
+        };
+        let Some(n) = parse_id(f) else {
+            return None;
+        };
+        v.push(n);
+        if end >= line.len() {
+            break;
+        }
+        pos = end + 1;
+    }
+    Some(v)
+}
+
+fn push_num(out: &mut Vec<u8>, v: u64) {
+    let mut digits: Vec<u8> = Vec::new();
+    let mut x = v;
+    loop {
+        digits.push(b'0' + (x % 10) as u8);
+        x = x / 10;
+        if x == 0 {
+            break;
+        }
+    }
+    let mut i = digits.len();
+    while i > 0 {
+        i -= 1;
+        if let Some(&d) = digits.get(i) {
+            out.push(d);
+        }
+    }
+}
+
+#[unconfined]
+fn main() -> u8 {
+    let mut input = Vec::new();
+    if std::io::stdin().read_to_end(&mut input).is_err() {
+        return 2;
+    }
+    let bytes = input.as_slice();
+    let mut today: Option<u32> = None;
+    let mut ids: Vec<u64> = Vec::new();
+    let mut records: Vec<(u32, u32, bool, bool)> = Vec::new();
+    let mut pos: usize = 0;
+    while pos < bytes.len() {
+        let end = field_end(bytes, pos, b'\n');
+        let Some(line) = bytes.get(pos..end) else {
+            return 3;
+        };
+        if line.len() > 0 {
+            let Some(v) = numbers(line) else {
+                return 1;
+            };
+            let v = v.as_slice();
+            if today.is_none() {
+                let (1, Some(&t)) = (v.len(), v.get(0)) else {
+                    return 1;
+                };
+                let Some(t) = u32_of(t) else {
+                    return 1;
+                };
+                today = Some(t);
+            } else {
+                let (5, Some(&id), Some(&c), Some(&e), Some(&h), Some(&x)) = (v.len(), v.get(0), v.get(1), v.get(2), v.get(3), v.get(4)) else {
+                    return 1;
+                };
+                let (Some(c), Some(e), Some(h), Some(x)) = (u32_of(c), u32_of(e), bool_of(h), bool_of(x)) else {
+                    return 1;
+                };
+                ids.push(id);
+                records.push((c, e, h, x));
+            }
+        }
+        if end >= bytes.len() {
+            break;
+        }
+        pos = end + 1;
+    }
+    let Some(today) = today else {
+        return 1;
+    };
+    let mut out: Vec<u8> = Vec::new();
+    for &i in purge(today, &records).as_slice() {
+        let Some(&id) = ids.get(i) else {
+            return 3;
+        };
+        push_num(&mut out, id);
+        out.push(b'\n');
+    }
+    if std::io::write_all(1, &out).is_err() {
+        return 2;
+    }
+    0
+}

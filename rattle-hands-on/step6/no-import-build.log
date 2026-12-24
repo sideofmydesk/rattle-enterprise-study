@@ -1,0 +1,23 @@
+INFO: Invocation ID: be2f3980-a8f5-432a-bf78-db66678ff8ac
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //step6:clamp (0 packages loaded, 0 targets configured)
+Analyzing: target //step6:clamp (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //step6:clamp (0 packages loaded, 0 targets configured).
+ERROR: /srv/workspaces/rattle-hands-on/step6/BUILD.bazel:3:14: Checking the theorem of //step6:clamp failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //step6:clamp) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name clamp --output bazel-out/k8-fastbuild/bin/step6/clamp.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `inl` is applied to arguments in a pattern, but no constructor `inl` is in scope: add `from RattleGenerated.Prelude use inl` (module `RattleGenerated.Prelude`, which a `use` line of this file names, has one, but no line brings it in) (a pattern is made of constructors, variables and `_`)
+  --> step6/proofs/Lib.antt:10:64
+   |
+10 | clamp-returns-clause-exact known = elim known.if-v-lo.branch [ inl way ↦ grind_qf | inr way ↦ grind_qf ]
+   |                                                                ^^^
+
+found 1 error
+Target //step6:clamp failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.859s, Critical Path: 1.70s
+INFO: 3 processes: 1 disk cache hit, 2 internal.
+ERROR: Build did NOT complete successfully

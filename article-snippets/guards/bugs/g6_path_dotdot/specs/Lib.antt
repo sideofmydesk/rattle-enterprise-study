@@ -1,0 +1,138 @@
+-- Boundary guards (Edition 5, part 5). Six small checks at the edges of an invented service.
+-- Synthetic: invented services, hosts, tools and limits. Byte-level helpers are build 4's.
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, eqb, false, leb, length, ltb, not, true, ℕ,
+    ◌&&◌, ◌*◌, ◌+◌, ◌-◌, ◌||◌, ◌∷◌
+from native.List use drop, take
+
+-- Bytes and lists.
+abbrev pub index_of : ℕ → List ℕ → ℕ
+index_of b [] = 0
+index_of b (x ∷ xs) = cond (eqb x b) 0 (suc (index_of b xs))
+
+abbrev pub has : ℕ → List ℕ → Bool
+has b xs = ltb (index_of b xs) (length xs)
+
+-- Before the first b, and after it ([] if there is no b).
+abbrev pub upto : ℕ → List ℕ → List ℕ
+upto b xs = take (index_of b xs) xs
+
+abbrev pub past : ℕ → List ℕ → List ℕ
+past b xs = drop (suc (index_of b xs)) xs
+
+abbrev pub starts : List ℕ → List ℕ → Bool
+starts [] f = true
+starts (k ∷ ks) [] = false
+starts (k ∷ ks) (x ∷ xs) = eqb k x && starts ks xs
+
+abbrev pub same : List ℕ → List ℕ → Bool
+same a b = eqb (length a) (length b) && starts a b
+
+-- Tokens and lists of them.
+abbrev pub is_tok : ℕ → Bool
+is_tok b = (leb 48 b && leb b 57) || (leb 65 b && leb b 90) || (leb 97 b && leb b 122)
+  || eqb b 46 || eqb b 95 || eqb b 58 || eqb b 47 || eqb b 45
+
+abbrev pub all_tok : List ℕ → Bool
+all_tok [] = true
+all_tok (x ∷ xs) = is_tok x && all_tok xs
+
+abbrev pub tok_ok : List ℕ → Bool
+tok_ok t = ltb 0 (length t) && all_tok t
+
+-- n bounds the number of items looked at; it is always called with length + 1, which is enough.
+abbrev pub list_ok_n : List ℕ → ℕ → Bool
+list_ok_n l zero = false
+list_ok_n l (suc n) = tok_ok (upto 44 l) && (not (has 44 l) || list_ok_n (past 44 l) n)
+
+abbrev pub list_ok : List ℕ → Bool
+list_ok l = list_ok_n l (suc (length l))
+
+abbrev pub in_list_n : List ℕ → List ℕ → ℕ → Bool
+in_list_n t l zero = false
+in_list_n t l (suc n) = same t (upto 44 l) || (has 44 l && in_list_n t (past 44 l) n)
+
+-- t is one of the items of l.
+abbrev pub in_list : List ℕ → List ℕ → Bool
+in_list t l = in_list_n t l (suc (length l))
+
+abbrev pub all_in_n : List ℕ → List ℕ → ℕ → Bool
+all_in_n need l zero = false
+all_in_n need l (suc n) = in_list (upto 44 need) l && (not (has 44 need) || all_in_n (past 44 need) l n)
+
+-- Every item of need is an item of l.
+abbrev pub all_in : List ℕ → List ℕ → Bool
+all_in need l = all_in_n need l (suc (length need))
+
+-- Numbers (unused here, kept with the helpers): one or more digits; before each digit the value so far must be at most
+-- 1844674407370955160, so that value * 10 + 9 still fits in 64 bits.
+abbrev pub num_limit : ℕ
+num_limit = 1844674407370955160
+
+abbrev pub digits_from : ℕ → List ℕ → Option ℕ
+digits_from acc [] = Some acc
+digits_from acc (d ∷ ds) = cond (leb 48 d && leb d 57 && leb acc num_limit) (digits_from (acc * 10 + (d - 48)) ds) None
+
+abbrev pub parse_num : List ℕ → Option ℕ
+parse_num [] = None
+parse_num (d ∷ ds) = digits_from 0 (d ∷ ds)
+
+abbrev pub num_ok : List ℕ → Bool
+num_ok v = elim (parse_num v) [ None ↦ false | Some n ↦ true ]
+
+abbrev pub num : List ℕ → ℕ
+num v = elim (parse_num v) [ None ↦ 0 | Some n ↦ n ]
+
+-- The value of a field that starts with key.
+abbrev pub val : List ℕ → List ℕ → List ℕ
+val key f = drop (length key) f
+
+-- 1 Self-limit. A caller holds a budget (used, cap). A step costing c is taken only if used + c ≤ cap;
+-- then used grows by c, else nothing changes, so used never passes cap.
+abbrev pub may_take : ℕ → ℕ → ℕ → Bool
+may_take used cap c = leb (used + c) cap
+
+-- 2 Allowed services. The name is a token and exactly one of the allow-list's items.
+abbrev pub service_ok : List ℕ → List ℕ → Bool
+service_ok name allow = tok_ok name && in_list name allow
+
+-- 3 Query guard. Query ids: 1 get policy, 2 list claims, 3 export all (never from this boundary).
+-- The tenant is the caller's, and the limit is 1..100.
+abbrev pub query_ok : ℕ → ℕ → ℕ → ℕ → Bool
+query_ok caller id tenant limit = eqb tenant caller && (eqb id 1 || eqb id 2) && leb 1 limit && leb limit 100
+
+-- 4 Tool-call gate. A read tool runs; a write tool runs only when the user confirmed it;
+-- an unknown tool never runs; the arguments are at most 4096 bytes.
+abbrev pub tool_ok : List ℕ → List ℕ → List ℕ → Bool → ℕ → Bool
+tool_ok name read write confirmed args_len =
+  tok_ok name && (in_list name read || (in_list name write && confirmed)) && leb args_len 4096
+
+-- 5 URL check. https:// then a host that is exactly one of the allowed hosts, then nothing or a path
+-- that starts with / and has only token bytes. So no userinfo (@), port (:443 isn't the host), query (?),
+-- fragment (#), percent-encoding (%) or backslash.
+abbrev pub k_https : List ℕ
+k_https = [ 104, 116, 116, 112, 115, 58, 47, 47 ]
+
+abbrev pub host_of : List ℕ → List ℕ
+host_of u = upto 47 (val k_https u)
+
+abbrev pub path_of : List ℕ → List ℕ
+path_of u = drop (length (host_of u)) (val k_https u)
+
+abbrev pub url_ok : List ℕ → List ℕ → Bool
+url_ok u allow = starts k_https u && in_list (host_of u) allow && all_tok (path_of u)
+
+-- 6 Path guard. A relative path: segments separated by /, each a token that isn't . or ..;
+-- no empty segment, so no leading /, no //, no trailing /.
+abbrev pub seg_ok : List ℕ → Bool
+seg_ok s = tok_ok s && not (same s [ 46 ]) && not (same s [ 46, 46 ])
+
+-- n bounds the segments looked at; it is always called with length + 1, which is enough.
+abbrev pub path_ok_n : List ℕ → ℕ → Bool
+path_ok_n p zero = false
+path_ok_n p (suc n) = seg_ok (upto 47 p) && (not (has 47 p) || path_ok_n (past 47 p) n)
+
+abbrev pub path_ok : List ℕ → Bool
+path_ok p = path_ok_n p (suc (length p))

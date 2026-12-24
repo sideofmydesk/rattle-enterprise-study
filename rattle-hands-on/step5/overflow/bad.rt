@@ -1,0 +1,11 @@
+//! `a + b` on `u8` with no contract: the build must prove it can't overflow.
+
+#[total]
+fn add(a: u8, b: u8) -> u8 {
+    a + b
+}
+
+#[unconfined]
+fn main() {
+    println!("add(100, 27) = {}", add(100, 27));
+}

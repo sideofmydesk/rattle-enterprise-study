@@ -1,0 +1,59 @@
+INFO: Invocation ID: 4c24fccb-96ee-4788-bce5-581c76dc9edb
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //step5/broken:broken (0 packages loaded, 0 targets configured)
+Analyzing: target //step5/broken:broken (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //step5/broken:broken (0 packages loaded, 0 targets configured).
+ERROR: /srv/workspaces/rattle-hands-on/step5/broken/BUILD.bazel:3:14: Checking the theorem of //step5/broken:broken failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //step5/broken:broken) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name broken --output bazel-out/k8-fastbuild/bin/step5/broken/broken.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `clamp` has goals that its tactic doesn't prove
+ --> step5/broken/src/main.rt:4:1
+  |
+4 | fn clamp(v: u8, lo: u8, hi: u8) -> u8
+  | ^
+      this-call : ThisCall
+      args : { v : ℕ; lo : ℕ; hi : ℕ; }
+      requires : ⟦lo ≤ hi⟧ where lo = args.lo, hi = args.hi
+      ranges : { v : args.v < (2 ^ 8); lo : args.lo < (2 ^ 8); hi : args.hi < (2 ^ 8); }
+      if-v-lo : { value : ℕ; branch :
+      | inl way
+        if-v-lo : { is : args.v < args.lo; }
+        value-is : if-v-lo.value ≡ args.hi
+      | inr way
+        if-v-lo : { is : args.lo ≤ args.v; }
+        if-hi-v : { value : ℕ; branch :
+        | inl way
+          if-hi-v : { is : args.hi < args.v; }
+          value-is : if-hi-v.value ≡ args.lo
+        | inr way
+          if-hi-v : { is : args.v ≤ args.hi; }
+          value-is : if-hi-v.value ≡ args.v
+        }
+        ranges-if-hi-v : { value : if-hi-v.value < (2 ^ 8); }
+        value-is : if-v-lo.value ≡ if-hi-v.value
+      }
+      ranges-if-v-lo : { value : if-v-lo.value < (2 ^ 8); }
+    goal returns, line 14 : ⟦result ≡ specs.clamp v lo hi⟧ where v = args.v, lo = args.lo, hi = args.hi, result = if-v-lo.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.broken.crate.contracts.clamp-ensures-as-written {𝓁} record {} known.this-call known.args.v known.args.lo known.args.hi known.if-v-lo.value`
+      -- at `Rattle.broken.specs.clamp known.args.v known.args.lo known.args.hi` = `1`, `known.if-v-lo.value` = `2`, `known.args.lo` = `1`, `native.Bool.ltb known.args.v known.args.lo` = `std.Bool.true`
+      -- `known.args.hi` = `2`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.hi) known.args.v` = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.hi known.args.v` = `std.Bool.false`
+      -- `known.args.v` = `0`, `std.Bool.cond (native.Bool.ltb known.args.hi known.args.v) known.args.hi known.args.v` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.broken.crate.needs use clamp-returns-goal
+      pub clamp-returns {𝓁} : clamp-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      clamp-returns known = grind_qf
+
+found 1 error
+Target //step5/broken:broken failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.705s, Critical Path: 1.52s
+INFO: 4 processes: 2 disk cache hit, 2 internal.
+ERROR: Build did NOT complete successfully

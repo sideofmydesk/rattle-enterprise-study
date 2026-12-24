@@ -1,0 +1,89 @@
+=== START 2026-12-23T12:48:07+00:00 bazel build //followup/builds/bugs/2-scrubber:scrub
+INFO: Invocation ID: 98a7dcf0-2ccb-44ae-b638-38c6893fb0df
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //followup/builds/bugs/2-scrubber:scrub (1 packages loaded, 0 targets configured)
+Analyzing: target //followup/builds/bugs/2-scrubber:scrub (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //followup/builds/bugs/2-scrubber:scrub (1 packages loaded, 7 targets configured).
+[6 / 10] Checking the theorem of //followup/builds/bugs/2-scrubber:scrub; 1s disk-cache, processwrapper-sandbox
+[6 / 10] Checking the theorem of //followup/builds/bugs/2-scrubber:scrub; 11s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/followup/builds/bugs/2-scrubber/BUILD.bazel:3:14: Checking the theorem of //followup/builds/bugs/2-scrubber:scrub failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //followup/builds/bugs/2-scrubber:scrub) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name scrub --output bazel-out/k8-fastbuild/bin/followup/builds/bugs/2-scrubber/scrub.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `card_mask` has goals that its tactic doesn't prove
+  --> followup/builds/bugs/2-scrubber/src/main.rt:89:1
+   |
+89 | fn card_mask(w: &[u8], i: usize) -> bool
+   | ^
+      this-call : ThisCall
+      args : { w : slice-RefSlice-Value ℕ; i : ℕ; }
+      requires : ⟦i < 1099511627776⟧ where i = args.i
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { w-length : (2 * (length args.w.now)) < (address_space target); w-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.w.now; i : args.i < (address_space target); }
+      byte : { result : ℕ; ensures : { value : ⟦result ≡ specs.byte w.now i⟧ where w = args.w, i = args.i, result = byte.result; }; range : byte.result < (2 ^ 8); }
+      is_digit : { result : Bool; ensures : { value : ⟦result ≡ specs.is_digit b⟧ where b = byte.result, result = is_digit.result; }; }
+      if-not-is_digit : { is : is_digit.result ≡ false; }
+      -- no longer known: if-not-is_digit
+      if-not-is_digit : { is : is_digit.result ≡ true; }
+      left_run-l : { result : ℕ; ensures : ⟦exact : result ≡ specs.left_run w.now i cap; bounded : result ≤ i × result ≤ cap⟧ where w = args.w, i = args.i, cap = 20, result = left_run-l.result; range : left_run-l.result < (address_space target); }
+      right_run-r : { result : ℕ; ensures : ⟦exact : result ≡ specs.right_run w.now i cap; bounded : result ≤ cap⟧ where w = args.w, i = args.i, cap = 20, result = right_run-r.result; range : right_run-r.result < (address_space target); }
+      n : { result : ℕ; is : n.result ≡ left_run-l.result + right_run-r.result; range : n.result < (address_space target); }
+      if-n-ge13 : { is : 13 ≤ n.result; }
+      if-n-le19 : { is : n.result ≤ 19; }
+      luhn_ok : { result : Bool; ensures : { value : ⟦result ≡ specs.luhn_ok w.now s n⟧ where w = args.w, s = args.i - left_run-l.result, n = n.result, result = luhn_ok.result; }; }
+      if-luhn_ok : { is : luhn_ok.result ≡ true; }
+      if-l-ge7 : { is : 7 ≤ left_run-l.result; }
+      -- no longer known: if-n-ge13, if-n-le19, luhn_ok, if-luhn_ok, if-l-ge7
+      after-if-n-ge13 : { value : Bool; branch :
+      | inl way
+        if-n-ge13 : { is : 13 ≤ n.result; }
+        if-n-le19 : { is : n.result ≤ 19; }
+        luhn_ok : { result : Bool; ensures : { value : ⟦result ≡ specs.luhn_ok w.now s n⟧ where w = args.w, s = args.i - left_run-l.result, n = n.result, result = luhn_ok.result; }; }
+        if-luhn_ok : { is : luhn_ok.result ≡ true; }
+        if-l-ge7 : { is : 7 ≤ left_run-l.result; }
+        if-l-n : { is : (left_run-l.result + 4) < n.result; }
+        value-is : after-if-n-ge13.value ≡ true
+      | inr way
+        not-then-n-ge13 : { branch :
+        | inl way
+          if-n-ge13 : { is : n.result < 13; }
+        | inr (inl way)
+          if-n-ge13 : { is : 13 ≤ n.result; }
+          if-n-le19 : { is : 19 < n.result; }
+        | inr (inr (inl way))
+          -- as in the way before, through if-n-ge13
+          if-n-le19 : { is : n.result ≤ 19; }
+          luhn_ok : { result : Bool; ensures : { value : ⟦result ≡ specs.luhn_ok w.now s n⟧ where w = args.w, s = args.i - left_run-l.result, n = n.result, result = luhn_ok.result; }; }
+          if-luhn_ok : { is : luhn_ok.result ≡ false; }
+        | inr (inr (inr (inl way)))
+          -- as in the way before, through luhn_ok
+          if-luhn_ok : { is : luhn_ok.result ≡ true; }
+          if-l-ge7 : { is : left_run-l.result < 7; }
+        | inr (inr (inr (inr way)))
+          -- as in the way before, through if-luhn_ok
+          if-l-ge7 : { is : 7 ≤ left_run-l.result; }
+          if-l-n : { is : n.result ≤ (left_run-l.result + 4); }
+        }
+        value-is : after-if-n-ge13.value ≡ false
+      }
+    goal returns, line 99 : ⟦result ≡ specs.card_mask w.now i⟧ where w = args.w, i = args.i, result = after-if-n-ge13.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.scrub.crate.needs use card_mask-returns-goal
+      pub card_mask-returns {𝓁} : card_mask-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      card_mask-returns known = grind_qf
+
+found 1 error
+Target //followup/builds/bugs/2-scrubber:scrub failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 16.333s, Critical Path: 16.11s
+INFO: 7 processes: 5 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T12:48:23+00:00 exit=1 wall=16.4s

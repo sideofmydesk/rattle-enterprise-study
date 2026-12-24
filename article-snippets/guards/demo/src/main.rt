@@ -1,0 +1,79 @@
+//! Runs the six boundary guards on example inputs and prints one line per example. (Synthetic examples.)
+
+#![targets("x86_64-linux")]
+
+use guards::{path_allowed, query_allowed, service_allowed, take, tool_allowed, url_allowed, Budget, Query};
+
+#[unconfined]
+fn line(out: &mut Vec<u8>, what: &[u8], input: &[u8], ok: bool) {
+    out.extend_from_slice(what);
+    out.extend_from_slice(b"\t");
+    out.extend_from_slice(input);
+    out.extend_from_slice(if ok { b"\tallow\n" } else { b"\tdeny\n" });
+}
+
+#[unconfined]
+fn main() -> u8 {
+    let mut out: Vec<u8> = Vec::new();
+
+    let b = Budget { used: 900, cap: 1000 };
+    line(&mut out, b"self-limit", b"used 900 cap 1000, cost 100", take(b, 100).ok);
+    line(&mut out, b"self-limit", b"used 900 cap 1000, cost 101", take(b, 101).ok);
+    line(&mut out, b"self-limit", b"used 900 cap 1000, cost 18446744073709551615", take(b, 18446744073709551615).ok);
+
+    let svc: &[u8] = b"quotes,claims,billing";
+    for name in [b"quotes".as_slice(), b"quotes-admin", b"health", b"", b"Quotes", b"claims,billing"] {
+        line(&mut out, b"service", name, service_allowed(name, svc));
+    }
+
+    line(&mut out, b"query", b"get_policy tenant 7 limit 10 (caller 7)", query_allowed(7, Query { id: 1, tenant: 7, limit: 10 }));
+    line(&mut out, b"query", b"get_policy tenant 8 limit 1 (caller 7)", query_allowed(7, Query { id: 1, tenant: 8, limit: 1 }));
+    line(&mut out, b"query", b"export_all tenant 7 limit 10 (caller 7)", query_allowed(7, Query { id: 3, tenant: 7, limit: 10 }));
+    line(&mut out, b"query", b"list_claims tenant 7 limit 0 (caller 7)", query_allowed(7, Query { id: 2, tenant: 7, limit: 0 }));
+    line(&mut out, b"query", b"list_claims tenant 7 limit 101 (caller 7)", query_allowed(7, Query { id: 2, tenant: 7, limit: 101 }));
+
+    let rd: &[u8] = b"search,read_file";
+    let wr: &[u8] = b"write_file,send_email";
+    line(&mut out, b"tool", b"search, not confirmed, 10 bytes", tool_allowed(b"search", rd, wr, false, 10));
+    line(&mut out, b"tool", b"send_email, not confirmed, 10 bytes", tool_allowed(b"send_email", rd, wr, false, 10));
+    line(&mut out, b"tool", b"send_email, confirmed, 10 bytes", tool_allowed(b"send_email", rd, wr, true, 10));
+    line(&mut out, b"tool", b"delete_all, confirmed, 10 bytes", tool_allowed(b"delete_all", rd, wr, true, 10));
+    line(&mut out, b"tool", b"search, not confirmed, 5000 bytes", tool_allowed(b"search", rd, wr, false, 5000));
+
+    let hosts: &[u8] = b"quotes.example,docs.example";
+    for u in [
+        b"https://quotes.example/v1/quote".as_slice(),
+        b"https://quotes.example",
+        b"https://quotes.example.evil.test/",
+        b"https://evil.test@quotes.example/",
+        b"https://quotes.example@evil.test/",
+        b"https://quotes.example:8443/",
+        b"http://quotes.example/",
+        b"https://quotes.example/a?b=1",
+        b"https://quotes.example/%2e%2e/admin",
+        b"https://quotes.example\\@evil.test/",
+        b"HTTPS://quotes.example/",
+    ] {
+        line(&mut out, b"url", u, url_allowed(u, hosts));
+    }
+
+    for p in [
+        b"reports/2026/q4.csv".as_slice(),
+        b"a/...",
+        b"../etc/passwd",
+        b"/etc/passwd",
+        b"reports/../../etc/passwd",
+        b"a//b",
+        b"a/./b",
+        b"a/b/",
+        b"",
+        b"a\\..\\b",
+    ] {
+        line(&mut out, b"path", p, path_allowed(p));
+    }
+
+    if std::io::write_all(1, &out).is_err() {
+        return 2;
+    }
+    0
+}

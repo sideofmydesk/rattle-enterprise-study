@@ -1,0 +1,7 @@
+-- Coverage required for a financed vehicle (invented rule).
+
+from RattleGenerated.Prelude use Bool, not, ◌&&◌, ◌||◌
+
+-- A financed vehicle needs both collision and comprehensive.
+abbrev pub coverage_ok : Bool → Bool → Bool → Bool
+coverage_ok financed collision comprehensive = not financed || (collision && comprehensive)

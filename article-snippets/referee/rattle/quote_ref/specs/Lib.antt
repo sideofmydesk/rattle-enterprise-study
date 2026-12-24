@@ -1,0 +1,82 @@
+-- CI referee (Edition 5, part 6): the showcase quote() with an input parser.
+-- Auto quote rules (invented for this example; no real insurer, rate or regulation).
+--
+--  1 Age is whole years on the quote date; a Feb 29 birthday falls on Mar 1 in a year that is not a leap year.
+--  2 A driver under 16 gets no quote.
+--  3 A driver under 25 is youthful: the premium is multiplied by 150/100.
+--  4 Good-student discount: a youthful driver who is a full-time student with a GPA of 3.0 or more
+--    (30 in tenths) and no at-fault claims gets 90/100, applied after the youthful factor.
+--  5 Surcharge: exactly one at-fault claim multiplies the premium by 125/100, applied after the discount.
+--  6 A financed vehicle needs both collision and comprehensive coverage, or there is no quote.
+--  7 The deductible is at most $1,000 (100000 cents), or there is no quote.
+--  8 Two or more at-fault claims: no quote.
+--  9 The premium is in whole cents: base liability 61337, collision +40013, comprehensive +14999;
+--    each factor rounds down.
+-- 10 Monthly plan: each installment is the annual premium divided by 12, rounded up, plus a 300-cent fee.
+--    Paid in full, the one installment is the annual premium.
+
+from RattleGenerated.Prelude use Bool, List, None, Option, Some, cond, eqb, leb, ltb, not, ℕ, ◌%◌, ◌&&◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌||◌, ◌∷◌, []
+
+-- Rule 1.
+abbrev pub leap : ℕ → Bool
+leap y = (eqb (y % 4) 0 && not (eqb (y % 100) 0)) || eqb (y % 400) 0
+
+-- Whether the birthday (month bm, day bd) has come by month qm, day qd of year y.
+abbrev pub had_birthday : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+had_birthday bm bd y qm qd = cond (eqb bm 2 && eqb bd 29 && not (leap y))
+  (ltb 3 qm || (eqb qm 3 && leb 1 qd))
+  (ltb bm qm || (eqb bm qm && leb bd qd))
+
+abbrev pub age_on : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+age_on by bm bd qy qm qd = cond (had_birthday bm bd qy qm qd) (qy - by) (qy - by - 1)
+
+-- Rule 3.
+abbrev pub youthful : ℕ → Bool
+youthful age = ltb age 25
+
+-- Rule 4. Arguments: age, full-time student, GPA in tenths, at-fault claims.
+abbrev pub good_student : ℕ → Bool → ℕ → ℕ → Bool
+good_student age student gpa claims = youthful age && student && leb 30 gpa && eqb claims 0
+
+-- Rules 2, 6, 7, 8. Arguments: age, financed, collision, comprehensive, deductible cents, at-fault claims.
+abbrev pub eligible : ℕ → Bool → Bool → Bool → ℕ → ℕ → Bool
+eligible age financed collision comprehensive deductible claims =
+  leb 16 age && (not financed || (collision && comprehensive)) && leb deductible 100000 && ltb claims 2
+
+-- Rule 9: the base premium in cents.
+abbrev pub base : Bool → Bool → ℕ
+base collision comprehensive = 61337 + cond collision 40013 0 + cond comprehensive 14999 0
+
+-- Rules 3, 4, 5, 9, in that order. Arguments: age, collision, comprehensive, student, GPA, claims.
+abbrev pub after_youthful : ℕ → Bool → Bool → ℕ
+after_youthful age collision comprehensive =
+  cond (youthful age) (base collision comprehensive * 150 / 100) (base collision comprehensive)
+
+abbrev pub after_discount : ℕ → Bool → Bool → Bool → ℕ → ℕ → ℕ
+after_discount age collision comprehensive student gpa claims =
+  cond (good_student age student gpa claims)
+    (after_youthful age collision comprehensive * 90 / 100)
+    (after_youthful age collision comprehensive)
+
+abbrev pub premium : ℕ → Bool → Bool → Bool → ℕ → ℕ → ℕ
+premium age collision comprehensive student gpa claims =
+  cond (eqb claims 1)
+    (after_discount age collision comprehensive student gpa claims * 125 / 100)
+    (after_discount age collision comprehensive student gpa claims)
+
+-- Rule 10. Arguments: annual premium, monthly plan.
+abbrev pub installment : ℕ → Bool → ℕ
+installment annual monthly = cond monthly ((annual + 11) / 12 + 300) annual
+
+-- Reading an id: one or more ASCII digits. Before each digit the value so far must be at most
+-- 1844674407370955160, so that value * 10 + 9 still fits in 64 bits; a longer number is refused.
+abbrev pub id_limit : ℕ
+id_limit = 1844674407370955160
+
+abbrev pub digits_from : ℕ → List ℕ → Option ℕ
+digits_from acc [] = Some acc
+digits_from acc (d ∷ ds) = cond (leb 48 d && leb d 57 && leb acc id_limit) (digits_from (acc * 10 + (d - 48)) ds) None
+
+abbrev pub parse_id : List ℕ → Option ℕ
+parse_id [] = None
+parse_id (d ∷ ds) = digits_from 0 (d ∷ ds)

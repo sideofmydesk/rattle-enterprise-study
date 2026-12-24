@@ -1,0 +1,19 @@
+=== START 2026-12-23T03:30:01+00:00 bazel build //gaps/bugs-authz/pa3_before_contract:pa3_before_contract
+INFO: Invocation ID: 095c56a6-9f0a-4f2d-9595-d0f59c0c92cd
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //gaps/bugs-authz/pa3_before_contract:pa3_before_contract (1 packages loaded, 0 targets configured)
+Analyzing: target //gaps/bugs-authz/pa3_before_contract:pa3_before_contract (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //gaps/bugs-authz/pa3_before_contract:pa3_before_contract (1 packages loaded, 7 targets configured).
+[6 / 10] Checking the theorem of //gaps/bugs-authz/pa3_before_contract:pa3_before_contract; 1s disk-cache, processwrapper-sandbox
+[7 / 10] Checking the verdict of //gaps/bugs-authz/pa3_before_contract:pa3_before_contract; 0s disk-cache, processwrapper-sandbox
+[8 / 10] [Prepa] RattlePublish gaps/bugs-authz/pa3_before_contract/pa3_before_contract
+INFO: Found 1 target...
+Target //gaps/bugs-authz/pa3_before_contract:pa3_before_contract up-to-date:
+  bazel-bin/gaps/bugs-authz/pa3_before_contract/pa3_before_contract
+INFO: Elapsed time: 4.919s, Critical Path: 4.71s
+INFO: 10 processes: 5 internal, 5 processwrapper-sandbox.
+INFO: Build completed successfully, 10 total actions
+=== END 2026-12-23T03:30:06+00:00 exit=0 wall=4.9s

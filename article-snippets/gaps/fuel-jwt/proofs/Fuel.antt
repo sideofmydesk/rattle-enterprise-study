@@ -1,0 +1,53 @@
+-- Step budgets (Edition 5 gap fix). The list walks are bounded by fuel: for example
+-- `list_ok l = list_ok_n l (suc (length l))`. Here: that fuel is enough. `past` makes a list that has
+-- the byte shorter, so once the fuel passes the length, one more unit gives the same answer (`-more`),
+-- and so does any amount more (`-enough`): the walk never runs out before the list does.
+
+from Rattle.jwt.specs use all_in_n, has, in_list_n, index_of, list_ok_n, past
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, length, refl, true, ℕ, ◌+◌, ◌<◌, ◌≡◌
+from native.List use drop, length-drop
+
+pub past-shorter : (b : ℕ) (xs : List ℕ) → has b xs ≡ true → length (past b xs) < length xs
+past-shorter b xs h = grind (h, length-drop (suc (index_of b xs)) xs)
+
+-- One more unit of fuel changes nothing once the fuel passes the length.
+pub list_ok_n-more : (n : ℕ) (l : List ℕ) → length l < n → list_ok_n l n ≡ list_ok_n l (suc n)
+list_ok_n-more zero l h = absurd omega
+list_ok_n-more (suc n) l h =
+  let ih : has 44 l ≡ true → list_ok_n (past 44 l) n ≡ list_ok_n (past 44 l) (suc n)
+         = λ hh. list_ok_n-more n (past 44 l) (omega (past-shorter 44 l hh)) in
+  grind (ih)
+
+pub in_list_n-more : (t : List ℕ) (n : ℕ) (l : List ℕ) → length l < n → in_list_n t l n ≡ in_list_n t l (suc n)
+in_list_n-more t zero l h = absurd omega
+in_list_n-more t (suc n) l h =
+  let ih : has 44 l ≡ true → in_list_n t (past 44 l) n ≡ in_list_n t (past 44 l) (suc n)
+         = λ hh. in_list_n-more t n (past 44 l) (omega (past-shorter 44 l hh)) in
+  grind (ih)
+
+pub all_in_n-more : (n : ℕ) (need l : List ℕ) → length need < n → all_in_n need l n ≡ all_in_n need l (suc n)
+all_in_n-more zero need l h = absurd omega
+all_in_n-more (suc n) need l h =
+  let ih : has 44 need ≡ true → all_in_n (past 44 need) l n ≡ all_in_n (past 44 need) l (suc n)
+         = λ hh. all_in_n-more n (past 44 need) l (omega (past-shorter 44 need hh)) in
+  grind (ih)
+
+-- So the fuel the program uses, length + 1, gives the answer that any more fuel gives.
+pub list_ok_n-enough : (k : ℕ) (l : List ℕ) → list_ok_n l (suc (length l)) ≡ list_ok_n l (suc (length l) + k)
+list_ok_n-enough zero l = grind_qf
+list_ok_n-enough (suc k) l =
+  let e : suc (length l) + suc k ≡ suc (suc (length l) + k) = omega in
+  grind (e, list_ok_n-enough k l, list_ok_n-more (suc (length l) + k) l (omega))
+
+pub in_list_n-enough : (k : ℕ) (t l : List ℕ) → in_list_n t l (suc (length l)) ≡ in_list_n t l (suc (length l) + k)
+in_list_n-enough zero t l = grind_qf
+in_list_n-enough (suc k) t l =
+  let e : suc (length l) + suc k ≡ suc (suc (length l) + k) = omega in
+  grind (e, in_list_n-enough k t l, in_list_n-more t (suc (length l) + k) l (omega))
+
+pub all_in_n-enough : (k : ℕ) (need l : List ℕ) → all_in_n need l (suc (length need)) ≡ all_in_n need l (suc (length need) + k)
+all_in_n-enough zero need l = grind_qf
+all_in_n-enough (suc k) need l =
+  let e : suc (length need) + suc k ≡ suc (suc (length need) + k) = omega in
+  grind (e, all_in_n-enough k need l, all_in_n-more (suc (length need) + k) need l (omega))

@@ -1,0 +1,63 @@
+=== START 2026-12-23T03:19:28+00:00 bazel build //guards/bugs/g5_url_no_scheme_check:g5_url_no_scheme_check
+INFO: Invocation ID: e23d405f-b02f-431d-ac73-f85b14a00913
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //guards/bugs/g5_url_no_scheme_check:g5_url_no_scheme_check (1 packages loaded, 0 targets configured)
+Analyzing: target //guards/bugs/g5_url_no_scheme_check:g5_url_no_scheme_check (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //guards/bugs/g5_url_no_scheme_check:g5_url_no_scheme_check (1 packages loaded, 6 targets configured).
+[7 / 9] [Prepa] Checking the theorem of //guards/bugs/g5_url_no_scheme_check:g5_url_no_scheme_check
+[7 / 9] Checking the theorem of //guards/bugs/g5_url_no_scheme_check:g5_url_no_scheme_check; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/guards/bugs/g5_url_no_scheme_check/BUILD.bazel:3:15: Checking the theorem of //guards/bugs/g5_url_no_scheme_check:g5_url_no_scheme_check failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //guards/bugs/g5_url_no_scheme_check:g5_url_no_scheme_check) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name g5_url_no_scheme_check --output bazel-out/k8-fastbuild/bin/guards/bugs/g5_url_no_scheme_check/g5_url_no_scheme_check.theorem ... (remaining 114 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `url_allowed` has goals that its tactic doesn't prove
+   --> guards/bugs/g5_url_no_scheme_check/src/lib.rt:311:1
+    |
+311 | pub fn url_allowed(url: &[u8], hosts: &[u8]) -> bool
+    | ^
+      this-call : ThisCall
+      args : { url : slice-RefSlice-Value ℕ; hosts : slice-RefSlice-Value ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { url-length : (2 * (length args.url.now)) < (address_space target); url-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.url.now; hosts-length : (2 * (length args.hosts.now)) < (address_space target); hosts-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.hosts.now; }
+      val-rest : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦result.now ≡ specs.val k.now f.now⟧ where k = { now = (&url_allowed-string-0).now; }, f = args.url, result = val-rest.result; }; range-length : (2 * (length val-rest.result.now)) < (address_space target); range-items : EachItem ℕ (λ item. item < (2 ^ 8)) val-rest.result.now; }
+      upto-host : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦result.now ≡ specs.upto b xs.now⟧ where b = 47, xs = val-rest.result, result = upto-host.result; }; range-length; range-items; }
+      val-path : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦result.now ≡ specs.val k.now f.now⟧ where k = upto-host.result, f = val-rest.result, result = val-path.result; }; range-length; range-items; }
+      in_list : { result : Bool; ensures : { value : ⟦result ≡ specs.in_list t.now l.now⟧ where t = upto-host.result, l = args.hosts, result = in_list.result; }; }
+      after-if-in_list : { value : Bool; branch :
+      | inl way
+        if-in_list : { is : in_list.result ≡ true; }
+        all_tok : { result : Bool; ensures : { value : ⟦result ≡ specs.all_tok t.now⟧ where t = val-path.result, result = all_tok.result; }; }
+        if-all_tok : { is : all_tok.result ≡ true; }
+        value-is : after-if-in_list.value ≡ true
+      | inr way
+        not-then-in_list : { branch :
+        | inl way
+          if-in_list : { is : in_list.result ≡ false; }
+        | inr way
+          if-in_list : { is : in_list.result ≡ true; }
+          all_tok : { result : Bool; ensures : { value : ⟦result ≡ specs.all_tok t.now⟧ where t = val-path.result, result = all_tok.result; }; }
+          if-all_tok : { is : all_tok.result ≡ false; }
+        }
+        value-is : after-if-in_list.value ≡ false
+      }
+    goal returns, line 317 : ⟦result ≡ specs.url_ok url.now hosts.now⟧ where url = args.url, hosts = args.hosts, result = after-if-in_list.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.g5_url_no_scheme_check.crate.needs use url_allowed-returns-goal
+      pub url_allowed-returns {𝓁} : url_allowed-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      url_allowed-returns known = grind_qf
+
+found 1 error
+Target //guards/bugs/g5_url_no_scheme_check:g5_url_no_scheme_check failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 7.146s, Critical Path: 6.96s
+INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T03:19:35+00:00 exit=1 wall=7.2s

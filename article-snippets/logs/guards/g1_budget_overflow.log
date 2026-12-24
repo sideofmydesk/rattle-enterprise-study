@@ -1,0 +1,43 @@
+=== START 2026-12-23T03:19:09+00:00 bazel build //guards/bugs/g1_budget_overflow:g1_budget_overflow
+INFO: Invocation ID: 19b6e103-7514-4be4-8beb-a4b7f53db079
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //guards/bugs/g1_budget_overflow:g1_budget_overflow (1 packages loaded, 0 targets configured)
+Analyzing: target //guards/bugs/g1_budget_overflow:g1_budget_overflow (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //guards/bugs/g1_budget_overflow:g1_budget_overflow (1 packages loaded, 6 targets configured).
+[7 / 9] [Prepa] Checking the theorem of //guards/bugs/g1_budget_overflow:g1_budget_overflow
+[7 / 9] Checking the theorem of //guards/bugs/g1_budget_overflow:g1_budget_overflow; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/guards/bugs/g1_budget_overflow/BUILD.bazel:3:15: Checking the theorem of //guards/bugs/g1_budget_overflow:g1_budget_overflow failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //guards/bugs/g1_budget_overflow:g1_budget_overflow) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name g1_budget_overflow --output bazel-out/k8-fastbuild/bin/guards/bugs/g1_budget_overflow/g1_budget_overflow.theorem --threads 12 ... (remaining 112 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `take` has goals that its tactic doesn't prove
+   --> guards/bugs/g1_budget_overflow/src/lib.rt:252:1
+    |
+252 | pub fn take(b: Budget, cost: u64) -> Step
+    | ^
+      this-call : ThisCall
+      args : { b : Budget-Value; cost : ℕ; }
+      requires : ⟦b.used ≤ b.cap⟧ where b = args.b
+      ranges : { b-used : args.b.used < (2 ^ 64); b-cap : args.b.cap < (2 ^ 64); cost : args.cost < (2 ^ 64); }
+    goal overflow_add-used, line 259 : (args.b.used + args.cost) < (2 ^ 64)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ (Prim.Native.Nat.◌+◌ known.args.b.used known.args.cost) (Prim.Native.Nat.◌^◌ 2 64)`
+      -- at `known.args.b.used` = `1`, `known.args.cost` = `18446744073709551615`, `known.args.b.cap` = `1`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.g1_budget_overflow.crate.needs use take-overflow_add-used-goal
+      pub take-overflow_add-used {𝓁} : take-overflow_add-used-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      take-overflow_add-used known = grind_qf
+
+found 1 error
+Target //guards/bugs/g1_budget_overflow:g1_budget_overflow failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 3.209s, Critical Path: 3.01s
+INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T03:19:12+00:00 exit=1 wall=3.2s

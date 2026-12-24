@@ -1,0 +1,28 @@
+=== START 2026-12-23T02:45:39+00:00 bazel build //builds/authz-enforcement:authz
+Starting local Bazel server (9.3.1) and connecting to it...
+INFO: Invocation ID: 4d35d350-51b6-47be-8b52-8929e3dfada0
+Computing main repo mapping: 
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //builds/authz-enforcement:authz (5 packages loaded, 6 targets configured)
+Analyzing: target //builds/authz-enforcement:authz (5 packages loaded, 6 targets configured)
+
+Analyzing: target //builds/authz-enforcement:authz (99 packages loaded, 4503 targets configured)
+
+INFO: Analyzed target //builds/authz-enforcement:authz (174 packages loaded, 8300 targets configured).
+[1 / 1] no actions running
+[54 / 59] [Sched] Checking the theorem of //builds/authz-enforcement:authz.tests; Downloading external/rattle+/bazel/checked_logic/RattleTypes.Builtin.Owned.oantt ... (2 actions, 0 running)
+[55 / 59] Checking the theorem of //builds/authz-enforcement:authz; 0s disk-cache, processwrapper-sandbox
+[56 / 59] [Prepa] Checking the verdict of //builds/authz-enforcement:authz
+[56 / 59] Checking the verdict of //builds/authz-enforcement:authz; 0s disk-cache, processwrapper-sandbox
+[57 / 59] [Prepa] RattlePublish builds/authz-enforcement/authz
+INFO: Found 1 target...
+Target //builds/authz-enforcement:authz up-to-date:
+  bazel-bin/builds/authz-enforcement/authz
+INFO: Elapsed time: 14.779s, Critical Path: 7.89s
+INFO: 59 processes: 49 disk cache hit, 5 internal, 5 processwrapper-sandbox.
+INFO: Build completed successfully, 59 total actions
+INFO: 
+INFO: 
+=== END 2026-12-23T02:45:55+00:00 exit=0 wall=16.2s

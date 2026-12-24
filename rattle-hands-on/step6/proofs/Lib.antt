@@ -1,0 +1,11 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.clamp.crate.needs use clamp-returns-clause-exact-goal
+from RattleGenerated.Prelude use inl, inr
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+
+-- The `exact` clause is answered by hand, split on the first `if`, then `grind_qf` on each arm.
+pub clamp-returns-clause-exact {𝓁} : clamp-returns-clause-exact-goal {𝓁}
+clamp-returns-clause-exact known = elim known.if-v-lo.branch [ inl way ↦ grind_qf | inr way ↦ grind_qf ]

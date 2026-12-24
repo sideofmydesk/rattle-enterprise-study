@@ -1,0 +1,20 @@
+=== START 2026-12-23T03:29:23+00:00 bazel build //gaps/authz-parser:authz
+INFO: Invocation ID: 13d420fe-dc3e-44f5-889e-43d7d9a0b6c9
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //gaps/authz-parser:authz (0 packages loaded, 0 targets configured)
+Analyzing: target //gaps/authz-parser:authz (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //gaps/authz-parser:authz (0 packages loaded, 0 targets configured).
+[2 / 6] Checking the theorem of //gaps/authz-parser:authz; 1s disk-cache, processwrapper-sandbox
+[3 / 6] Checking the verdict of //gaps/authz-parser:authz; 0s disk-cache, processwrapper-sandbox
+[4 / 6] [Prepa] RattlePublish gaps/authz-parser/authz
+INFO: Found 1 target...
+Target //gaps/authz-parser:authz up-to-date:
+  bazel-bin/gaps/authz-parser/authz
+INFO: Elapsed time: 5.050s, Critical Path: 4.88s
+INFO: 6 processes: 2 internal, 4 processwrapper-sandbox.
+INFO: Build completed successfully, 6 total actions
+INFO: 
+=== END 2026-12-23T03:29:28+00:00 exit=0 wall=5.1s

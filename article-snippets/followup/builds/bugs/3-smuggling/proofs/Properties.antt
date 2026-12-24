@@ -1,0 +1,38 @@
+-- The properties that the field report asks of smuggling-guard, proved about the spec.
+-- `verdict`'s contract is `result ≡ specs.verdict w.now`, and `main` forwards only a head
+-- whose verdict is 0, so each one carries over to the program.
+
+from Rattle.guard.specs use all_ok, cl_lines, crlf_at, ends, head0, line_len, max_head, max_lines, request_ok, te_lines, verdict
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, cond, eqb, false, leb, not, refl, true, ℕ, ◌&&◌, ◌+◌, ◌-◌, ◌<◌, ◌≡◌, ◌≤◌, ◌||◌, ◌⊎◌, inl, inr
+
+-- What a passing head has: a request line, the empty line within 100 header lines and 8192 bytes,
+-- every header line well formed, at most one Content-Length line, at most one Transfer-Encoding
+-- line, and never both kinds.
+pub passed : (w : List ℕ) → verdict w ≡ 0
+  → (request_ok w ≡ true) × (ends w (head0 w) max_lines ≡ true) × (all_ok w (head0 w) max_lines ≡ true)
+  × (cl_lines w (head0 w) max_lines ≤ 1) × (te_lines w (head0 w) max_lines ≤ 1)
+  × ((cl_lines w (head0 w) max_lines ≡ 0) ⊎ (te_lines w (head0 w) max_lines ≡ 0))
+passed w h = (grind (h), grind (h), grind (h), grind (h), grind (h), both w h)
+  where
+    both : (w : List ℕ) → verdict w ≡ 0 → (cl_lines w (head0 w) max_lines ≡ 0) ⊎ (te_lines w (head0 w) max_lines ≡ 0)
+    both w h = go (cl_lines w (head0 w) max_lines) refl
+      where
+        go : (k : ℕ) → cl_lines w (head0 w) max_lines ≡ k → (cl_lines w (head0 w) max_lines ≡ 0) ⊎ (te_lines w (head0 w) max_lines ≡ 0)
+        go zero e = inl e
+        go (suc k) e = inr (grind (h, e))
+
+-- Content-Length with Transfer-Encoding is refused, with 5 or an earlier refusal.
+pub cl-te-refused : (w : List ℕ) → 1 ≤ cl_lines w (head0 w) max_lines → 1 ≤ te_lines w (head0 w) max_lines
+  → leb 1 (verdict w) ≡ true
+cl-te-refused w a b = grind (a, b)
+
+-- Two Content-Length lines, agreeing or not, are refused, with 4 or an earlier refusal.
+pub dup-cl-refused : (w : List ℕ) → 2 ≤ cl_lines w (head0 w) max_lines → leb 1 (verdict w) ≡ true
+dup-cl-refused w a = grind (a)
+
+-- Every header line that `ends` accepts, the empty line included, ends by byte 8192.
+pub ends-fits : (w : List ℕ) (p n : ℕ) → ends w p n ≡ true → (p + line_len w p + 2 ≤ max_head) × (crlf_at w (p + line_len w p) ≡ true)
+unfolding ends
+ends-fits w p zero h = absurd (grind (h))
+ends-fits w p (suc n) h = (grind (h), grind (h))

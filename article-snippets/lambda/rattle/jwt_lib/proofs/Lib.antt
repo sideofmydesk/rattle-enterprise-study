@@ -1,0 +1,40 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+pub mod Properties
+
+from Rattle.core.specs.Lemmas.Auto use auto, with_elements
+from Rattle.jwt_lib.specs use all_in_n, digits_from, has, in_list, in_list_n, list_ok_n, parse_num, past, same, tok_ok, upto
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, Some, length, not, refl, ℕ, ◌&&◌, ◌-◌, ◌<◌, ◌≡◌, ◌||◌, ◌∷◌, []
+from native.List use drop, drop-eq-get_or-cons, drop_of_length-le, get_elem?
+from std.List use append-nil, append_assoc
+
+-- The counted list walks, unfolded once at a count that isn't written as `suc`.
+pub list_ok_n-step : (l : List ℕ) (c : ℕ) → zero < c
+  → list_ok_n l c ≡ (tok_ok (upto 44 l) && (not (has 44 l) || list_ok_n (past 44 l) (c - 1)))
+list_ok_n-step l zero h = absurd omega
+list_ok_n-step l (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub in_list_n-step : (t l : List ℕ) (c : ℕ) → zero < c
+  → in_list_n t l c ≡ (same t (upto 44 l) || (has 44 l && in_list_n t (past 44 l) (c - 1)))
+in_list_n-step t l zero h = absurd omega
+in_list_n-step t l (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub all_in_n-step : (need l : List ℕ) (c : ℕ) → zero < c
+  → all_in_n need l c ≡ (in_list (upto 44 need) l && (not (has 44 need) || all_in_n (past 44 need) l (c - 1)))
+all_in_n-step need l zero h = absurd omega
+all_in_n-step need l (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+-- A field that isn't empty is read by `digits_from 0`.
+pub parse_num-nonempty : (xs : List ℕ) → zero < length xs → parse_num xs ≡ digits_from zero xs
+parse_num-nonempty [] h = absurd omega
+parse_num-nonempty (x ∷ xs) h = refl
+
+-- An element found by index heads the list dropped to that index.
+pub drop-elem : (l : List ℕ) (j v : ℕ) → get_elem? l j ≡ Some v → drop j l ≡ v ∷ drop (suc j) l
+drop-elem [] j v h = absurd (grind (h))
+drop-elem (x ∷ xs) zero v h = grind (h)
+drop-elem (x ∷ xs) (suc j) v h = drop-elem xs j v h
+
+pub ruleset default_tactic = (auto, with_elements, append-nil, append_assoc,
+  list_ok_n-step, in_list_n-step, all_in_n-step, parse_num-nonempty, drop-eq-get_or-cons, drop_of_length-le, drop-elem)

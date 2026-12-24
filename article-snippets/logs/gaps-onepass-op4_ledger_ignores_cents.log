@@ -1,0 +1,35 @@
+=== START 2026-12-23T03:49:42+00:00 bazel build //gaps/bugs-onepass/op4_ledger_ignores_cents:recon
+INFO: Invocation ID: 0059e834-545e-46b0-ad17-6ed3b28ea26f
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //gaps/bugs-onepass/op4_ledger_ignores_cents:recon (1 packages loaded, 0 targets configured)
+Analyzing: target //gaps/bugs-onepass/op4_ledger_ignores_cents:recon (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //gaps/bugs-onepass/op4_ledger_ignores_cents:recon (1 packages loaded, 7 targets configured).
+[6 / 10] Checking the theorem of //gaps/bugs-onepass/op4_ledger_ignores_cents:recon; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/gaps/bugs-onepass/op4_ledger_ignores_cents/BUILD.bazel:3:14: Checking the theorem of //gaps/bugs-onepass/op4_ledger_ignores_cents:recon failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //gaps/bugs-onepass/op4_ledger_ignores_cents:recon) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name recon --output bazel-out/k8-fastbuild/bin/gaps/bugs-onepass/op4_ledger_ignores_cents/recon.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+   --> gaps/bugs-onepass/op4_ledger_ignores_cents/proofs/Lib.antt:326:3
+    |
+326 |   grind (ix-drop known.args.s.now known.args.st.now st-eq known.args.j known.element-st.value known.element-st.is)
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      It did not look into `2 ^ this_target.target.are_powers.0`, `2 ^ this_target.target.are_powers.1`, `2 ^ usize_bits`, nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for
+        `led_hit_at-ensures-as-written {𝓁} record {} known.this-call known.args.rf known.args.h known.args.cents known.args.s known.args.st known.args.hk known.args.j known.same.result`
+      at `same known.args.rf.now (ref_of (upto 10 (drop_lines known.args.s.now known.args.j))) && eqb known.args.cents (cents_of (upto 10 (drop_lines known.args.s.now known.args.j)))` = `false`
+      `known.same.result` = `true`, `known.args.s.now` = `x4 ∷ x5`, `drop_lines known.args.s.now known.args.j` = `x4 ∷ x5`, `known.args.rf.now` = `[]`, `upto 10 (drop_lines known.args.s.now known.args.j)` = `[]`, `from 1 (upto 10 (drop_lines known.args.s.now known.args.j))` = `[]`, `ref_of (upto 10 (drop_lines known.args.s.now known.args.j))` = `[]`, `known.args.cents` = `2`,
+        `from 2 (upto 10 (drop_lines known.args.s.now known.args.j))` = `[]`, `parse_num (from 2 (upto 10 (drop_lines known.args.s.now known.args.j)))`
+      = `none`, `known.args.j` = `0`, and 73 more terms
+      the first search took no instance of `known.fld1.range-items`, `known.index.range-items`, `known.upto-l.range-items` (if the goal needs one, list it with its arguments)
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Prim.Native.Nat use ◌^◌; from Rattle.recon.crate.contracts use led_hit_at-ensures-as-written; from Rattle.recon.specs use from; from RattleGenerated.Prelude use usize_bits; from std.Option use none)
+
+found 1 error
+Target //gaps/bugs-onepass/op4_ledger_ignores_cents:recon failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 9.646s, Critical Path: 9.45s
+INFO: 7 processes: 5 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T03:49:51+00:00 exit=1 wall=9.7s

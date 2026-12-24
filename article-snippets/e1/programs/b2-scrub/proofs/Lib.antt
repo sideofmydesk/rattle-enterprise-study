@@ -1,0 +1,101 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+pub mod Properties
+
+from Rattle.core.specs.Lemmas.Auto use auto, with_elements
+from Rattle.scrub.crate.needs use akia_mask-returns-then-not-is_key-goal
+from Rattle.scrub.specs use akia_at, akia_back, akia_mask, byte, is_digit, is_key, keys_from, left_run, luhn_double, luhn_sum, right_run, ssn_at, ssn_back
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, cond, eqb, false, leb, refl, true, ℕ, ◌%◌, ◌&&◌, ◌+◌, ◌-◌, ◌<◌, ◌≡◌, ◌≤◌, ◌||◌
+from std.List use append-nil, append_assoc
+from std.Path use ap, subst, sym, ◌∙◌
+
+-- Each spec function, unfolded once at a count that isn't written as `suc`.
+pub left_run-step : (w : List ℕ) (i c : ℕ) → zero < c
+  → left_run w i c ≡ cond (leb 1 i && is_digit (byte w (i - 1))) (suc (left_run w (i - 1) (c - 1))) 0
+left_run-step w i zero h = absurd omega
+left_run-step w i (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub left_run-none : (w : List ℕ) (i c : ℕ) → c ≡ zero → left_run w i c ≡ 0
+left_run-none w i zero h = refl
+left_run-none w i (suc c) h = absurd omega
+
+pub right_run-step : (w : List ℕ) (i c : ℕ) → zero < c
+  → right_run w i c ≡ cond (is_digit (byte w i)) (suc (right_run w (suc i) (c - 1))) 0
+right_run-step w i zero h = absurd omega
+right_run-step w i (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub right_run-none : (w : List ℕ) (i c : ℕ) → c ≡ zero → right_run w i c ≡ 0
+right_run-none w i zero h = refl
+right_run-none w i (suc c) h = absurd omega
+
+pub luhn_sum-step : (w : List ℕ) (p r : ℕ) → zero < r
+  → luhn_sum w p r ≡ cond (eqb (r % 2) 0) (luhn_double (byte w p - 48)) (byte w p - 48) + luhn_sum w (suc p) (r - 1)
+luhn_sum-step w p zero h = absurd omega
+luhn_sum-step w p (suc r) h = let e : suc r - 1 ≡ r = omega in rw (e) refl
+
+pub luhn_sum-none : (w : List ℕ) (p r : ℕ) → r ≡ zero → luhn_sum w p r ≡ 0
+luhn_sum-none w p zero h = refl
+luhn_sum-none w p (suc r) h = absurd omega
+
+pub keys_from-step : (w : List ℕ) (p c : ℕ) → zero < c
+  → keys_from w p c ≡ (is_key (byte w p) && keys_from w (suc p) (c - 1))
+keys_from-step w p zero h = absurd omega
+keys_from-step w p (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub keys_from-none : (w : List ℕ) (p c : ℕ) → c ≡ zero → keys_from w p c ≡ true
+keys_from-none w p zero h = refl
+keys_from-none w p (suc c) h = absurd omega
+
+pub ssn_back-step : (w : List ℕ) (i k : ℕ) → zero < k
+  → ssn_back w i k ≡ ((leb k i && ssn_at w (i - k)) || ssn_back w i (k - 1))
+ssn_back-step w i zero h = absurd omega
+ssn_back-step w i (suc k) h = let e : suc k - 1 ≡ k = omega in rw (e) refl
+
+pub akia_back-step : (w : List ℕ) (i k : ℕ) → zero < k
+  → akia_back w i k ≡ ((leb 4 k && leb k i && akia_at w (i - k)) || akia_back w i (k - 1))
+akia_back-step w i zero h = absurd omega
+akia_back-step w i (suc k) h = let e : suc k - 1 ≡ k = omega in rw (e) refl
+
+-- What the early exit in `akia_mask` needs: only a key character is ever in a key id's tail.
+pub keys_from-at : (w : List ℕ) (p c j : ℕ) → keys_from w p c ≡ true → j < c → is_key (byte w (p + j)) ≡ true
+keys_from-at w p zero j h lt = absurd omega
+keys_from-at w p (suc c) zero h lt = let e : p + 0 ≡ p = omega in subst (λ x. is_key (byte w x) ≡ true) (sym e) (grind_qf)
+keys_from-at w p (suc c) (suc j) h lt =
+  let e : suc p + j ≡ p + suc j = omega in
+  subst (λ x. is_key (byte w x) ≡ true) e (keys_from-at w (suc p) c j (grind_qf) (omega))
+
+-- A key id that starts k places before i, with 4 ≤ k, has i in its tail.
+pub akia-hit-key : (w : List ℕ) (i k : ℕ) → 4 ≤ k → k ≤ 19 → k ≤ i → akia_at w (i - k) ≡ true → is_key (byte w i) ≡ true
+akia-hit-key w i k four top li h =
+  let kf : keys_from w ((i - k) + 4) 16 ≡ true = grind_qf (h) in
+  let at : is_key (byte w (((i - k) + 4) + (k - 4))) ≡ true = keys_from-at w ((i - k) + 4) 16 (k - 4) kf (omega) in
+  let e : ((i - k) + 4) + (k - 4) ≡ i = omega in
+  subst (λ x. is_key (byte w x) ≡ true) e at
+
+pub key-split : (w : List ℕ) (i K : ℕ) → suc K ≤ 19 → (akia_back w i K ≡ true → is_key (byte w i) ≡ true)
+  → (b : Bool) → akia_back w i K ≡ b → akia_back w i (suc K) ≡ true → is_key (byte w i) ≡ true
+key-split w i K top ih true e h = ih e
+key-split w i K top ih false e h =
+  let first : (leb 4 (suc K) && leb (suc K) i && akia_at w (i - suc K)) ≡ true = grind_qf in
+  akia-hit-key w i (suc K) (grind (first)) top (grind (first)) (grind_qf (first))
+
+pub akia_back-key : (w : List ℕ) (i K : ℕ) → K ≤ 19 → akia_back w i K ≡ true → is_key (byte w i) ≡ true
+akia_back-key w i zero top h = absurd (grind_qf)
+akia_back-key w i (suc K) top h = key-split w i K top (akia_back-key w i K (omega)) (akia_back w i K) refl h
+
+pub mask-split : (w : List ℕ) (i : ℕ) → is_key (byte w i) ≡ false → (b : Bool) → akia_back w i 19 ≡ b → akia_back w i 19 ≡ false
+mask-split w i h true e = absurd (grind_qf (akia_back-key w i 19 (omega) e))
+mask-split w i h false e = e
+
+pub akia_mask-key : (w : List ℕ) (i : ℕ) → is_key (byte w i) ≡ false → akia_mask w i ≡ false
+akia_mask-key w i h = mask-split w i h (akia_back w i 19) refl
+
+pub ruleset default_tactic = (auto, with_elements, append-nil, append_assoc, left_run-step, left_run-none, right_run-step, right_run-none,
+  luhn_sum-step, luhn_sum-none, keys_from-step, keys_from-none, ssn_back-step, akia_back-step)
+
+-- The early exit of `akia_mask`: a byte that is no key character is never in a key id's tail.
+pub akia_mask-returns-then-not-is_key {𝓁} : akia_mask-returns-then-not-is_key-goal {𝓁}
+akia_mask-returns-then-not-is_key known =
+  let not-key : is_key (byte known.args.w.now known.args.i) ≡ false = grind_qf in
+  sym (akia_mask-key known.args.w.now known.args.i not-key)

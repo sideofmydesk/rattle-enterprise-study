@@ -1,0 +1,22 @@
+-- What the verdict claims about `main`: its limit is part of the program's guarantee. This fails to
+-- build if `main` loses its limit or the limit changes.
+from RattleGenerated.Prelude use ThisTarget
+mod Guarantee ⦃this_target : ThisTarget⦄ where
+
+from Rattle.upper.contracts use main-guarantee
+from RattleGenerated.Prelude.Allowed use call_named, call_on, futexes, maps_pages, runs_out_of_heap, unmaps_pages, ◌∪◌
+from RattleGuarantees.Guarantee use AnyIo
+from std.Bool use true
+from std.Option use none, some
+from std.Path use refl, ◌≡◌
+
+its_claim {𝓁} : main-guarantee {𝓁} ≡ λ _. record {
+  always = AnyIo;
+  ensures = λ _ _. Unit {0};
+  may_panic = true;
+  total = none;
+  detaches = true;
+  limit = some (call_named {0} "read" ∪ call_named {0} "readv" ∪ call_on {0} "write" 1
+    ∪ maps_pages {0} ∪ unmaps_pages {0} ∪ futexes {0} ∪ runs_out_of_heap {0});
+}
+its_claim = refl

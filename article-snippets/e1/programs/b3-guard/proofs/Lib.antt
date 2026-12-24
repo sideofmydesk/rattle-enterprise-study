@@ -1,0 +1,176 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+pub mod Properties
+
+from Rattle.core.specs.Lemmas.Auto use auto, with_elements
+from Rattle.guard.crate.needs use verdict-lines-preserved-goal, verdict-returns-else-p-le8192-goal
+from std.Path use sym, ◌∙◌
+from Rattle.guard.specs use all_digits, all_ok, byte, cl_lines, final, head0, max_lines, request_ok, verdict, walk, colon_scan, crlf_at, ends, is_cl_line, is_digit, is_eol, is_te_line, is_ws, line_len, line_ok, max_head, no_ws, scan_line, te_lines
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use inl, inr
+from RattleGenerated.Prelude use Bool, List, cond, eqb, false, leb, not, refl, true, ℕ, ◌&&◌, ◌+◌, ◌-◌, ◌<◌, ◌≡◌, ◌≤◌, ◌||◌
+from std.List use append-nil, append_assoc
+
+-- Each recursive spec function, unfolded once at a count that isn't written as `suc`, and at zero.
+pub scan_line-step : (w : List ℕ) (p c : ℕ) → zero < c → scan_line w p c ≡ cond (is_eol (byte w p)) 0 (suc (scan_line w (suc p) (c - 1)))
+unfolding scan_line
+scan_line-step w p zero h = absurd omega
+scan_line-step w p (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub scan_line-none : (w : List ℕ) (p c : ℕ) → c ≡ zero → scan_line w p c ≡ 0
+unfolding scan_line
+scan_line-none w p zero h = refl
+scan_line-none w p (suc c) h = absurd omega
+
+pub colon_scan-step : (w : List ℕ) (p c : ℕ) → zero < c → colon_scan w p c ≡ cond (eqb (byte w p) 58) 0 (suc (colon_scan w (suc p) (c - 1)))
+colon_scan-step w p zero h = absurd omega
+colon_scan-step w p (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub colon_scan-none : (w : List ℕ) (p c : ℕ) → c ≡ zero → colon_scan w p c ≡ 0
+colon_scan-none w p zero h = refl
+colon_scan-none w p (suc c) h = absurd omega
+
+pub no_ws-step : (w : List ℕ) (p c : ℕ) → zero < c → no_ws w p c ≡ (not (is_ws (byte w p)) && no_ws w (suc p) (c - 1))
+no_ws-step w p zero h = absurd omega
+no_ws-step w p (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub no_ws-none : (w : List ℕ) (p c : ℕ) → c ≡ zero → no_ws w p c ≡ true
+no_ws-none w p zero h = refl
+no_ws-none w p (suc c) h = absurd omega
+
+pub all_digits-step : (w : List ℕ) (p c : ℕ) → zero < c → all_digits w p c ≡ (is_digit (byte w p) && all_digits w (suc p) (c - 1))
+all_digits-step w p zero h = absurd omega
+all_digits-step w p (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub all_digits-none : (w : List ℕ) (p c : ℕ) → c ≡ zero → all_digits w p c ≡ true
+all_digits-none w p zero h = refl
+all_digits-none w p (suc c) h = absurd omega
+
+pub ends-step : (w : List ℕ) (p c : ℕ) → zero < c → ends w p c ≡ (leb (p + line_len w p + 2) max_head && crlf_at w (p + line_len w p) && (eqb (line_len w p) 0 || ends w (p + line_len w p + 2) (c - 1)))
+unfolding ends
+ends-step w p zero h = absurd omega
+ends-step w p (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub ends-none : (w : List ℕ) (p c : ℕ) → c ≡ zero → ends w p c ≡ false
+unfolding ends
+ends-none w p zero h = refl
+ends-none w p (suc c) h = absurd omega
+
+pub all_ok-step : (w : List ℕ) (p c : ℕ) → zero < c → all_ok w p c ≡ (eqb (line_len w p) 0 || (line_ok w p (line_len w p) && all_ok w (p + line_len w p + 2) (c - 1)))
+unfolding all_ok
+all_ok-step w p zero h = absurd omega
+all_ok-step w p (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub all_ok-none : (w : List ℕ) (p c : ℕ) → c ≡ zero → all_ok w p c ≡ true
+unfolding all_ok
+all_ok-none w p zero h = refl
+all_ok-none w p (suc c) h = absurd omega
+
+pub cl_lines-step : (w : List ℕ) (p c : ℕ) → zero < c → cl_lines w p c ≡ cond (eqb (line_len w p) 0) 0 (cond (is_cl_line w p (line_len w p)) 1 0 + cl_lines w (p + line_len w p + 2) (c - 1))
+unfolding cl_lines
+cl_lines-step w p zero h = absurd omega
+cl_lines-step w p (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub cl_lines-none : (w : List ℕ) (p c : ℕ) → c ≡ zero → cl_lines w p c ≡ 0
+unfolding cl_lines
+cl_lines-none w p zero h = refl
+cl_lines-none w p (suc c) h = absurd omega
+
+pub te_lines-step : (w : List ℕ) (p c : ℕ) → zero < c → te_lines w p c ≡ cond (eqb (line_len w p) 0) 0 (cond (is_te_line w p (line_len w p)) 1 0 + te_lines w (p + line_len w p + 2) (c - 1))
+unfolding te_lines
+te_lines-step w p zero h = absurd omega
+te_lines-step w p (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub te_lines-none : (w : List ℕ) (p c : ℕ) → c ≡ zero → te_lines w p c ≡ 0
+unfolding te_lines
+te_lines-none w p zero h = refl
+te_lines-none w p (suc c) h = absurd omega
+
+pub walk-step : (w : List ℕ) (p c : ℕ) (ok : Bool) (cl te : ℕ) → zero < c → walk w p c ok cl te ≡
+  cond (not (leb (p + line_len w p + 2) max_head && crlf_at w (p + line_len w p))) 1 (
+  cond (eqb (line_len w p) 0) (final ok cl te) (
+  walk w (p + line_len w p + 2) (c - 1) (ok && line_ok w p (line_len w p))
+    (cl + cond (is_cl_line w p (line_len w p)) 1 0) (te + cond (is_te_line w p (line_len w p)) 1 0)))
+unfolding walk
+walk-step w p zero ok cl te h = absurd omega
+walk-step w p (suc c) ok cl te h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub walk-none : (w : List ℕ) (p c : ℕ) (ok : Bool) (cl te : ℕ) → c ≡ zero → walk w p c ok cl te ≡ 1
+unfolding walk
+walk-none w p zero ok cl te h = refl
+walk-none w p (suc c) ok cl te h = absurd omega
+
+-- Reading line by line gives the declarative checks.
+pub walk-gen : (w : List ℕ) (p c : ℕ) (ok : Bool) (cl te : ℕ) → walk w p c ok cl te ≡
+  cond (not (ends w p c)) 1 (final (ok && all_ok w p c) (cl + cl_lines w p c) (te + te_lines w p c))
+unfolding walk ends all_ok cl_lines te_lines
+walk-gen w p zero ok cl te = refl
+walk-gen w p (suc c) ok cl te =
+  let ih = walk-gen w (p + line_len w p + 2) c (ok && line_ok w p (line_len w p))
+    (cl + cond (is_cl_line w p (line_len w p)) 1 0) (te + cond (is_te_line w p (line_len w p)) 1 0) in
+  grind (ih)
+
+pub walk-verdict : (w : List ℕ) → request_ok w ≡ true → verdict w ≡ walk w (head0 w) max_lines true 0 0
+walk-verdict w h = let g = walk-gen w (head0 w) max_lines true 0 0 in grind (g, h)
+
+-- One line of the walk, with the line's length l in hand.
+pub walk-stop : (w : List ℕ) (p c : ℕ) (ok : Bool) (cl te l : ℕ) → zero < c → l ≡ line_len w p
+  → (leb (p + l + 2) max_head && crlf_at w (p + l)) ≡ false → walk w p c ok cl te ≡ 1
+walk-stop w p c ok cl te l h e g = let st = walk-step w p c ok cl te h in grind (st, e, g)
+
+pub walk-next : (w : List ℕ) (p c : ℕ) (ok : Bool) (cl te l : ℕ) → zero < c → l ≡ line_len w p
+  → p + l + 2 ≤ max_head → crlf_at w (p + l) ≡ true → ¬ (l ≡ 0)
+  → walk w p c ok cl te ≡ walk w (p + l + 2) (c - 1) (ok && line_ok w p l)
+      (cl + cond (is_cl_line w p l) 1 0) (te + cond (is_te_line w p l) 1 0)
+walk-next w p c ok cl te l h e b k z = let st = walk-step w p c ok cl te h in grind (st, e, b, k, z)
+
+pub ruleset default_tactic = (auto, with_elements, append-nil, append_assoc,
+  scan_line-step, scan_line-none, colon_scan-step, colon_scan-none, no_ws-step, no_ws-none, all_digits-step, all_digits-none, walk-step, walk-none, walk-verdict, walk-stop, walk-next)
+
+pub cond-le1 : (b : Bool) → cond b 1 0 ≤ 1
+cond-le1 true = grind
+cond-le1 false = grind
+
+-- `verdict` returns 1 when a header line runs past the limit or doesn't end in CR LF.
+pub verdict-returns-else-p-le8192 {𝓁} : verdict-returns-else-p-le8192-goal {𝓁}
+verdict-returns-else-p-le8192 known =
+  let w = known.args.w.now in
+  let inv = known.lines.invariant in
+  let h : zero < known.lines.n = grind (known.if-n-eq0.is) in
+  let stop : (leb (known.lines.p + known.scan_line-l.result + 2) max_head && crlf_at w (known.lines.p + known.scan_line-l.result)) ≡ false =
+    elim known.not-then-p-le8192.branch [
+      inl way ↦ grind_qf (way.if-p-le8192.is)
+    | inr way ↦ grind_qf (way.crlf_at-then-p-le8192.ensures.value, way.if-crlf_at-then-p-le8192.is) ] in
+  let s1 : walk w known.lines.p known.lines.n known.lines.ok known.lines.cl known.lines.te ≡ 1 =
+    walk-stop w known.lines.p known.lines.n known.lines.ok known.lines.cl known.lines.te known.scan_line-l.result h known.scan_line-l.ensures.exact stop in
+  sym (walk-verdict w inv.1 ∙ inv.0 ∙ s1)
+
+-- One header line read keeps the loop's invariant.
+pub verdict-lines-preserved {𝓁} : verdict-lines-preserved-goal {𝓁}
+verdict-lines-preserved known =
+  let w = known.args.w.now in
+  let inv = known.lines.invariant in
+  let l = known.scan_line-l.result in
+  let h : zero < known.lines.n = grind (known.if-n-eq0.is) in
+  let ok2 : known.after-if-ok.value ≡ (known.lines.ok && line_ok w known.lines.p l) =
+    elim known.after-if-ok.branch [
+      inl way ↦ grind_qf (way.if-ok.is, way.line_ok.ensures.value, way.if-line_ok.is, way.value-is)
+    | inr way ↦ elim way.not-then-ok.branch [
+        inl v ↦ grind_qf (v.if-ok.is, way.value-is)
+      | inr v ↦ grind_qf (v.if-ok.is, v.line_ok.ensures.value, v.if-line_ok.is, way.value-is) ] ] in
+  let cl2 : known.cl.result ≡ known.lines.cl + cond (is_cl_line w known.lines.p l) 1 0 =
+    grind (known.cl.is, known.b2n.ensures.value, known.is_cl_line.ensures.value) in
+  let te2 : known.te.result ≡ known.lines.te + cond (is_te_line w known.lines.p l) 1 0 =
+    grind (known.te.is, known.b2n-2.ensures.value, known.is_te_line.ensures.value) in
+  let crlf : crlf_at w (known.lines.p + l) ≡ true =
+    grind_qf (known.crlf_at-then-p-le8192.ensures.value, known.if-crlf_at-then-p-le8192.is) in
+  let nx = walk-next w known.lines.p known.lines.n known.lines.ok known.lines.cl known.lines.te l h
+    known.scan_line-l.ensures.exact known.if-p-le8192.is crlf known.if-l-eq0.is in
+  let c1 = cond-le1 (is_cl_line w known.lines.p l) in
+  let t1 = cond-le1 (is_te_line w known.lines.p l) in
+  ( grind (inv.0, nx, known.p-2.is, known.n.is, ok2, cl2, te2)
+  , inv.1
+  , grind (known.p-2.is, known.if-p-le8192.is)
+  , grind (known.n.is, inv.3)
+  , grind (known.n.is, cl2, c1, inv.4, h)
+  , grind (known.n.is, te2, t1, inv.5, h) )

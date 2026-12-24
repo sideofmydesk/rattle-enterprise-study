@@ -1,0 +1,55 @@
+=== START 2026-12-23T12:46:41+00:00 bazel build //followup/syslimit/bad-open:upper
+INFO: Invocation ID: 8d0c3f9e-a9a2-4228-ab88-7fdfbac2d476
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //followup/syslimit/bad-open:upper (1 packages loaded, 0 targets configured)
+Analyzing: target //followup/syslimit/bad-open:upper (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //followup/syslimit/bad-open:upper (1 packages loaded, 5 targets configured).
+ERROR: /srv/workspaces/article-snippets/followup/syslimit/bad-open/BUILD.bazel:3:14: Checking the theorem of //followup/syslimit/bad-open:upper failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //followup/syslimit/bad-open:upper) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name upper --output bazel-out/k8-fastbuild/bin/followup/syslimit/bad-open/upper.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `main` has goals that its tactic doesn't prove
+ --> followup/syslimit/bad-open/src/main.rt:9:1
+  |
+9 | fn main() -> u8
+  | ^
+    given File-ghosts : fs-file-File-Ghosts
+    given loop-buf : main-loop-buf → Type κ
+    given loop-i : main-loop-i → Type κ
+    given loop-done : main-loop-done → Type κ
+      -- main-loop-buf is { this-call : ThisCall; args : { }; buf : List ℕ; buf-initial : List ℕ; target : Target; }
+      -- main-loop-i is { this-call : ThisCall; args : { }; buf : List ℕ; buf-initial : List ℕ; n : ℕ; i : ℕ; i-initial : ℕ; target : Target; }
+      -- main-loop-done is { this-call : ThisCall; args : { }; buf : List ℕ; n : ℕ; done : ℕ; done-initial : ℕ; target : Target; }
+      -- each loop's invariant is ⊤ until Invariants.antt gives these
+      this-call : ThisCall
+      lock_limit : main-lock_limit ≤ this-call.lock_limit
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+    goal open-allowed, line 16 : DoesNoMore (fs-file-impl-File-open-allows str-RefStr-Value fs-arguments-impl-AsPath-for-str-members (ops-impl-Drop-for-T-members str-RefStr-Value) File-ghosts (str-RefStr-source no_declarations []).decode this-call (str-RefStr-make-RefStr (&main-string-0))) (main-allows this-call)
+      open : { result : result-Result-Value fs-file-File-Value io-error-Error-Value; }
+      is_err : { result : Bool; ensures : { value : ⟦result ≡ elim self.now [ Ok _ ↦ false | Err _ ↦ true ]⟧ where self = { now = open.result; }, result = is_err.result; }; }
+    goal drop-value-allowed, line 16 : DoesNoMore (result-Result-impl-Drop-drop-allows fs-file-File-Value io-error-Error-Value (fs-file-impl-Drop-for-File-members File-ghosts) io-error-Error-impl-Drop-members this-call open.result) (main-allows this-call)
+    give those in proofs/Invariants.antt, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod invariants ⦃this_target : ThisTarget⦄ where
+      from Rattle.upper.crate.given use main-given
+      abbrev pub main {𝓁} : main-given {𝓁, _}
+      main = record { File-ghosts = ..; loop-buf = ..; loop-i = ..; loop-done = ..; }
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.upper.crate.needs use main-open-allowed-goal
+      pub main-open-allowed {𝓁} : main-open-allowed-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      main-open-allowed known = grind_qf
+
+found 1 error
+Target //followup/syslimit/bad-open:upper failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.054s, Critical Path: 1.83s
+INFO: 7 processes: 5 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T12:46:43+00:00 exit=1 wall=2.1s

@@ -1,0 +1,11 @@
+-- Eligibility by age (invented rules).
+
+from RattleGenerated.Prelude use Bool, leb, ltb, ℕ
+
+-- A quote may be given to a driver aged 16 or more.
+abbrev pub may_quote : ℕ → Bool
+may_quote age = leb 16 age
+
+-- A driver under 25 is rated as youthful.
+abbrev pub youthful : ℕ → Bool
+youthful age = ltb age 25

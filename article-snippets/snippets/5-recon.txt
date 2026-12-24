@@ -1,0 +1,40 @@
+/// The verdict on the file: 0 reconciles to its trailer.
+#[total]
+fn verdict(w: &[u8]) -> u8
+    ensures { result ≡ specs.verdict w.now }
+{
+    let a = run_len(b'L', w, w.len() + 1);
+    let led = &w[..a];
+    let aft = &w[a..];
+    let b = run_len(b'P', aft, aft.len() + 1);
+    let prows = &aft[..b];
+    let t = &aft[b..];
+    if !(all_ok_n(b'L', led, led.len() + 1) && trailer_ok(t)) {
+        return 1;
+    }
+    let total = match cents_n(prows, prows.len() + 1) {
+        None => return 4,
+        Some(x) => x,
+    };
+    let tl = upto(b'\n', t);
+    if lines_n(prows, prows.len() + 1) as u64 != num(fld1(tl)) {
+        return 2;
+    }
+    if total != num(from2(tl)) {
+        return 3;
+    }
+    0
+}
+
+abbrev pub verdict : List ℕ → ℕ
+verdict w =
+  cond (not (all_ok_n 76 (ledger w) (suc (length (ledger w))) && trailer_ok (trailer w))) 1 (
+  cond (ltb max_u64 (cents_n (rows w) (suc (length (rows w))))) 4 (
+  cond (not (eqb (lines_n (rows w) (suc (length (rows w)))) (num (fld 1 (upto 10 (trailer w)))))) 2 (
+  cond (not (eqb (cents_n (rows w) (suc (length (rows w)))) (num (from 2 (upto 10 (trailer w)))))) 3 0)))
+
+abbrev pub class_of : List ℕ → List ℕ → List ℕ → ℕ
+class_of l prows led =
+  cond (not (row_ok 80 l)) 2 (
+  cond (leb 2 (ref_count_n (ref_of l) prows (suc (length prows)))) 1 (
+  cond (in_ledger_n (ref_of l) (cents_of l) led (suc (length led))) 0 1))

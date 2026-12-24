@@ -1,0 +1,266 @@
+//! smuggling-guard: passes an HTTP/1.1 request through only if its head is unambiguous (see specs/Lib.antt).
+//! Exit 0 and the request on stdout, or nothing on stdout and the verdict as the exit status.
+
+#![targets("x86_64-linux")]
+
+use std::io::Read;
+
+/// The byte at i, or 0 past the end.
+#[total]
+fn byte(w: &[u8], i: usize) -> u8
+    ensures { result ≡ specs.byte w.now i }
+{
+    if i < w.len() { w[i] } else { 0 }
+}
+
+#[total]
+fn is_eol(b: u8) -> bool
+    ensures { result ≡ specs.is_eol b }
+{
+    b == 13 || b == 10
+}
+
+#[total]
+fn is_ws(b: u8) -> bool
+    ensures { result ≡ specs.is_ws b }
+{
+    b == b' ' || b == b'\t'
+}
+
+#[total]
+fn is_digit(b: u8) -> bool
+    ensures { result ≡ specs.is_digit b }
+{
+    b >= b'0' && b <= b'9'
+}
+
+#[total]
+fn lower(b: u8) -> u8
+    ensures { result ≡ specs.lower b }
+{
+    if b >= b'A' && b <= b'Z' { b + 32 } else { b }
+}
+
+#[total]
+fn crlf_at(w: &[u8], p: usize) -> bool
+    requires { p < 1048576 }
+    ensures { result ≡ specs.crlf_at w.now p }
+{
+    byte(w, p) == 13 && byte(w, p + 1) == 10
+}
+
+/// How many bytes from p come before a CR or LF, at most c.
+#[total]
+fn scan_line(w: &[u8], p: usize, c: usize) -> usize
+    requires { p ≤ 8192 × c ≤ 8192 }
+    ensures exact { result ≡ specs.scan_line w.now p c }
+    ensures bounded { result ≤ c }
+{
+    let mut n = 0;
+    while n < c && !is_eol(byte(w, p + n)) {
+        n += 1;
+    }
+    n
+}
+
+/// How many bytes from p come before a colon, at most c.
+#[total]
+fn colon_scan(w: &[u8], p: usize, c: usize) -> usize
+    requires { p ≤ 8192 × c ≤ 8192 }
+    ensures exact { result ≡ specs.colon_scan w.now p c }
+    ensures bounded { result ≤ c }
+{
+    let mut n = 0;
+    while n < c && byte(w, p + n) != b':' {
+        n += 1;
+    }
+    n
+}
+
+#[total]
+fn no_ws(w: &[u8], p: usize, c: usize) -> bool
+    requires { p ≤ 8192 × c ≤ 8192 }
+    ensures { result ≡ specs.no_ws w.now p c }
+{
+    let mut j = 0;
+    while j < c {
+        if is_ws(byte(w, p + j)) {
+            return false;
+        }
+        j += 1;
+    }
+    true
+}
+
+#[total]
+fn all_digits(w: &[u8], q: usize, k: usize) -> bool
+    requires { q ≤ 16384 × k ≤ 8192 }
+    ensures { result ≡ specs.all_digits w.now q k }
+{
+    let mut j = 0;
+    while j < k {
+        if !is_digit(byte(w, q + j)) {
+            return false;
+        }
+        j += 1;
+    }
+    true
+}
+
+/// The bytes from p, lowered, spell `name`.
+#[total]
+fn eq_lower(w: &[u8], p: usize, name: &[u8]) -> bool
+    requires { p ≤ 16384 × length name.now ≤ 64 }
+    ensures { result ≡ specs.eq_lower w.now p name.now }
+{
+    let mut j: usize = 0;
+    for &x in name {
+        if lower(byte(w, p + j)) != x {
+            return false;
+        }
+        j += 1;
+    }
+    true
+}
+
+#[total]
+fn eq_name(w: &[u8], p: usize, c: usize, name: &[u8]) -> bool
+    requires { p ≤ 16384 × length name.now ≤ 64 }
+    ensures { result ≡ specs.eq_name w.now p c name.now }
+{
+    c == name.len() && eq_lower(w, p, name)
+}
+
+#[total]
+fn digits_ok(w: &[u8], q: usize, k: usize) -> bool
+    requires { q ≤ 16384 }
+    ensures { result ≡ specs.digits_ok w.now q k }
+{
+    k >= 1 && k <= 18 && all_digits(w, q, k)
+}
+
+#[total]
+fn cl_value_ok(w: &[u8], v: usize, m: usize) -> bool
+    requires { v ≤ 16383 }
+    ensures { result ≡ specs.cl_value_ok w.now v m }
+{
+    if byte(w, v) == b' ' {
+        digits_ok(w, v + 1, if m >= 1 { m - 1 } else { 0 })
+    } else {
+        digits_ok(w, v, m)
+    }
+}
+
+#[total]
+fn te_value_ok(w: &[u8], v: usize, m: usize) -> bool
+    requires { v ≤ 16383 }
+    ensures { result ≡ specs.te_value_ok w.now v m }
+{
+    if byte(w, v) == b' ' {
+        (if m >= 1 { m - 1 } else { 0 }) == 7 && eq_lower(w, v + 1, b"chunked")
+    } else {
+        m == 7 && eq_lower(w, v, b"chunked")
+    }
+}
+
+/// A header line of l bytes at p.
+#[total]
+fn line_ok(w: &[u8], p: usize, l: usize) -> bool
+    requires { p ≤ 8192 × l ≤ 8192 }
+    ensures { result ≡ specs.line_ok w.now p l }
+{
+    let c = colon_scan(w, p, l);
+    if is_ws(byte(w, p)) || c == 0 || c >= l || !no_ws(w, p, c) {
+        return false;
+    }
+    if eq_name(w, p, c, b"content-length") {
+        cl_value_ok(w, p + c + 1, l - c - 1)
+    } else if eq_name(w, p, c, b"transfer-encoding") {
+        te_value_ok(w, p + c + 1, l - c - 1)
+    } else {
+        true
+    }
+}
+
+#[total]
+fn is_cl_line(w: &[u8], p: usize, l: usize) -> bool
+    requires { p ≤ 8192 × l ≤ 8192 }
+    ensures { result ≡ specs.is_cl_line w.now p l }
+{
+    eq_name(w, p, colon_scan(w, p, l), b"content-length")
+}
+
+#[total]
+fn is_te_line(w: &[u8], p: usize, l: usize) -> bool
+    requires { p ≤ 8192 × l ≤ 8192 }
+    ensures { result ≡ specs.is_te_line w.now p l }
+{
+    eq_name(w, p, colon_scan(w, p, l), b"transfer-encoding")
+}
+
+#[total]
+fn b2n(b: bool) -> usize
+    ensures { result ≡ cond b 1 0 }
+{
+    if b { 1 } else { 0 }
+}
+
+/// The verdict on a request head: 0 passes it.
+#[total]
+fn verdict(w: &[u8]) -> u8
+    ensures { result ≡ specs.verdict w.now }
+{
+    let first = scan_line(w, 0, 8192);
+    if !(first > 0 && crlf_at(w, first) && first + 2 <= 8192) {
+        return 2;
+    }
+    let mut p = first + 2;
+    let mut n: usize = 100;
+    let mut ok = true;
+    let mut cl: usize = 0;
+    let mut te: usize = 0;
+    'lines: loop {
+        if n == 0 {
+            return 1;
+        }
+        let l = scan_line(w, p, 8192);
+        if !(p + l + 2 <= 8192 && crlf_at(w, p + l)) {
+            return 1;
+        }
+        if l == 0 {
+            break 'lines;
+        }
+        ok = ok && line_ok(w, p, l);
+        cl += b2n(is_cl_line(w, p, l));
+        te += b2n(is_te_line(w, p, l));
+        p = p + l + 2;
+        n -= 1;
+    }
+    if !ok {
+        3
+    } else if cl >= 2 {
+        4
+    } else if cl >= 1 && te >= 1 {
+        5
+    } else if te >= 2 {
+        6
+    } else {
+        0
+    }
+}
+
+#[unconfined]
+fn main() -> u8 {
+    let mut input = Vec::new();
+    if std::io::stdin().read_to_end(&mut input).is_err() {
+        return 20;
+    }
+    let v = verdict(input.as_slice());
+    if v != 0 {
+        return v;
+    }
+    if std::io::write_all(1, &input).is_err() {
+        return 20;
+    }
+    0
+}

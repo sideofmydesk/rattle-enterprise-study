@@ -1,0 +1,29 @@
+=== START 2026-12-23T03:26:54+00:00 bazel build //retention/bugs/p1_false_property:p1_false_property
+INFO: Invocation ID: 88d16165-0f78-4e83-a081-9e85cc8f695c
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //retention/bugs/p1_false_property:p1_false_property (1 packages loaded, 0 targets configured)
+Analyzing: target //retention/bugs/p1_false_property:p1_false_property (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //retention/bugs/p1_false_property:p1_false_property (1 packages loaded, 7 targets configured).
+[6 / 10] Checking the theorem of //retention/bugs/p1_false_property:p1_false_property; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/retention/bugs/p1_false_property/BUILD.bazel:3:14: Checking the theorem of //retention/bugs/p1_false_property:p1_false_property failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //retention/bugs/p1_false_property:p1_false_property) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name p1_false_property --output bazel-out/k8-fastbuild/bin/retention/bugs/p1_false_property/p1_false_property.theorem --threads 12 ... (remaining 114 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+ --> retention/bugs/p1_false_property/proofs/Properties.antt:9:31
+  |
+9 | erase-purges today end hold = grind_qf
+  |                               ^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `keep today 4 end hold true ≡ false`, at `keep today 4 end hold true` = `true`, `hold` = `true`, `hold || not (known 4)` = `true`, `compare (suc (end + 30)) today` = `gt`, `expired today 4 end` = `false`, `expired today 4 end || erasable 4 true` = `true`, `not (expired today 4 end || erasable 4 true)` = `false`, `today` = `0`, `end` =
+        `0`
+      (to paste this, add: from Prim.Native.Nat use compare, gt, suc; from RattleGenerated.Prelude use not, ◌+◌, ◌||◌)
+
+found 1 error
+Target //retention/bugs/p1_false_property:p1_false_property failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.342s, Critical Path: 2.14s
+INFO: 7 processes: 5 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T03:26:56+00:00 exit=1 wall=2.4s

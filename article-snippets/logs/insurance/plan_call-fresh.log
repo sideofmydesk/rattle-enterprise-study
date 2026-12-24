@@ -1,0 +1,67 @@
+=== START 2026-12-23T02:51:55+00:00 bazel build //verified/plan_call
+INFO: Invocation ID: 63c7dd9a-140c-41e9-9cba-149d5b705d2a
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //verified/plan_call:plan_call (1 packages loaded, 0 targets configured)
+Analyzing: target //verified/plan_call:plan_call (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //verified/plan_call:plan_call (1 packages loaded, 6 targets configured).
+[7 / 9] [Prepa] Checking the theorem of //verified/plan_call:plan_call
+[8 / 9] [Prepa] Checking the typing of //verified/plan_call:plan_call
+INFO: Found 1 target...
+Target //verified/plan_call:plan_call up-to-date:
+  bazel-bin/external/rattle+/library/core/core.rtb
+  bazel-bin/external/rattle+/library/os/os.rtb
+  bazel-bin/external/rattle+/library/access/access.rtb
+  bazel-bin/external/rattle+/library/global/global.rtb
+  bazel-bin/external/rattle+/library/alloc/alloc.rtb
+  bazel-bin/external/rattle+/library/heap/heap.rtb
+  bazel-bin/external/rattle+/library/std/std.rtb
+  bazel-bin/verified/plan_call/plan_call.rtb
+  bazel-bin/external/rattle+/library/core/core.rts
+  bazel-bin/external/rattle+/library/os/os.rts
+  bazel-bin/external/rattle+/library/access/access.rts
+  bazel-bin/external/rattle+/library/global/global.rts
+  bazel-bin/external/rattle+/library/alloc/alloc.rts
+  bazel-bin/external/rattle+/library/heap/heap.rts
+  bazel-bin/external/rattle+/library/std/std.rts
+  bazel-bin/verified/plan_call/plan_call.rts
+  bazel-bin/external/rattle+/library/core/core.rtg
+  bazel-bin/external/rattle+/library/os/os.rtg
+  bazel-bin/external/rattle+/library/access/access.rtg
+  bazel-bin/external/rattle+/library/global/global.rtg
+  bazel-bin/external/rattle+/library/alloc/alloc.rtg
+  bazel-bin/external/rattle+/library/heap/heap.rtg
+  bazel-bin/external/rattle+/library/std/std.rtg
+  bazel-bin/verified/plan_call/plan_call.rtg
+  bazel-bin/external/rattle+/library/core/core.rto
+  bazel-bin/external/rattle+/library/os/os.rto
+  bazel-bin/external/rattle+/library/access/access.rto
+  bazel-bin/external/rattle+/library/global/global.rto
+  bazel-bin/external/rattle+/library/alloc/alloc.rto
+  bazel-bin/external/rattle+/library/heap/heap.rto
+  bazel-bin/external/rattle+/library/std/std.rto
+  bazel-bin/verified/plan_call/plan_call.rto
+  bazel-bin/verified/plan_call/plan_call.rti
+  bazel-bin/verified/plan_call/plan_call.rtc
+  bazel-bin/external/rattle+/library/core/core.tests.theorem
+  bazel-bin/external/rattle+/library/core/core.typing
+  bazel-bin/external/rattle+/library/os/os.tests.theorem
+  bazel-bin/external/rattle+/library/os/os.typing
+  bazel-bin/external/rattle+/library/access/access.tests.theorem
+  bazel-bin/external/rattle+/library/access/access.typing
+  bazel-bin/external/rattle+/library/global/global.tests.theorem
+  bazel-bin/external/rattle+/library/global/global.typing
+  bazel-bin/external/rattle+/library/alloc/alloc.tests.theorem
+  bazel-bin/external/rattle+/library/alloc/alloc.typing
+  bazel-bin/external/rattle+/library/heap/heap.tests.theorem
+  bazel-bin/external/rattle+/library/heap/heap.typing
+  bazel-bin/external/rattle+/library/std/std.tests.theorem
+  bazel-bin/external/rattle+/library/std/std.typing
+  bazel-bin/verified/plan_call/plan_call.tests.theorem
+  bazel-bin/verified/plan_call/plan_call.typing
+INFO: Elapsed time: 3.305s, Critical Path: 3.13s
+INFO: 9 processes: 1 internal, 8 processwrapper-sandbox.
+INFO: Build completed successfully, 9 total actions
+=== END 2026-12-23T02:51:58+00:00 exit=0 wall=3.3s

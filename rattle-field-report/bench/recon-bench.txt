@@ -1,0 +1,17 @@
+--- 3,000 ledger lines, 3,000 partner rows (O(rows x (rows + ledger)) in both; Rust twin static)
+input bench/recon-3k.in: 131166 bytes; outputs identical: True (exit, sha256[:12], bytes) rattle=0,ad96c9c86f32,19941 rust=0,ad96c9c86f32,19941
+rattle runs(s)=0.841 0.841 0.850 0.848 0.845 median=0.845s throughput=0.2 MB/s
+rust   runs(s)=0.056 0.056 0.056 0.056 0.056 median=0.056s throughput=2.3 MB/s
+rattle/rust median time ratio: 15.09x
+--- 3,000 ledger lines, 3,000 partner rows; Rattle after two speedups (cheap ref compare first in ref_count_n; one line scan per step in in_ledger_n). Rust twins static.
+--- vs the plain-Rust twin (parses each line once into vectors)
+input bench/recon-3k.in: 131166 bytes; outputs identical: True (exit, sha256[:12], bytes) rattle=0,ad96c9c86f32,19941 rust=0,ad96c9c86f32,19941
+rattle runs(s)=0.444 0.446 0.444 0.447 0.441 median=0.444s throughput=0.3 MB/s
+rust   runs(s)=0.056 0.056 0.057 0.056 0.056 median=0.056s throughput=2.3 MB/s
+rattle/rust median time ratio: 7.93x
+--- vs a Rust port of the Rattle code itself (same text re-walking, contracts removed)
+input bench/recon-3k.in: 131166 bytes; outputs identical: True (exit, sha256[:12], bytes) rattle=0,ad96c9c86f32,19941 rust=0,ad96c9c86f32,19941
+rattle runs(s)=0.443 0.451 0.443 0.443 0.444 median=0.443s throughput=0.3 MB/s
+rust   runs(s)=0.507 0.502 0.506 0.505 0.507 median=0.506s throughput=0.3 MB/s
+rattle/rust median time ratio: 0.88x
+--- earlier: first version 15.09x (above); after the ref_count_n reorder alone 8.44x (0.474 s vs 0.056 s)

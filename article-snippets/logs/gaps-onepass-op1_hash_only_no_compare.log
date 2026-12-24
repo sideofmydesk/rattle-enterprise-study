@@ -1,0 +1,35 @@
+=== START 2026-12-23T03:49:12+00:00 bazel build //gaps/bugs-onepass/op1_hash_only_no_compare:recon
+INFO: Invocation ID: 67b6d6df-1e97-4352-bf73-2d9d3ca315e2
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //gaps/bugs-onepass/op1_hash_only_no_compare:recon (1 packages loaded, 0 targets configured)
+Analyzing: target //gaps/bugs-onepass/op1_hash_only_no_compare:recon (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //gaps/bugs-onepass/op1_hash_only_no_compare:recon (1 packages loaded, 7 targets configured).
+[6 / 10] Checking the theorem of //gaps/bugs-onepass/op1_hash_only_no_compare:recon; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/gaps/bugs-onepass/op1_hash_only_no_compare/BUILD.bazel:3:14: Checking the theorem of //gaps/bugs-onepass/op1_hash_only_no_compare:recon failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //gaps/bugs-onepass/op1_hash_only_no_compare:recon) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name recon --output bazel-out/k8-fastbuild/bin/gaps/bugs-onepass/op1_hash_only_no_compare/recon.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+   --> gaps/bugs-onepass/op1_hash_only_no_compare/proofs/Lib.antt:310:3
+    |
+310 |   grind (ix-drop known.args.s.now known.args.st.now st-eq known.args.j known.element-st.value known.element-st.is)
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      It did not look into `length known.args.rf.now`, `starts known.args.rf.now (ref_of (upto 10 (drop_lines known.args.s.now known.args.j)))`, `2 ^ this_target.target.are_powers.0`
+      nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `hit_at-ensures-as-written {𝓁} record {} known.this-call known.args.rf known.args.h known.args.s known.args.st known.args.hk known.args.j known.row_ok.result`
+      at `row_ok 80 (upto 10 (drop_lines known.args.s.now known.args.j)) && same known.args.rf.now (ref_of (upto 10 (drop_lines known.args.s.now known.args.j)))` = `false`, `known.row_ok.result` = `true`
+      `known.args.s.now` = `x30 ∷ x31`, `known.args.j` = `3`, `drop_lines known.args.s.now known.args.j` = `x51 ∷ x52`, `index_of 10 (drop_lines known.args.s.now known.args.j)` = `6`, `upto 10 (drop_lines known.args.s.now known.args.j)` = `x4 ∷ x5`, `index_of 32 (upto 10 (drop_lines known.args.s.now known.args.j))`
+      = `1`, `compare (index_of 32 (upto 10 (drop_lines known.args.s.now known.args.j))) 1` = `eq`, `eqb (index_of 32 (upto 10 (drop_lines known.args.s.now known.args.j))) 1` = `true`
+      `byte (upto 10 (drop_lines known.args.s.now known.args.j)) 0` = `80`, `compare (byte (upto 10 (drop_lines known.args.s.now known.args.j)) 0) 80` = `eq`, and 135 more terms
+      the first search took no instance of `known.index.range-items`, `known.upto-l.range-items`, `known.ranges.rf-items` (if the goal needs one, list it with its arguments)
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Prim.Native.Nat use compare, eq, ◌^◌; from Rattle.recon.crate.contracts use hit_at-ensures-as-written)
+
+found 1 error
+Target //gaps/bugs-onepass/op1_hash_only_no_compare:recon failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 9.952s, Critical Path: 9.75s
+INFO: 7 processes: 5 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T03:49:22+00:00 exit=1 wall=10.0s

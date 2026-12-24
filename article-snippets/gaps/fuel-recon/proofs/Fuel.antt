@@ -1,0 +1,110 @@
+-- Step budgets (Edition 5 gap fix). Every walk in the spec takes a count n that bounds the lines it
+-- looks at, and the spec says "it is always called with length + 1, which is enough". These lemmas
+-- prove that sentence: past the length, one more unit of fuel gives the same answer (-more), and so
+-- does any amount more (-enough).
+
+from Rattle.recon.specs use all_ok_n, cents_n, classes_n, has, in_ledger_n, index_of, lines_n, past, ref_count_n, run_len
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, length, refl, true, ℕ, ◌+◌, ◌<◌, ◌≡◌
+from native.List use drop, length-drop
+
+pub past-shorter : (b : ℕ) (xs : List ℕ) → has b xs ≡ true → length (past b xs) < length xs
+past-shorter b xs h = grind (h, length-drop (suc (index_of b xs)) xs)
+
+pub run_len-more : (n : ℕ) (k : ℕ) (r : List ℕ)  → length r < n → run_len k r n ≡ run_len k r (suc n)
+run_len-more zero k r h = absurd omega
+run_len-more (suc n) k r h =
+  let ih : has 10 r ≡ true → run_len k (past 10 r) n ≡ run_len k (past 10 r) (suc n)
+         = λ hh. run_len-more n k (past 10 r) (omega (past-shorter 10 r hh)) in
+  grind (ih)
+
+pub run_len-enough : (m : ℕ) (k : ℕ) (r : List ℕ)  → run_len k r (suc (length r)) ≡ run_len k r (suc (length r) + m)
+run_len-enough zero k r =
+  let z : suc (length r) + 0 ≡ suc (length r) = omega in grind_qf only (z)
+run_len-enough (suc m) k r =
+  let e : suc (length r) + suc m ≡ suc (suc (length r) + m) = omega in
+  grind (e, run_len-enough m k r, run_len-more (suc (length r) + m) k r (omega))
+
+pub lines_n-more : (n : ℕ)  (s : List ℕ)  → length s < n → lines_n s n ≡ lines_n s (suc n)
+lines_n-more zero s h = absurd omega
+lines_n-more (suc n) s h =
+  let ih : has 10 s ≡ true → lines_n (past 10 s) n ≡ lines_n (past 10 s) (suc n)
+         = λ hh. lines_n-more n (past 10 s) (omega (past-shorter 10 s hh)) in
+  grind (ih)
+
+pub lines_n-enough : (m : ℕ)  (s : List ℕ)  → lines_n s (suc (length s)) ≡ lines_n s (suc (length s) + m)
+lines_n-enough zero s =
+  let z : suc (length s) + 0 ≡ suc (length s) = omega in grind_qf only (z)
+lines_n-enough (suc m) s =
+  let e : suc (length s) + suc m ≡ suc (suc (length s) + m) = omega in
+  grind (e, lines_n-enough m s, lines_n-more (suc (length s) + m) s (omega))
+
+pub all_ok_n-more : (n : ℕ) (k : ℕ) (s : List ℕ)  → length s < n → all_ok_n k s n ≡ all_ok_n k s (suc n)
+all_ok_n-more zero k s h = absurd omega
+all_ok_n-more (suc n) k s h =
+  let ih : has 10 s ≡ true → all_ok_n k (past 10 s) n ≡ all_ok_n k (past 10 s) (suc n)
+         = λ hh. all_ok_n-more n k (past 10 s) (omega (past-shorter 10 s hh)) in
+  grind (ih)
+
+pub all_ok_n-enough : (m : ℕ) (k : ℕ) (s : List ℕ)  → all_ok_n k s (suc (length s)) ≡ all_ok_n k s (suc (length s) + m)
+all_ok_n-enough zero k s =
+  let z : suc (length s) + 0 ≡ suc (length s) = omega in grind_qf only (z)
+all_ok_n-enough (suc m) k s =
+  let e : suc (length s) + suc m ≡ suc (suc (length s) + m) = omega in
+  grind (e, all_ok_n-enough m k s, all_ok_n-more (suc (length s) + m) k s (omega))
+
+pub cents_n-more : (n : ℕ)  (s : List ℕ)  → length s < n → cents_n s n ≡ cents_n s (suc n)
+cents_n-more zero s h = absurd omega
+cents_n-more (suc n) s h =
+  let ih : has 10 s ≡ true → cents_n (past 10 s) n ≡ cents_n (past 10 s) (suc n)
+         = λ hh. cents_n-more n (past 10 s) (omega (past-shorter 10 s hh)) in
+  grind (ih)
+
+pub cents_n-enough : (m : ℕ)  (s : List ℕ)  → cents_n s (suc (length s)) ≡ cents_n s (suc (length s) + m)
+cents_n-enough zero s =
+  let z : suc (length s) + 0 ≡ suc (length s) = omega in grind_qf only (z)
+cents_n-enough (suc m) s =
+  let e : suc (length s) + suc m ≡ suc (suc (length s) + m) = omega in
+  grind (e, cents_n-enough m s, cents_n-more (suc (length s) + m) s (omega))
+
+pub ref_count_n-more : (n : ℕ) (ref : List ℕ) (s : List ℕ)  → length s < n → ref_count_n ref s n ≡ ref_count_n ref s (suc n)
+ref_count_n-more zero ref s h = absurd omega
+ref_count_n-more (suc n) ref s h =
+  let ih : has 10 s ≡ true → ref_count_n ref (past 10 s) n ≡ ref_count_n ref (past 10 s) (suc n)
+         = λ hh. ref_count_n-more n ref (past 10 s) (omega (past-shorter 10 s hh)) in
+  grind (ih)
+
+pub ref_count_n-enough : (m : ℕ) (ref : List ℕ) (s : List ℕ)  → ref_count_n ref s (suc (length s)) ≡ ref_count_n ref s (suc (length s) + m)
+ref_count_n-enough zero ref s =
+  let z : suc (length s) + 0 ≡ suc (length s) = omega in grind_qf only (z)
+ref_count_n-enough (suc m) ref s =
+  let e : suc (length s) + suc m ≡ suc (suc (length s) + m) = omega in
+  grind (e, ref_count_n-enough m ref s, ref_count_n-more (suc (length s) + m) ref s (omega))
+
+pub in_ledger_n-more : (n : ℕ) (ref : List ℕ) (c : ℕ) (s : List ℕ)  → length s < n → in_ledger_n ref c s n ≡ in_ledger_n ref c s (suc n)
+in_ledger_n-more zero ref c s h = absurd omega
+in_ledger_n-more (suc n) ref c s h =
+  let ih : has 10 s ≡ true → in_ledger_n ref c (past 10 s) n ≡ in_ledger_n ref c (past 10 s) (suc n)
+         = λ hh. in_ledger_n-more n ref c (past 10 s) (omega (past-shorter 10 s hh)) in
+  grind (ih)
+
+pub in_ledger_n-enough : (m : ℕ) (ref : List ℕ) (c : ℕ) (s : List ℕ)  → in_ledger_n ref c s (suc (length s)) ≡ in_ledger_n ref c s (suc (length s) + m)
+in_ledger_n-enough zero ref c s =
+  let z : suc (length s) + 0 ≡ suc (length s) = omega in grind_qf only (z)
+in_ledger_n-enough (suc m) ref c s =
+  let e : suc (length s) + suc m ≡ suc (suc (length s) + m) = omega in
+  grind (e, in_ledger_n-enough m ref c s, in_ledger_n-more (suc (length s) + m) ref c s (omega))
+
+pub classes_n-more : (n : ℕ)  (s : List ℕ) (prows : List ℕ) (led : List ℕ) → length s < n → classes_n s prows led n ≡ classes_n s prows led (suc n)
+classes_n-more zero s prows led h = absurd omega
+classes_n-more (suc n) s prows led h =
+  let ih : has 10 s ≡ true → classes_n (past 10 s) prows led n ≡ classes_n (past 10 s) prows led (suc n)
+         = λ hh. classes_n-more n (past 10 s) prows led (omega (past-shorter 10 s hh)) in
+  grind (ih)
+
+pub classes_n-enough : (m : ℕ)  (s : List ℕ) (prows : List ℕ) (led : List ℕ) → classes_n s prows led (suc (length s)) ≡ classes_n s prows led (suc (length s) + m)
+classes_n-enough zero s prows led =
+  let z : suc (length s) + 0 ≡ suc (length s) = omega in grind_qf only (z)
+classes_n-enough (suc m) s prows led =
+  let e : suc (length s) + suc m ≡ suc (suc (length s) + m) = omega in
+  grind (e, classes_n-enough m s prows led, classes_n-more (suc (length s) + m) s prows led (omega))

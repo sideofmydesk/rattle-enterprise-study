@@ -1,0 +1,84 @@
+=== START 2026-12-23T12:48:39+00:00 bazel build //followup/builds/bugs/5-recon:recon
+INFO: Invocation ID: c9adbf92-3ec4-4343-b793-afb6f16772e4
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //followup/builds/bugs/5-recon:recon (1 packages loaded, 0 targets configured)
+Analyzing: target //followup/builds/bugs/5-recon:recon (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //followup/builds/bugs/5-recon:recon (1 packages loaded, 7 targets configured).
+[6 / 10] Checking the theorem of //followup/builds/bugs/5-recon:recon; 1s disk-cache, processwrapper-sandbox
+[6 / 10] Checking the theorem of //followup/builds/bugs/5-recon:recon; 11s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/followup/builds/bugs/5-recon/BUILD.bazel:3:14: Checking the theorem of //followup/builds/bugs/5-recon:recon failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //followup/builds/bugs/5-recon:recon) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name recon --output bazel-out/k8-fastbuild/bin/followup/builds/bugs/5-recon/recon.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `verdict` has goals that its tactic doesn't prove
+   --> followup/builds/bugs/5-recon/src/main.rt:370:1
+    |
+370 | fn verdict(w: &[u8]) -> u8
+    | ^
+      this-call : ThisCall
+      args : { w : slice-RefSlice-Value ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { w-length : (2 * (length args.w.now)) < (address_space target); w-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.w.now; }
+      len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.w, result = len.result; }; range : len.result < (address_space target); }
+      run_len-a : { result : ℕ; ensures : ⟦exact : result ≡ specs.run_len k w.now n; bounded : result ≤ length w.now⟧ where k = 76, w = args.w, n = len.result + 1, result = run_len-a.result; range : run_len-a.result < (address_space target); }
+      index-led : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦picks self slice result⟧ where self = { end = run_len-a.result; }, slice = args.w, result = index-led.result; }; range-length : (2 * (length index-led.result.now)) < (address_space target); range-items : EachItem ℕ (λ item. item < (2 ^ 8)) index-led.result.now; }
+      index-aft : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦picks self slice result⟧ where self = { start = run_len-a.result; }, slice = args.w, result = index-aft.result; }; range-length; range-items; }
+      len-2 : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = index-aft.result, result = len-2.result; }; range : len-2.result < (address_space target); }
+      run_len-b : { result : ℕ; ensures : ⟦exact : result ≡ specs.run_len k w.now n; bounded : result ≤ length w.now⟧ where k = 80, w = index-aft.result, n = len-2.result + 1, result = run_len-b.result; range : run_len-b.result < (address_space target); }
+      index-prows : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦picks self slice result⟧ where self = { end = run_len-b.result; }, slice = index-aft.result, result = index-prows.result; }; range-length; range-items; }
+      index-t : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦picks self slice result⟧ where self = { start = run_len-b.result; }, slice = index-aft.result, result = index-t.result; }; range-length; range-items; }
+      len-3 : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = index-led.result, result = len-3.result; }; range : len-3.result < (address_space target); }
+      all_ok_n : { result : Bool; ensures : { value : ⟦result ≡ specs.all_ok_n k s.now n⟧ where k = 76, s = index-led.result, n = len-3.result + 1, result = all_ok_n.result; }; }
+      not-then-all_ok_n : { branch :
+      | inl way
+        if-all_ok_n : { is : all_ok_n.result ≡ false; }
+      | inr way
+        if-all_ok_n : { is : all_ok_n.result ≡ true; }
+        trailer_ok : { result : Bool; ensures : { value : ⟦result ≡ specs.trailer_ok t.now⟧ where t = index-t.result, result = trailer_ok.result; }; }
+        if-trailer_ok : { is : trailer_ok.result ≡ false; }
+      }
+      -- no longer known: not-then-all_ok_n
+      if-all_ok_n : { is : all_ok_n.result ≡ true; }
+      trailer_ok : { result : Bool; ensures : { value : ⟦result ≡ specs.trailer_ok t.now⟧ where t = index-t.result, result = trailer_ok.result; }; }
+      if-trailer_ok : { is : trailer_ok.result ≡ true; }
+      len-4 : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = index-prows.result, result = len-4.result; }; range : len-4.result < (address_space target); }
+      cents_n : { result : option-Option-Value ℕ; ensures : { value : ⟦result ≡ cond (ltb specs.max_u64 (specs.cents_n s.now n)) None (Some (specs.cents_n s.now n))⟧ where s = index-prows.result, n = len-4.result + 1, result = cents_n.result; }; range-variants : { Some : (this-field-0 : ℕ) → (cents_n.result ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 64); }; }
+      in-None : { is : cents_n.result ≡ option-Option-make-None ℕ; }
+      -- no longer known: in-None
+      in-Some : { field-0 : ℕ; is : cents_n.result ≡ option-Option-make-Some ℕ in-Some.field-0; }
+      ranges-x : { x : in-Some.field-0 < (2 ^ 64); }
+      upto-tl : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦result.now ≡ specs.upto b xs.now⟧ where b = 10, xs = index-t.result, result = upto-tl.result; }; range-length; range-items; }
+      len-5 : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = index-prows.result, result = len-5.result; }; range : len-5.result < (address_space target); }
+      lines_n : { result : ℕ; ensures : { value : ⟦result ≡ specs.lines_n s.now n⟧ where s = index-prows.result, n = len-5.result + 1, result = lines_n.result; }; range : lines_n.result < (address_space target); }
+      fld1 : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦result.now ≡ specs.fld 1 l.now⟧ where l = upto-tl.result, result = fld1.result; }; range-length; range-items; }
+      num : { result : ℕ; ensures : { value : ⟦result ≡ specs.num v.now⟧ where v = fld1.result, result = num.result; }; range : num.result < (2 ^ 64); }
+      if-lines_n-num : { is : ¬ (lines_n.result ≡ num.result); }
+      -- no longer known: if-lines_n-num
+      if-lines_n-num : { is : lines_n.result ≡ num.result; }
+      fld1-2 : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦result.now ≡ specs.fld 1 l.now⟧ where l = upto-tl.result, result = fld1-2.result; }; range-length; range-items; }
+      num-2 : { result : ℕ; ensures : { value : ⟦result ≡ specs.num v.now⟧ where v = fld1-2.result, result = num-2.result; }; range : num-2.result < (2 ^ 64); }
+      if-total-num : { is : ¬ (in-Some.field-0 ≡ num-2.result); }
+    goal returns-then-total-num, line 391 : ⟦result ≡ specs.verdict w.now⟧ where w = args.w, result = 3
+      -- no longer known: if-total-num
+      if-total-num : { is : in-Some.field-0 ≡ num-2.result; }
+    goal returns, line 393 : ⟦result ≡ specs.verdict w.now⟧ where w = args.w, result = 0
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.recon.crate.needs use verdict-returns-then-total-num-goal
+      pub verdict-returns-then-total-num {𝓁} : verdict-returns-then-total-num-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      verdict-returns-then-total-num known = grind_qf
+
+found 1 error
+Target //followup/builds/bugs/5-recon:recon failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 29.273s, Critical Path: 29.06s
+INFO: 7 processes: 5 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T12:49:09+00:00 exit=1 wall=29.3s

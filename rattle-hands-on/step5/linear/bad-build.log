@@ -1,0 +1,27 @@
+INFO: Invocation ID: df47fddd-6c64-4b39-9bdb-440184606105
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //step5/linear:linear (0 packages loaded, 0 targets configured)
+Analyzing: target //step5/linear:linear (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //step5/linear:linear (0 packages loaded, 0 targets configured).
+ERROR: /srv/workspaces/rattle-hands-on/step5/linear/BUILD.bazel:3:14: Running the bodies step of //step5/linear:linear failed: (Exit 1): rattle failed: error executing RattleBodies command (from _binary rule target //step5/linear:linear) bazel-out/k8-fastbuild/bin/external/rattle+/rattle bodies --crate-name linear --threads 1 --output bazel-out/k8-fastbuild/bin/step5/linear/linear.rtb --interface ... (remaining 10 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: a value that can't be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound
+  --> step5/linear/src/main.rt:15:5
+   |
+15 |     println!("issued a ticket");
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: the value is at step5/linear/src/main.rt:14:9
+   |
+14 |     let ticket = issue(7);
+   |         ^^^^^^
+
+found 1 error
+Target //step5/linear:linear failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 0.186s, Critical Path: 0.02s
+INFO: 4 processes: 4 internal.
+ERROR: Build did NOT complete successfully

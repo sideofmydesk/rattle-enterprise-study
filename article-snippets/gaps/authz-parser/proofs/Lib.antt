@@ -1,0 +1,23 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+pub mod Properties
+
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.authz.specs use digits_from, parse_id
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use List, Some, length, refl, ℕ, ◌∷◌, ◌≡◌, ◌<◌, []
+from native.List use drop, drop-eq-get_or-cons, drop_of_length-le, get_elem?
+from std.List use append-nil, append_assoc
+
+-- A field that isn't empty is read by `digits_from 0`.
+pub parse_id-nonempty : (xs : List ℕ) → zero < length xs → parse_id xs ≡ digits_from zero xs
+parse_id-nonempty [] h = absurd omega
+parse_id-nonempty (x ∷ xs) h = refl
+
+-- An element found by index heads the list dropped to that index (from build 4).
+pub drop-elem : (l : List ℕ) (j v : ℕ) → get_elem? l j ≡ Some v → drop j l ≡ v ∷ drop (suc j) l
+drop-elem [] j v h = absurd (grind (h))
+drop-elem (x ∷ xs) zero v h = grind (h)
+drop-elem (x ∷ xs) (suc j) v h = drop-elem xs j v h
+
+pub ruleset default_tactic = (auto, append-nil, append_assoc, parse_id-nonempty, drop-eq-get_or-cons, drop_of_length-le, drop-elem)

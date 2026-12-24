@@ -1,0 +1,19 @@
+=== START 2026-12-21T02:28:05+00:00 bazel build //partner-file-reconciliation:recon
+INFO: Invocation ID: 1564c577-cda5-43a8-97bf-07b1905d6406
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //partner-file-reconciliation:recon (1 packages loaded, 0 targets configured)
+Analyzing: target //partner-file-reconciliation:recon (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //partner-file-reconciliation:recon (1 packages loaded, 7 targets configured).
+[6 / 10] Checking the theorem of //partner-file-reconciliation:recon; 1s disk-cache, processwrapper-sandbox
+[7 / 10] [Prepa] Checking the verdict of //partner-file-reconciliation:recon
+[7 / 10] Checking the verdict of //partner-file-reconciliation:recon; 1s disk-cache, processwrapper-sandbox
+INFO: Found 1 target...
+Target //partner-file-reconciliation:recon up-to-date:
+  bazel-bin/partner-file-reconciliation/recon
+INFO: Elapsed time: 12.232s, Critical Path: 12.03s
+INFO: 4 processes: 6 action cache hit, 1 internal, 3 processwrapper-sandbox.
+INFO: Build completed successfully, 4 total actions
+=== END 2026-12-21T02:28:18+00:00 exit=0 wall=12.2s

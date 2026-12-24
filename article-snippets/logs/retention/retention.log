@@ -1,0 +1,20 @@
+=== START 2026-12-23T03:26:27+00:00 bazel build //retention/rattle/retention:retention
+INFO: Invocation ID: 43f1c82c-c219-442a-a1f2-4a44c6a52790
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //retention/rattle/retention:retention (0 packages loaded, 0 targets configured)
+Analyzing: target //retention/rattle/retention:retention (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //retention/rattle/retention:retention (0 packages loaded, 0 targets configured).
+[2 / 6] Checking the theorem of //retention/rattle/retention:retention; 1s disk-cache, processwrapper-sandbox
+[3 / 6] Checking the verdict of //retention/rattle/retention:retention; 0s disk-cache, processwrapper-sandbox
+[4 / 6] [Prepa] RattlePublish retention/rattle/retention/retention
+INFO: Found 1 target...
+Target //retention/rattle/retention:retention up-to-date:
+  bazel-bin/retention/rattle/retention/retention
+INFO: Elapsed time: 4.867s, Critical Path: 4.69s
+INFO: 6 processes: 2 internal, 4 processwrapper-sandbox.
+INFO: Build completed successfully, 6 total actions
+INFO: 
+=== END 2026-12-23T03:26:32+00:00 exit=0 wall=4.9s

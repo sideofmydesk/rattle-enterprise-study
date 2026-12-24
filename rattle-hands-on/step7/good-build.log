@@ -1,0 +1,14 @@
+INFO: Invocation ID: 1bb238ab-cb8a-4f36-812a-e8c999a76c12
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //step7:index (0 packages loaded, 0 targets configured)
+Analyzing: target //step7:index (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //step7:index (0 packages loaded, 0 targets configured).
+INFO: Found 1 target...
+Target //step7:index up-to-date:
+  bazel-bin/step7/index
+INFO: Elapsed time: 0.219s, Critical Path: 0.02s
+INFO: 4 processes: 3 action cache hit, 3 disk cache hit, 1 internal.
+INFO: Build completed successfully, 4 total actions

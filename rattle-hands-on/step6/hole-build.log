@@ -1,0 +1,29 @@
+INFO: Invocation ID: d30ac0a6-7b5f-48dd-a4a8-63ec6f0b1fe6
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //step6:clamp (0 packages loaded, 0 targets configured)
+Analyzing: target //step6:clamp (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //step6:clamp (0 packages loaded, 0 targets configured).
+ERROR: /srv/workspaces/rattle-hands-on/step6/BUILD.bazel:3:14: Checking the theorem of //step6:clamp failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //step6:clamp) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name clamp --output bazel-out/k8-fastbuild/bin/step6/clamp.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: this hole needs `clamp-ensures-exact {𝓁} record {} known.this-call known.args.v known.args.lo known.args.hi known.if-v-lo.value
+  --> step6/proofs/Lib.antt:10:36
+   |
+10 | clamp-returns-clause-exact known = ?
+   |                                    ^
+        (unfolded:
+          Path ℕ known.if-v-lo.value (cond (is_le (compare (suc known.args.v) known.args.lo)) known.args.lo (cond (is_le (compare (suc known.args.hi) known.args.v)) known.args.hi
+            known.args.v)))
+        (`is_le (compare (suc known.args.v) known.args.lo)` computes no further: `is_le` matches on `compare (suc known.args.v) known.args.lo`)`
+    this_target : ThisTarget
+    known : clamp-known-4 {𝓁}
+
+found 1 error
+Target //step6:clamp failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.916s, Critical Path: 1.76s
+INFO: 3 processes: 1 disk cache hit, 2 internal.
+ERROR: Build did NOT complete successfully

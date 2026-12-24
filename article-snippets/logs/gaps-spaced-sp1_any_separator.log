@@ -1,0 +1,70 @@
+=== START 2026-12-23T03:37:52+00:00 bazel build //gaps/bugs-spaced/sp1_any_separator:scrub
+INFO: Invocation ID: e5cd299c-0f13-44c1-aa3d-0ef824c7cedb
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //gaps/bugs-spaced/sp1_any_separator:scrub (1 packages loaded, 0 targets configured)
+Analyzing: target //gaps/bugs-spaced/sp1_any_separator:scrub (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //gaps/bugs-spaced/sp1_any_separator:scrub (1 packages loaded, 7 targets configured).
+[6 / 10] Checking the theorem of //gaps/bugs-spaced/sp1_any_separator:scrub; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/gaps/bugs-spaced/sp1_any_separator/BUILD.bazel:3:14: Checking the theorem of //gaps/bugs-spaced/sp1_any_separator:scrub failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //gaps/bugs-spaced/sp1_any_separator:scrub) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name scrub --output bazel-out/k8-fastbuild/bin/gaps/bugs-spaced/sp1_any_separator/scrub.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `card_char` has goals that its tactic doesn't prove
+   --> gaps/bugs-spaced/sp1_any_separator/src/main.rt:111:1
+    |
+111 | fn card_char(w: &[u8], p: usize) -> bool
+    | ^
+      this-call : ThisCall
+      args : { w : slice-RefSlice-Value ℕ; p : ℕ; }
+      requires : ⟦p < 2199023255552⟧ where p = args.p
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { w-length : (2 * (length args.w.now)) < (address_space target); w-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.w.now; p : args.p < (address_space target); }
+      byte : { result : ℕ; ensures : { value : ⟦result ≡ specs.byte w.now i⟧ where w = args.w, i = args.p, result = byte.result; }; range : byte.result < (2 ^ 8); }
+      is_digit : { result : Bool; ensures : { value : ⟦result ≡ specs.is_digit b⟧ where b = byte.result, result = is_digit.result; }; }
+      after-if-is_digit : { value : Bool; branch :
+      | inl way
+        after-if-is_digit-2 : { branch :
+        | inl way
+          if-is_digit : { is : is_digit.result ≡ true; }
+        | inr way
+          if-is_digit : { is : is_digit.result ≡ false; }
+          if-p-ge1 : { is : 1 ≤ args.p; }
+          byte-then-p-ge1 : { result : ℕ; ensures : { value : ⟦result ≡ specs.byte w.now i⟧ where w = args.w, i = args.p, result = byte-then-p-ge1.result; }; range : byte-then-p-ge1.result < (2 ^ 8); }
+          is_sep : { result : Bool; ensures : { value : ⟦result ≡ specs.is_sep b⟧ where b = byte-then-p-ge1.result, result = is_sep.result; }; }
+          if-is_sep : { is : is_sep.result ≡ true; }
+        }
+        value-is : after-if-is_digit.value ≡ true
+      | inr way
+        if-is_digit : { is : is_digit.result ≡ false; }
+        not-then-p-ge1 : { branch :
+        | inl way
+          if-p-ge1 : { is : args.p < 1; }
+        | inr way
+          if-p-ge1 : { is : 1 ≤ args.p; }
+          byte-then-p-ge1 : { result : ℕ; ensures : { value : ⟦result ≡ specs.byte w.now i⟧ where w = args.w, i = args.p, result = byte-then-p-ge1.result; }; range : byte-then-p-ge1.result < (2 ^ 8); }
+          is_sep : { result : Bool; ensures : { value : ⟦result ≡ specs.is_sep b⟧ where b = byte-then-p-ge1.result, result = is_sep.result; }; }
+          if-is_sep : { is : is_sep.result ≡ false; }
+        }
+        value-is : after-if-is_digit.value ≡ false
+      }
+    goal returns, line 115 : ⟦result ≡ specs.card_char w.now p⟧ where w = args.w, p = args.p, result = after-if-is_digit.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.scrub.crate.needs use card_char-returns-goal
+      pub card_char-returns {𝓁} : card_char-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      card_char-returns known = grind_qf
+
+found 1 error
+Target //gaps/bugs-spaced/sp1_any_separator:scrub failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 11.608s, Critical Path: 11.39s
+INFO: 7 processes: 5 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T03:38:04+00:00 exit=1 wall=11.6s

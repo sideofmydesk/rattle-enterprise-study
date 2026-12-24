@@ -1,0 +1,17 @@
+//! A clamp whose contract is too weak: it only promises `result ≤ hi`.
+//! The body returns the minimum of `v` and `hi` and ignores `lo`, and it still verifies.
+
+#[total]
+fn clamp(v: u8, lo: u8, hi: u8) -> u8
+    requires { lo ≤ hi }
+    ensures { result ≤ hi }
+{
+    if v < hi { v } else { hi }
+}
+
+#[unconfined]
+fn main() {
+    println!("clamp(5, 10, 20) = {}", clamp(5, 10, 20));
+    println!("clamp(15, 10, 20) = {}", clamp(15, 10, 20));
+    println!("clamp(25, 10, 20) = {}", clamp(25, 10, 20));
+}

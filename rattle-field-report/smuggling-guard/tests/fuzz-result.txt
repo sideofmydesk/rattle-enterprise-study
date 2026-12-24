@@ -1,0 +1,2 @@
+4000 random heads, 0 mismatches; verdicts seen: {0: 220, 1: 1730, 2: 1736, 3: 313, 4: 1}
+6000 random heads, 0 mismatches; verdicts seen: {0: 608, 1: 2779, 2: 815, 3: 1753, 4: 11, 5: 22, 6: 12}

@@ -1,0 +1,69 @@
+=== START 2026-12-23T03:19:12+00:00 bazel build //guards/bugs/g2_service_health_bypass:g2_service_health_bypass
+INFO: Invocation ID: 4e57bf4d-3d87-454c-8435-7bb0a056ed22
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //guards/bugs/g2_service_health_bypass:g2_service_health_bypass (1 packages loaded, 0 targets configured)
+Analyzing: target //guards/bugs/g2_service_health_bypass:g2_service_health_bypass (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //guards/bugs/g2_service_health_bypass:g2_service_health_bypass (1 packages loaded, 6 targets configured).
+[7 / 9] [Prepa] Checking the theorem of //guards/bugs/g2_service_health_bypass:g2_service_health_bypass
+[7 / 9] Checking the theorem of //guards/bugs/g2_service_health_bypass:g2_service_health_bypass; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/guards/bugs/g2_service_health_bypass/BUILD.bazel:3:15: Checking the theorem of //guards/bugs/g2_service_health_bypass:g2_service_health_bypass failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //guards/bugs/g2_service_health_bypass:g2_service_health_bypass) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name g2_service_health_bypass --output ... (remaining 115 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `service_allowed` has goals that its tactic doesn't prove
+   --> guards/bugs/g2_service_health_bypass/src/lib.rt:270:1
+    |
+270 | pub fn service_allowed(name: &[u8], allow: &[u8]) -> bool
+    | ^
+      this-call : ThisCall
+      args : { name : slice-RefSlice-Value ℕ; allow : slice-RefSlice-Value ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { name-length : (2 * (length args.name.now)) < (address_space target); name-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.name.now; allow-length : (2 * (length args.allow.now)) < (address_space target); allow-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.allow.now; }
+      tok_ok : { result : Bool; ensures : { value : ⟦result ≡ specs.tok_ok t.now⟧ where t = args.name, result = tok_ok.result; }; }
+      after-if-tok_ok : { value : Bool; branch :
+      | inl way
+        if-tok_ok : { is : tok_ok.result ≡ true; }
+        in_list : { result : Bool; ensures : { value : ⟦result ≡ specs.in_list t.now l.now⟧ where t = args.name, l = args.allow, result = in_list.result; }; }
+        after-if-in_list : { branch :
+        | inl way
+          if-in_list : { is : in_list.result ≡ true; }
+        | inr way
+          if-in_list : { is : in_list.result ≡ false; }
+          same : { result : Bool; ensures : { value : ⟦result ≡ specs.same a.now b.now⟧ where a = args.name, b = { now = (&service_allowed-string-0).now; }, result = same.result; }; }
+          if-same : { is : same.result ≡ true; }
+        }
+        value-is : after-if-tok_ok.value ≡ true
+      | inr way
+        not-then-tok_ok : { branch :
+        | inl way
+          if-tok_ok : { is : tok_ok.result ≡ false; }
+        | inr way
+          if-tok_ok : { is : tok_ok.result ≡ true; }
+          in_list : { result : Bool; ensures : { value : ⟦result ≡ specs.in_list t.now l.now⟧ where t = args.name, l = args.allow, result = in_list.result; }; }
+          if-in_list : { is : in_list.result ≡ false; }
+          same : { result : Bool; ensures : { value : ⟦result ≡ specs.same a.now b.now⟧ where a = args.name, b = { now = (&service_allowed-string-0).now; }, result = same.result; }; }
+          if-same : { is : same.result ≡ false; }
+        }
+        value-is : after-if-tok_ok.value ≡ false
+      }
+    goal returns, line 273 : ⟦result ≡ specs.service_ok name.now allow.now⟧ where name = args.name, allow = args.allow, result = after-if-tok_ok.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.g2_service_health_bypass.crate.needs use service_allowed-returns-goal
+      pub service_allowed-returns {𝓁} : service_allowed-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      service_allowed-returns known = grind_qf
+
+found 1 error
+Target //guards/bugs/g2_service_health_bypass:g2_service_health_bypass failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 4.638s, Critical Path: 4.44s
+INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T03:19:17+00:00 exit=1 wall=4.7s

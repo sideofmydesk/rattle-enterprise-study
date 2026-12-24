@@ -1,0 +1,66 @@
+=== START 2026-12-23T02:50:03+00:00 bazel build //insurance/may_quote
+INFO: Invocation ID: 4d08ba62-b671-4c79-b1b7-3f3b242453cc
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //insurance/may_quote:may_quote (5 packages loaded, 6 targets configured)
+Analyzing: target //insurance/may_quote:may_quote (5 packages loaded, 6 targets configured)
+
+INFO: Analyzed target //insurance/may_quote:may_quote (174 packages loaded, 8299 targets configured).
+[4 / 70] [Prepa] Executing genrule @@rattle+//:bootstrapped
+INFO: Found 1 target...
+Target //insurance/may_quote:may_quote up-to-date:
+  bazel-bin/external/rattle+/library/core/core.rtb
+  bazel-bin/external/rattle+/library/os/os.rtb
+  bazel-bin/external/rattle+/library/access/access.rtb
+  bazel-bin/external/rattle+/library/global/global.rtb
+  bazel-bin/external/rattle+/library/alloc/alloc.rtb
+  bazel-bin/external/rattle+/library/heap/heap.rtb
+  bazel-bin/external/rattle+/library/std/std.rtb
+  bazel-bin/insurance/may_quote/may_quote.rtb
+  bazel-bin/external/rattle+/library/core/core.rts
+  bazel-bin/external/rattle+/library/os/os.rts
+  bazel-bin/external/rattle+/library/access/access.rts
+  bazel-bin/external/rattle+/library/global/global.rts
+  bazel-bin/external/rattle+/library/alloc/alloc.rts
+  bazel-bin/external/rattle+/library/heap/heap.rts
+  bazel-bin/external/rattle+/library/std/std.rts
+  bazel-bin/insurance/may_quote/may_quote.rts
+  bazel-bin/external/rattle+/library/core/core.rtg
+  bazel-bin/external/rattle+/library/os/os.rtg
+  bazel-bin/external/rattle+/library/access/access.rtg
+  bazel-bin/external/rattle+/library/global/global.rtg
+  bazel-bin/external/rattle+/library/alloc/alloc.rtg
+  bazel-bin/external/rattle+/library/heap/heap.rtg
+  bazel-bin/external/rattle+/library/std/std.rtg
+  bazel-bin/insurance/may_quote/may_quote.rtg
+  bazel-bin/external/rattle+/library/core/core.rto
+  bazel-bin/external/rattle+/library/os/os.rto
+  bazel-bin/external/rattle+/library/access/access.rto
+  bazel-bin/external/rattle+/library/global/global.rto
+  bazel-bin/external/rattle+/library/alloc/alloc.rto
+  bazel-bin/external/rattle+/library/heap/heap.rto
+  bazel-bin/external/rattle+/library/std/std.rto
+  bazel-bin/insurance/may_quote/may_quote.rto
+  bazel-bin/insurance/may_quote/may_quote.rti
+  bazel-bin/insurance/may_quote/may_quote.rtc
+  bazel-bin/external/rattle+/library/core/core.tests.theorem
+  bazel-bin/external/rattle+/library/core/core.typing
+  bazel-bin/external/rattle+/library/os/os.tests.theorem
+  bazel-bin/external/rattle+/library/os/os.typing
+  bazel-bin/external/rattle+/library/access/access.tests.theorem
+  bazel-bin/external/rattle+/library/access/access.typing
+  bazel-bin/external/rattle+/library/global/global.tests.theorem
+  bazel-bin/external/rattle+/library/global/global.typing
+  bazel-bin/external/rattle+/library/alloc/alloc.tests.theorem
+  bazel-bin/external/rattle+/library/alloc/alloc.typing
+  bazel-bin/external/rattle+/library/heap/heap.tests.theorem
+  bazel-bin/external/rattle+/library/heap/heap.typing
+  bazel-bin/external/rattle+/library/std/std.tests.theorem
+  bazel-bin/external/rattle+/library/std/std.typing
+  bazel-bin/insurance/may_quote/may_quote.tests.theorem
+  bazel-bin/insurance/may_quote/may_quote.typing
+INFO: Elapsed time: 1.496s, Critical Path: 0.22s
+INFO: 70 processes: 62 disk cache hit, 8 internal.
+INFO: Build completed successfully, 70 total actions
+=== END 2026-12-23T02:50:05+00:00 exit=0 wall=1.5s

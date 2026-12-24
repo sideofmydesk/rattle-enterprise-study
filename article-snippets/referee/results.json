@@ -1,0 +1,270 @@
+{
+ "inputs": 100000,
+ "langs": {
+  "cs": {
+   "fixed": {
+    "desc": "the rule as written",
+    "disagreements": 0,
+    "uniform_half": 0,
+    "boundary_half": 0,
+    "caught_by_first_1000_uniform": false,
+    "of_quoted_by_referee": 0,
+    "first": null,
+    "run_s": 0.153
+   },
+   "b1_days365": {
+    "desc": "Rule 1: age is days / 365",
+    "disagreements": 1377,
+    "uniform_half": 4,
+    "boundary_half": 1373,
+    "caught_by_first_1000_uniform": false,
+    "of_quoted_by_referee": 660,
+    "first": {
+     "line": 64,
+     "input": "2041 4 11 2057 4 10 0 0 1 100000 0 0 30 0",
+     "referee": "0 0 0",
+     "got": "1 114504 114504"
+    },
+    "run_s": 0.19
+   },
+   "b2_age_gt_16": {
+    "desc": "Rule 2: rejects 16-year-olds",
+    "disagreements": 2635,
+    "uniform_half": 147,
+    "boundary_half": 2488,
+    "caught_by_first_1000_uniform": true,
+    "of_quoted_by_referee": 2635,
+    "first": {
+     "line": 8,
+     "input": "2039 7 31 2056 7 16 0 0 0 99999 1 0 17 1",
+     "referee": "1 115006 9884",
+     "got": "0 0 0"
+    },
+    "run_s": 0.148
+   },
+   "b3_youthful_le_25": {
+    "desc": "Rule 3: youthful at 25 too",
+    "disagreements": 2633,
+    "uniform_half": 126,
+    "boundary_half": 2507,
+    "caught_by_first_1000_uniform": true,
+    "of_quoted_by_referee": 2633,
+    "first": {
+     "line": 4,
+     "input": "2084 2 29 2109 3 1 1 1 1 0 0 0 31 0",
+     "referee": "1 116349 116349",
+     "got": "1 174523 174523"
+    },
+    "run_s": 0.148
+   },
+   "b4_student_any_age": {
+    "desc": "Rule 4: discount ignores youthful",
+    "disagreements": 822,
+    "uniform_half": 287,
+    "boundary_half": 535,
+    "caught_by_first_1000_uniform": true,
+    "of_quoted_by_referee": 822,
+    "first": {
+     "line": 70,
+     "input": "2001 10 20 2027 10 19 1 1 1 0 0 1 31 1",
+     "referee": "1 116349 9996",
+     "got": "1 104714 9027"
+    },
+    "run_s": 0.151
+   },
+   "b5_surcharge_first": {
+    "desc": "Rule 5: surcharge before the youthful factor",
+    "disagreements": 2615,
+    "uniform_half": 333,
+    "boundary_half": 2282,
+    "caught_by_first_1000_uniform": true,
+    "of_quoted_by_referee": 2615,
+    "first": {
+     "line": 170,
+     "input": "2023 8 2 2048 1 7 0 1 0 53842 1 1 31 0",
+     "referee": "1 190031 190031",
+     "got": "1 190030 190030"
+    },
+    "run_s": 0.15
+   },
+   "b6_financed_or": {
+    "desc": "Rule 6: collision OR comprehensive",
+    "disagreements": 6974,
+    "uniform_half": 2238,
+    "boundary_half": 4736,
+    "caught_by_first_1000_uniform": true,
+    "of_quoted_by_referee": 0,
+    "first": {
+     "line": 12,
+     "input": "2011 8 28 2036 8 28 1 0 1 99999 1 0 29 0",
+     "referee": "0 0 0",
+     "got": "1 95420 95420"
+    },
+    "run_s": 0.147
+   },
+   "b7_deductible_lt": {
+    "desc": "Rule 7: $1,000 exactly is refused",
+    "disagreements": 3059,
+    "uniform_half": 0,
+    "boundary_half": 3059,
+    "caught_by_first_1000_uniform": false,
+    "of_quoted_by_referee": 3059,
+    "first": {
+     "line": 116,
+     "input": "2039 12 6 2065 2 1 0 0 1 100000 0 1 31 1",
+     "referee": "1 76336 6662",
+     "got": "0 0 0"
+    },
+    "run_s": 0.149
+   },
+   "b8_monthly_floor": {
+    "desc": "Rule 10: installment rounds down",
+    "disagreements": 8192,
+    "uniform_half": 2810,
+    "boundary_half": 5382,
+    "caught_by_first_1000_uniform": true,
+    "of_quoted_by_referee": 8192,
+    "first": {
+     "line": 6,
+     "input": "2040 2 29 2066 2 28 1 1 1 0 1 0 31 1",
+     "referee": "1 145436 12420",
+     "got": "1 145436 12419"
+    },
+    "run_s": 0.153
+   }
+  },
+  "java": {
+   "fixed": {
+    "desc": "the rule as written",
+    "disagreements": 0,
+    "uniform_half": 0,
+    "boundary_half": 0,
+    "caught_by_first_1000_uniform": false,
+    "of_quoted_by_referee": 0,
+    "first": null,
+    "run_s": 0.284
+   },
+   "b1_days365": {
+    "desc": "Rule 1: age is days / 365",
+    "disagreements": 1377,
+    "uniform_half": 4,
+    "boundary_half": 1373,
+    "caught_by_first_1000_uniform": false,
+    "of_quoted_by_referee": 660,
+    "first": {
+     "line": 64,
+     "input": "2041 4 11 2057 4 10 0 0 1 100000 0 0 30 0",
+     "referee": "0 0 0",
+     "got": "1 114504 114504"
+    },
+    "run_s": 0.289
+   },
+   "b2_age_gt_16": {
+    "desc": "Rule 2: rejects 16-year-olds",
+    "disagreements": 2635,
+    "uniform_half": 147,
+    "boundary_half": 2488,
+    "caught_by_first_1000_uniform": true,
+    "of_quoted_by_referee": 2635,
+    "first": {
+     "line": 8,
+     "input": "2039 7 31 2056 7 16 0 0 0 99999 1 0 17 1",
+     "referee": "1 115006 9884",
+     "got": "0 0 0"
+    },
+    "run_s": 0.266
+   },
+   "b3_youthful_le_25": {
+    "desc": "Rule 3: youthful at 25 too",
+    "disagreements": 2633,
+    "uniform_half": 126,
+    "boundary_half": 2507,
+    "caught_by_first_1000_uniform": true,
+    "of_quoted_by_referee": 2633,
+    "first": {
+     "line": 4,
+     "input": "2084 2 29 2109 3 1 1 1 1 0 0 0 31 0",
+     "referee": "1 116349 116349",
+     "got": "1 174523 174523"
+    },
+    "run_s": 0.295
+   },
+   "b4_student_any_age": {
+    "desc": "Rule 4: discount ignores youthful",
+    "disagreements": 822,
+    "uniform_half": 287,
+    "boundary_half": 535,
+    "caught_by_first_1000_uniform": true,
+    "of_quoted_by_referee": 822,
+    "first": {
+     "line": 70,
+     "input": "2001 10 20 2027 10 19 1 1 1 0 0 1 31 1",
+     "referee": "1 116349 9996",
+     "got": "1 104714 9027"
+    },
+    "run_s": 0.275
+   },
+   "b5_surcharge_first": {
+    "desc": "Rule 5: surcharge before the youthful factor",
+    "disagreements": 2615,
+    "uniform_half": 333,
+    "boundary_half": 2282,
+    "caught_by_first_1000_uniform": true,
+    "of_quoted_by_referee": 2615,
+    "first": {
+     "line": 170,
+     "input": "2023 8 2 2048 1 7 0 1 0 53842 1 1 31 0",
+     "referee": "1 190031 190031",
+     "got": "1 190030 190030"
+    },
+    "run_s": 0.293
+   },
+   "b6_financed_or": {
+    "desc": "Rule 6: collision OR comprehensive",
+    "disagreements": 6974,
+    "uniform_half": 2238,
+    "boundary_half": 4736,
+    "caught_by_first_1000_uniform": true,
+    "of_quoted_by_referee": 0,
+    "first": {
+     "line": 12,
+     "input": "2011 8 28 2036 8 28 1 0 1 99999 1 0 29 0",
+     "referee": "0 0 0",
+     "got": "1 95420 95420"
+    },
+    "run_s": 0.283
+   },
+   "b7_deductible_lt": {
+    "desc": "Rule 7: $1,000 exactly is refused",
+    "disagreements": 3059,
+    "uniform_half": 0,
+    "boundary_half": 3059,
+    "caught_by_first_1000_uniform": false,
+    "of_quoted_by_referee": 3059,
+    "first": {
+     "line": 116,
+     "input": "2039 12 6 2065 2 1 0 0 1 100000 0 1 31 1",
+     "referee": "1 76336 6662",
+     "got": "0 0 0"
+    },
+    "run_s": 0.293
+   },
+   "b8_monthly_floor": {
+    "desc": "Rule 10: installment rounds down",
+    "disagreements": 8192,
+    "uniform_half": 2810,
+    "boundary_half": 5382,
+    "caught_by_first_1000_uniform": true,
+    "of_quoted_by_referee": 8192,
+    "first": {
+     "line": 6,
+     "input": "2040 2 29 2066 2 28 1 1 1 0 1 0 31 1",
+     "referee": "1 145436 12420",
+     "got": "1 145436 12419"
+    },
+    "run_s": 0.295
+   }
+  }
+ },
+ "rattle_run_s": 0.027
+}

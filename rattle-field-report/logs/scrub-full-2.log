@@ -1,0 +1,20 @@
+=== START 2026-12-21T01:36:53+00:00 bazel build //egress-scrubber:scrub
+INFO: Invocation ID: 7aa36d08-1661-4480-b663-c21df2a9d738
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //egress-scrubber:scrub (0 packages loaded, 0 targets configured)
+Analyzing: target //egress-scrubber:scrub (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //egress-scrubber:scrub (0 packages loaded, 2 targets configured).
+[36 / 40] Checking the theorem of //egress-scrubber:scrub; 1s disk-cache, processwrapper-sandbox
+[37 / 40] [Prepa] Checking the verdict of //egress-scrubber:scrub
+[37 / 40] Checking the verdict of //egress-scrubber:scrub; 1s disk-cache, processwrapper-sandbox
+[38 / 40] [Prepa] RattlePublish egress-scrubber/scrub
+INFO: Found 1 target...
+Target //egress-scrubber:scrub up-to-date:
+  bazel-bin/egress-scrubber/scrub
+INFO: Elapsed time: 11.656s, Critical Path: 11.46s
+INFO: 6 processes: 34 action cache hit, 2 internal, 4 processwrapper-sandbox.
+INFO: Build completed successfully, 6 total actions
+=== END 2026-12-21T01:37:05+00:00 exit=0 wall=11.7s

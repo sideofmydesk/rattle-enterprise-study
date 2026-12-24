@@ -1,0 +1,14 @@
+1930292 execve("/srv/workspaces/article-snippets/bazel-bin/followup/syslimit/good/upper", ["/srv/workspaces/article-snippets"...], 0x7ffe08a2ae78 /* 47 vars */) = 0
+1930292 sysinfo({uptime=233877, loads=[66336, 63232, 34976], totalram=33642135552, freeram=1446494208, sharedram=5353472, bufferram=1163423744, totalswap=0, freeswap=0, procs=593, totalhigh=0, freehigh=0, mem_unit=1}) = 0
+1930292 getrlimit(RLIMIT_STACK, {rlim_cur=8192*1024, rlim_max=RLIM64_INFINITY}) = 0
+1930292 rt_sigprocmask(0x3 /* SIG_??? */, 0x7ffcf4ab6000, NULL, 8) = -1 EINVAL (Invalid argument)
+1930292 rt_sigaction(SIGPIPE, {sa_handler=SIG_IGN, sa_mask=[], sa_flags=0}, NULL, 8) = 0
+1930292 mmap(NULL, 2104, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x749c41d75000
+1930292 madvise(0x749c41d75000, 2104, MADV_NOHUGEPAGE) = 0
+1930292 mmap(NULL, 2097136, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x749c31a00000
+1930292 madvise(0x749c31a00000, 2097136, MADV_NOHUGEPAGE) = 0
+1930292 read(0, "hello, side of my desk\nsecond li"..., 8192) = 35
+1930292 write(1, "HELLO, SIDE OF MY DESK\nSECOND LI"..., 35) = 35
+1930292 read(0, "", 8192)               = 0
+1930292 exit_group(0)                   = ?
+1930292 +++ exited with 0 +++

@@ -1,0 +1,86 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use auto, with_elements
+from Rattle.guard.specs use all_digits, all_ok, byte, cl_lines, colon_scan, crlf_at, ends, is_cl_line, is_digit, is_eol, is_te_line, is_ws, line_len, line_ok, max_head, no_ws, scan_line, te_lines
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, cond, eqb, false, leb, not, refl, true, ℕ, ◌&&◌, ◌+◌, ◌-◌, ◌<◌, ◌≡◌, ◌≤◌, ◌||◌
+from std.List use append-nil, append_assoc
+
+-- Each recursive spec function, unfolded once at a count that isn't written as `suc`, and at zero.
+pub scan_line-step : (w : List ℕ) (p c : ℕ) → zero < c → scan_line w p c ≡ cond (is_eol (byte w p)) 0 (suc (scan_line w (suc p) (c - 1)))
+unfolding scan_line
+scan_line-step w p zero h = absurd omega
+scan_line-step w p (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub scan_line-none : (w : List ℕ) (p c : ℕ) → c ≡ zero → scan_line w p c ≡ 0
+unfolding scan_line
+scan_line-none w p zero h = refl
+scan_line-none w p (suc c) h = absurd omega
+
+pub colon_scan-step : (w : List ℕ) (p c : ℕ) → zero < c → colon_scan w p c ≡ cond (eqb (byte w p) 58) 0 (suc (colon_scan w (suc p) (c - 1)))
+colon_scan-step w p zero h = absurd omega
+colon_scan-step w p (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub colon_scan-none : (w : List ℕ) (p c : ℕ) → c ≡ zero → colon_scan w p c ≡ 0
+colon_scan-none w p zero h = refl
+colon_scan-none w p (suc c) h = absurd omega
+
+pub no_ws-step : (w : List ℕ) (p c : ℕ) → zero < c → no_ws w p c ≡ (not (is_ws (byte w p)) && no_ws w (suc p) (c - 1))
+no_ws-step w p zero h = absurd omega
+no_ws-step w p (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub no_ws-none : (w : List ℕ) (p c : ℕ) → c ≡ zero → no_ws w p c ≡ true
+no_ws-none w p zero h = refl
+no_ws-none w p (suc c) h = absurd omega
+
+pub all_digits-step : (w : List ℕ) (p c : ℕ) → zero < c → all_digits w p c ≡ (is_digit (byte w p) && all_digits w (suc p) (c - 1))
+all_digits-step w p zero h = absurd omega
+all_digits-step w p (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub all_digits-none : (w : List ℕ) (p c : ℕ) → c ≡ zero → all_digits w p c ≡ true
+all_digits-none w p zero h = refl
+all_digits-none w p (suc c) h = absurd omega
+
+pub ends-step : (w : List ℕ) (p c : ℕ) → zero < c → ends w p c ≡ (leb (p + line_len w p + 2) max_head && crlf_at w (p + line_len w p) && (eqb (line_len w p) 0 || ends w (p + line_len w p + 2) (c - 1)))
+unfolding ends
+ends-step w p zero h = absurd omega
+ends-step w p (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub ends-none : (w : List ℕ) (p c : ℕ) → c ≡ zero → ends w p c ≡ false
+unfolding ends
+ends-none w p zero h = refl
+ends-none w p (suc c) h = absurd omega
+
+pub all_ok-step : (w : List ℕ) (p c : ℕ) → zero < c → all_ok w p c ≡ (eqb (line_len w p) 0 || (line_ok w p (line_len w p) && all_ok w (p + line_len w p + 2) (c - 1)))
+unfolding all_ok
+all_ok-step w p zero h = absurd omega
+all_ok-step w p (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub all_ok-none : (w : List ℕ) (p c : ℕ) → c ≡ zero → all_ok w p c ≡ true
+unfolding all_ok
+all_ok-none w p zero h = refl
+all_ok-none w p (suc c) h = absurd omega
+
+pub cl_lines-step : (w : List ℕ) (p c : ℕ) → zero < c → cl_lines w p c ≡ cond (eqb (line_len w p) 0) 0 (cond (is_cl_line w p (line_len w p)) 1 0 + cl_lines w (p + line_len w p + 2) (c - 1))
+unfolding cl_lines
+cl_lines-step w p zero h = absurd omega
+cl_lines-step w p (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub cl_lines-none : (w : List ℕ) (p c : ℕ) → c ≡ zero → cl_lines w p c ≡ 0
+unfolding cl_lines
+cl_lines-none w p zero h = refl
+cl_lines-none w p (suc c) h = absurd omega
+
+pub te_lines-step : (w : List ℕ) (p c : ℕ) → zero < c → te_lines w p c ≡ cond (eqb (line_len w p) 0) 0 (cond (is_te_line w p (line_len w p)) 1 0 + te_lines w (p + line_len w p + 2) (c - 1))
+unfolding te_lines
+te_lines-step w p zero h = absurd omega
+te_lines-step w p (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub te_lines-none : (w : List ℕ) (p c : ℕ) → c ≡ zero → te_lines w p c ≡ 0
+unfolding te_lines
+te_lines-none w p zero h = refl
+te_lines-none w p (suc c) h = absurd omega
+
+pub ruleset default_tactic = (auto, with_elements, append-nil, append_assoc,
+  scan_line-step, scan_line-none, colon_scan-step, colon_scan-none, no_ws-step, no_ws-none, all_digits-step, all_digits-none, ends-step, ends-none, all_ok-step, all_ok-none, cl_lines-step, cl_lines-none, te_lines-step, te_lines-none)

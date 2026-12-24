@@ -1,0 +1,165 @@
+=== START 2026-12-23T02:56:02+00:00 bazel build //showcase/bugs/b3_youthful_le_25:b3_youthful_le_25
+INFO: Invocation ID: 815a2648-9d42-4c94-9ba3-99cc1c82bf8b
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //showcase/bugs/b3_youthful_le_25:b3_youthful_le_25 (1 packages loaded, 0 targets configured)
+Analyzing: target //showcase/bugs/b3_youthful_le_25:b3_youthful_le_25 (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //showcase/bugs/b3_youthful_le_25:b3_youthful_le_25 (1 packages loaded, 6 targets configured).
+[7 / 9] [Prepa] Checking the theorem of //showcase/bugs/b3_youthful_le_25:b3_youthful_le_25
+ERROR: /srv/workspaces/article-snippets/showcase/bugs/b3_youthful_le_25/BUILD.bazel:3:15: Checking the theorem of //showcase/bugs/b3_youthful_le_25:b3_youthful_le_25 failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //showcase/bugs/b3_youthful_le_25:b3_youthful_le_25) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name b3_youthful_le_25 --output bazel-out/k8-fastbuild/bin/showcase/bugs/b3_youthful_le_25/b3_youthful_le_25.theorem --threads 12 ... (remaining 112 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `quote` has goals that its tactic doesn't prove
+  --> showcase/bugs/b3_youthful_le_25/src/lib.rt:63:1
+   |
+63 | pub fn quote(app: Application) -> Quote
+   | ^
+      this-call : ThisCall
+      args : { app : Application-Value; }
+      requires : ⟦app.birth.year ≤ app.quote_date.year; app.quote_date.year ≤ 9999⟧ where app = args.app
+      ranges : { app-birth-year : args.app.birth.year < (2 ^ 32); app-birth-month : args.app.birth.month < (2 ^ 32); app-birth-day : args.app.birth.day < (2 ^ 32); app-quote_date-year : args.app.quote_date.year < (2 ^ 32); app-quote_date-month : args.app.quote_date.month < (2 ^ 32); app-quote_date-day : args.app.quote_date.day < (2 ^ 32); app-deductible_cents : args.app.deductible_cents < (2 ^ 64); app-at_fault_claims : args.app.at_fault_claims < (2 ^ 32); app-gpa_tenths : args.app.gpa_tenths < (2 ^ 32); }
+      age_on-age : { result : ℕ; ensures : { value : ⟦result ≡ specs.age_on birth.year birth.month birth.day quote.year quote.month quote.day⟧ where birth = args.app.birth, quote = args.app.quote_date, result = age_on-age.result; }; range : age_on-age.result < (2 ^ 32); }
+      if-age-lt16 : { is : age_on-age.result < 16; }
+      -- no longer known: if-age-lt16
+      if-age-lt16 : { is : 16 ≤ age_on-age.result; }
+      if-financed : { is : args.app.financed ≡ true; }
+      not-then-collision : { branch :
+      | inl way
+        if-collision : { is : args.app.collision ≡ false; }
+      | inr way
+        if-collision : { is : args.app.collision ≡ true; }
+        if-comprehensive : { is : args.app.comprehensive ≡ false; }
+      }
+      -- no longer known: if-financed, not-then-collision
+      not-then-financed : { branch :
+      | inl way
+        if-financed : { is : args.app.financed ≡ false; }
+      | inr way
+        if-financed : { is : args.app.financed ≡ true; }
+        if-collision : { is : args.app.collision ≡ true; }
+        if-comprehensive : { is : args.app.comprehensive ≡ true; }
+      }
+      if-deductible_cents-gt100000 : { is : 100000 < args.app.deductible_cents; }
+      -- no longer known: if-deductible_cents-gt100000
+      if-deductible_cents-gt100000 : { is : args.app.deductible_cents ≤ 100000; }
+      if-at_fault_claims-ge2 : { is : 2 ≤ args.app.at_fault_claims; }
+      -- no longer known: if-at_fault_claims-ge2
+      if-at_fault_claims-ge2 : { is : args.app.at_fault_claims < 2; }
+      if-collision-2 : { is : args.app.collision ≡ true; }
+      -- no longer known: if-collision-2
+      if-collision-2 : { premium : ℕ; branch :
+      | inl way
+        if-collision-2 : { is : args.app.collision ≡ true; }
+        premium : { result : ℕ; is : premium.result ≡ 61337 + 40013; range : premium.result < (2 ^ 64); }
+        premium-is : if-collision-2.premium ≡ premium.result
+      | inr way
+        if-collision-2 : { is : args.app.collision ≡ false; }
+        premium-is : if-collision-2.premium ≡ 61337
+      }
+      ranges-if-collision-2 : { premium : if-collision-2.premium < (2 ^ 64); }
+      if-comprehensive-2 : { is : args.app.comprehensive ≡ true; }
+      -- no longer known: if-comprehensive-2
+      if-comprehensive-2 : { premium : ℕ; branch :
+      | inl way
+        if-comprehensive-2 : { is : args.app.comprehensive ≡ true; }
+        premium : { result : ℕ; is : premium.result ≡ if-collision-2.premium + 14999; range : premium.result < (2 ^ 64); }
+        premium-is : if-comprehensive-2.premium ≡ premium.result
+      | inr way
+        if-comprehensive-2 : { is : args.app.comprehensive ≡ false; }
+        premium-is : if-comprehensive-2.premium ≡ if-collision-2.premium
+      }
+      ranges-if-comprehensive-2 : { premium : if-comprehensive-2.premium < (2 ^ 64); }
+      youthful : { result : Bool; is : youthful.result ≡ leb age_on-age.result 25; }
+      if-youthful : { is : youthful.result ≡ true; }
+      -- no longer known: if-youthful
+      if-youthful : { premium : ℕ; branch :
+      | inl way
+        if-youthful : { is : youthful.result ≡ true; }
+        premium : { result : ℕ; is : premium.result ≡ (if-comprehensive-2.premium * 150) / 100; range : premium.result < (2 ^ 64); }
+        premium-is : if-youthful.premium ≡ premium.result
+      | inr way
+        if-youthful : { is : youthful.result ≡ false; }
+        premium-is : if-youthful.premium ≡ if-comprehensive-2.premium
+      }
+      ranges-if-youthful : { premium : if-youthful.premium < (2 ^ 64); }
+      if-youthful-2 : { is : youthful.result ≡ true; }
+      if-full_time_student : { is : args.app.full_time_student ≡ true; }
+      if-gpa_tenths-ge30 : { is : 30 ≤ args.app.gpa_tenths; }
+      if-at_fault_claims-eq0 : { is : args.app.at_fault_claims ≡ 0; }
+      -- no longer known: if-youthful-2, if-full_time_student, if-gpa_tenths-ge30, if-at_fault_claims-eq0
+      after-if-youthful : { premium : ℕ; branch :
+      | inl way
+        if-youthful-2 : { is : youthful.result ≡ true; }
+        if-full_time_student : { is : args.app.full_time_student ≡ true; }
+        if-gpa_tenths-ge30 : { is : 30 ≤ args.app.gpa_tenths; }
+        if-at_fault_claims-eq0 : { is : args.app.at_fault_claims ≡ 0; }
+        premium : { result : ℕ; is : premium.result ≡ (if-youthful.premium * 90) / 100; range : premium.result < (2 ^ 64); }
+        premium-is : after-if-youthful.premium ≡ premium.result
+      | inr way
+        not-then-youthful : { branch :
+        | inl way
+          if-youthful-2 : { is : youthful.result ≡ false; }
+        | inr (inl way)
+          if-youthful-2 : { is : youthful.result ≡ true; }
+          if-full_time_student : { is : args.app.full_time_student ≡ false; }
+        | inr (inr (inl way))
+          -- as in the way before, through if-youthful-2
+          if-full_time_student : { is : args.app.full_time_student ≡ true; }
+          if-gpa_tenths-ge30 : { is : args.app.gpa_tenths < 30; }
+        | inr (inr (inr way))
+          -- as in the way before, through if-full_time_student
+          if-gpa_tenths-ge30 : { is : 30 ≤ args.app.gpa_tenths; }
+          if-at_fault_claims-eq0 : { is : ¬ (args.app.at_fault_claims ≡ 0); }
+        }
+        premium-is : after-if-youthful.premium ≡ if-youthful.premium
+      }
+      ranges-after-if-youthful : { premium : after-if-youthful.premium < (2 ^ 64); }
+      if-at_fault_claims-eq1 : { is : args.app.at_fault_claims ≡ 1; }
+      -- no longer known: if-at_fault_claims-eq1
+      if-at_fault_claims-eq1 : { premium : ℕ; branch :
+      | inl way
+        if-at_fault_claims-eq1 : { is : args.app.at_fault_claims ≡ 1; }
+        premium : { result : ℕ; is : premium.result ≡ (after-if-youthful.premium * 125) / 100; range : premium.result < (2 ^ 64); }
+        premium-is : if-at_fault_claims-eq1.premium ≡ premium.result
+      | inr way
+        if-at_fault_claims-eq1 : { is : ¬ (args.app.at_fault_claims ≡ 1); }
+        premium-is : if-at_fault_claims-eq1.premium ≡ after-if-youthful.premium
+      }
+      ranges-if-at_fault_claims-eq1 : { premium : if-at_fault_claims-eq1.premium < (2 ^ 64); }
+      if-monthly : { is : args.app.monthly ≡ true; }
+      -- no longer known: if-monthly
+      if-monthly : { installment : ℕ; branch :
+      | inl way
+        if-monthly : { is : args.app.monthly ≡ true; }
+        installment : { result : ℕ; is : installment.result ≡ ((if-at_fault_claims-eq1.premium + 11) / 12) + 300; range : installment.result < (2 ^ 64); }
+        installment-is : if-monthly.installment ≡ installment.result
+      | inr way
+        if-monthly : { is : args.app.monthly ≡ false; }
+        installment-is : if-monthly.installment ≡ if-at_fault_claims-eq1.premium
+      }
+      ranges-if-monthly : { installment : if-monthly.installment < (2 ^ 64); }
+    goal returns-clause-unnamed-2, line 125 : ⟦result.annual_cents ≡ cond result.ok (specs.premium (specs.age_on app.birth.year app.birth.month app.birth.day app.quote_date.year app.quote_date.month app.quote_date.day) app.collision app.comprehensive app.full_time_student app.gpa_tenths app.at_fault_claims) 0⟧ where app = args.app, result = { ok = true; annual_cents = if-at_fault_claims-eq1.premium; installment_cents = if-monthly.installment; }
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.b3_youthful_le_25.contracts.quote-ensures-unnamed-2 {𝓁} record {} known.this-call known.args.app record {ok = std.Bool.true; annual_cents = known.if-at_fault_claims-eq1.premium; installment_cents = known.if-monthly.installment}`
+      -- at `known.if-at_fault_claims-eq1.premium` = `218153`, `known.args.app.at_fault_claims` = `1`, `Prim.Native.Nat.compare known.args.app.at_fault_claims 1` = `Prim.Native.Nat.eq`, `native.Bool.eqb known.args.app.at_fault_claims 1` = `std.Bool.true`, `known.args.app.birth.month` = `3`, `native.Bool.eqb known.args.app.birth.month 2` = `std.Bool.false`,
+      -- `Prim.Native.Nat.compare known.args.app.birth.day 29` = `Prim.Native.Nat.lt`, `native.Bool.eqb known.args.app.birth.day 29` = `std.Bool.false`, `known.args.app.quote_date.year` = `400`, `Rattle.b3_youthful_le_25.specs.leap known.args.app.quote_date.year`
+      -- = `std.Bool.true`, `std.Bool.not (Rattle.b3_youthful_le_25.specs.leap known.args.app.quote_date.year)` = `std.Bool.false`, `Prim.Native.Nat.compare 4 known.args.app.quote_date.month`
+      -- = `Prim.Native.Nat.gt`, and 66 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.b3_youthful_le_25.crate.needs use quote-returns-clause-unnamed-2-goal
+      pub quote-returns-clause-unnamed-2 {𝓁} : quote-returns-clause-unnamed-2-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      quote-returns-clause-unnamed-2 known = grind_qf
+
+found 1 error
+Target //showcase/bugs/b3_youthful_le_25:b3_youthful_le_25 failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.893s, Critical Path: 2.70s
+INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T02:56:04+00:00 exit=1 wall=2.9s

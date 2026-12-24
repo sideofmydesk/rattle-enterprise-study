@@ -1,0 +1,48 @@
+-- authz-enforcement: what the component may return.
+--
+-- A rule is (tenant, resource, deny?). A record is (tenant, resource).
+-- The caller sees record i exactly when its tenant is the caller's and the decision for
+-- (caller, resource) is allow. Deny wins over allow, and no matching rule means deny.
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, None, Option, Some, [], cond, eqb, false, leb, not, true, ℕ, ◌&&◌, ◌*◌, ◌+◌, ◌++◌, ◌-◌, ◌∷◌
+
+-- Some rule for (caller, resource) says deny.
+abbrev pub denies : ℕ → ℕ → List (ℕ × ℕ × Bool) → Bool
+denies _ _ [] = false
+denies c r (x ∷ xs) = cond (eqb x.0 c && eqb x.1 r && x.2) true (denies c r xs)
+
+-- Some rule for (caller, resource) says allow.
+abbrev pub allows : ℕ → ℕ → List (ℕ × ℕ × Bool) → Bool
+allows _ _ [] = false
+allows c r (x ∷ xs) = cond (eqb x.0 c && eqb x.1 r && not x.2) true (allows c r xs)
+
+-- The decision: deny wins, and no match is deny.
+abbrev pub allowed : ℕ → ℕ → List (ℕ × ℕ × Bool) → Bool
+allowed c r rules = cond (denies c r rules) false (allows c r rules)
+
+-- The indices, counted from i, of the records that the caller may see, in order.
+abbrev pub visible_from : ℕ → ℕ → List (ℕ × ℕ × Bool) → List (ℕ × ℕ) → List ℕ
+visible_from _ _ _ [] = []
+visible_from c i rules (x ∷ xs) = cond (eqb x.0 c && allowed c x.1 rules) [ i ] [] ++ visible_from c (suc i) rules xs
+
+abbrev pub visible : ℕ → List (ℕ × ℕ × Bool) → List (ℕ × ℕ) → List ℕ
+visible c rules records = visible_from c 0 rules records
+
+-- Some rule names (caller, resource), whatever it says.
+abbrev pub matches : ℕ → ℕ → List (ℕ × ℕ × Bool) → Bool
+matches _ _ [] = false
+matches c r (x ∷ xs) = cond (eqb x.0 c && eqb x.1 r) true (matches c r xs)
+
+-- Reading an id: one or more ASCII digits. Before each digit the value so far must be at most
+-- 1844674407370955160, so that value * 10 + 9 still fits in 64 bits; a longer number is refused.
+abbrev pub id_limit : ℕ
+id_limit = 1844674407370955160
+
+abbrev pub digits_from : ℕ → List ℕ → Option ℕ
+digits_from acc [] = Some acc
+digits_from acc (d ∷ ds) = cond (leb 48 d && leb d 57 && leb acc id_limit) (digits_from (acc * 10 + (d - 48)) ds) None
+
+abbrev pub parse_id : List ℕ → Option ℕ
+parse_id [] = None
+parse_id (d ∷ ds) = digits_from 0 (d ∷ ds)

@@ -1,0 +1,80 @@
+=== START 2026-12-23T03:27:01+00:00 bazel build //retention/bugs/r3_unknown_purged:r3_unknown_purged
+INFO: Invocation ID: fcdff661-989d-48c1-9635-92740a639f90
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //retention/bugs/r3_unknown_purged:r3_unknown_purged (1 packages loaded, 0 targets configured)
+Analyzing: target //retention/bugs/r3_unknown_purged:r3_unknown_purged (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //retention/bugs/r3_unknown_purged:r3_unknown_purged (1 packages loaded, 7 targets configured).
+[6 / 10] Checking the theorem of //retention/bugs/r3_unknown_purged:r3_unknown_purged; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/retention/bugs/r3_unknown_purged/BUILD.bazel:3:14: Checking the theorem of //retention/bugs/r3_unknown_purged:r3_unknown_purged failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //retention/bugs/r3_unknown_purged:r3_unknown_purged) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name r3_unknown_purged --output bazel-out/k8-fastbuild/bin/retention/bugs/r3_unknown_purged/r3_unknown_purged.theorem --threads 12 ... (remaining 114 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `keep` has goals that its tactic doesn't prove
+  --> retention/bugs/r3_unknown_purged/src/main.rt:30:1
+   |
+30 | fn keep(today: u32, cat: u32, end: u32, hold: bool, erase: bool) -> bool
+   | ^
+      this-call : ThisCall
+      args : { today : ℕ; cat : ℕ; end : ℕ; hold : Bool; erase : Bool; }
+      ranges : { today : args.today < (2 ^ 32); cat : args.cat < (2 ^ 32); end : args.end < (2 ^ 32); }
+      if-hold : { is : args.hold ≡ true; }
+      -- no longer known: if-hold
+      if-hold : { is : args.hold ≡ false; }
+      period : { result : ℕ; ensures : { value : ⟦result ≡ specs.period cat⟧ where cat = args.cat, result = period.result; }; range : period.result < (2 ^ 64); }
+      expired : { result : Bool; is : expired.result ≡ ltb (args.end + period.result) args.today; }
+      after-if-erase : { erasable : Bool; branch :
+      | inl way
+        if-erase : { is : args.erase ≡ true; }
+        if-cat-eq4 : { is : args.cat ≡ 4; }
+        erasable-is : after-if-erase.erasable ≡ true
+      | inr way
+        not-then-erase : { branch :
+        | inl way
+          if-erase : { is : args.erase ≡ false; }
+        | inr way
+          if-erase : { is : args.erase ≡ true; }
+          if-cat-eq4 : { is : ¬ (args.cat ≡ 4); }
+        }
+        erasable-is : after-if-erase.erasable ≡ false
+      }
+      after-if-expired : { value : Bool; branch :
+      | inl way
+        after-if-expired-2 : { branch :
+        | inl way
+          if-expired : { is : expired.result ≡ true; }
+        | inr way
+          if-expired : { is : expired.result ≡ false; }
+          if-erasable : { is : after-if-erase.erasable ≡ true; }
+        }
+        value-is : after-if-expired.value ≡ true
+      | inr way
+        if-expired : { is : expired.result ≡ false; }
+        if-erasable : { is : after-if-erase.erasable ≡ false; }
+        value-is : after-if-expired.value ≡ false
+      }
+    goal returns, line 38 : ⟦result ≡ specs.keep today cat end hold erase⟧ where today = args.today, cat = args.cat, end = args.end, hold = args.hold, erase = args.erase, result = not after-if-expired.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.r3_unknown_purged.crate.contracts.keep-ensures-as-written {𝓁} record {} known.this-call known.args.today known.args.cat known.args.end known.args.hold known.args.erase (std.Bool.not known.after-if-expired.value)`
+      -- at `Rattle.r3_unknown_purged.specs.keep known.args.today known.args.cat known.args.end known.args.hold known.args.erase` = `std.Bool.true`, `std.Bool.not known.after-if-expired.value`
+      -- = `std.Bool.false`, `known.after-if-expired.value` = `std.Bool.true`, `known.args.hold` = `std.Bool.false`, `Prim.Native.Nat.compare 1 known.args.cat` = `Prim.Native.Nat.gt`, `native.Bool.leb 1 known.args.cat` = `std.Bool.false`, `Prim.Native.Nat.compare known.args.cat 4` = `Prim.Native.Nat.lt`, `native.Bool.leb known.args.cat 4` = `std.Bool.true`,
+      -- `Rattle.r3_unknown_purged.specs.known known.args.cat` = `std.Bool.false`, `std.Bool.not (Rattle.r3_unknown_purged.specs.known known.args.cat)`
+      -- = `std.Bool.true`, `std.Bool.◌||◌ known.args.hold (std.Bool.not (Rattle.r3_unknown_purged.specs.known known.args.cat))` = `std.Bool.true`, `Prim.Native.Nat.compare known.args.cat 1`
+      -- = `Prim.Native.Nat.lt`, and 22 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.r3_unknown_purged.crate.needs use keep-returns-goal
+      pub keep-returns {𝓁} : keep-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      keep-returns known = grind_qf
+
+found 1 error
+Target //retention/bugs/r3_unknown_purged:r3_unknown_purged failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.349s, Critical Path: 2.15s
+INFO: 7 processes: 5 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T03:27:03+00:00 exit=1 wall=2.4s

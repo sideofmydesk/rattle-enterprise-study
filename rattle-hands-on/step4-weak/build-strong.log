@@ -1,0 +1,53 @@
+INFO: Invocation ID: fd1b80df-32dc-4553-8988-0f8b80daacb1
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //step4-weak:clamp (0 packages loaded, 0 targets configured)
+Analyzing: target //step4-weak:clamp (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //step4-weak:clamp (0 packages loaded, 0 targets configured).
+ERROR: /srv/workspaces/rattle-hands-on/step4-weak/BUILD.bazel:3:14: Checking the theorem of //step4-weak:clamp failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //step4-weak:clamp) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name clamp --output bazel-out/k8-fastbuild/bin/step4-weak/clamp.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `clamp` has goals that its tactic doesn't prove
+ --> step4-weak/src/main.rt:5:1
+  |
+5 | fn clamp(v: u8, lo: u8, hi: u8) -> u8
+  | ^
+      this-call : ThisCall
+      args : { v : ℕ; lo : ℕ; hi : ℕ; }
+      requires : ⟦lo ≤ hi⟧ where lo = args.lo, hi = args.hi
+      ranges : { v : args.v < (2 ^ 8); lo : args.lo < (2 ^ 8); hi : args.hi < (2 ^ 8); }
+      if-v-hi : { value : ℕ; branch :
+      | inl way
+        if-v-hi : { is : args.v < args.hi; }
+        value-is : if-v-hi.value ≡ args.v
+      | inr way
+        if-v-hi : { is : args.hi ≤ args.v; }
+        value-is : if-v-hi.value ≡ args.hi
+      }
+      ranges-if-v-hi : { value : if-v-hi.value < (2 ^ 8); }
+    goal returns-clause-exact, line 10 : ⟦result ≡ specs.clamp v lo hi⟧ where v = args.v, lo = args.lo, hi = args.hi, result = if-v-hi.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.clamp.crate.contracts.clamp-ensures-exact {𝓁} record {} known.this-call known.args.v known.args.lo known.args.hi known.if-v-hi.value`
+      -- at `Rattle.clamp.specs.clamp known.args.v known.args.lo known.args.hi` = `1`, `known.if-v-hi.value` = `0`, `known.args.lo` = `1`, `native.Bool.ltb known.args.v known.args.lo` = `std.Bool.true`
+      -- `known.args.hi` = `1`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.hi) known.args.v` = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.hi known.args.v` = `std.Bool.false`
+      -- `known.args.v` = `0`, `std.Bool.cond (native.Bool.ltb known.args.hi known.args.v) known.args.hi known.args.v` = `0`
+    goal returns-clause-within, line 10 : ⟦lo ≤ result × result ≤ hi⟧ where lo = args.lo, hi = args.hi, result = if-v-hi.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌≤◌ known.args.lo known.if-v-hi.value`, at `known.args.lo` = `1`, `known.if-v-hi.value` = `0`, `known.args.hi` = `1`, `known.args.v` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.clamp.crate.needs use clamp-returns-clause-exact-goal
+      pub clamp-returns-clause-exact {𝓁} : clamp-returns-clause-exact-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      clamp-returns-clause-exact known = grind_qf
+
+found 1 error
+Target //step4-weak:clamp failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.809s, Critical Path: 1.58s
+INFO: 4 processes: 2 disk cache hit, 2 internal.
+ERROR: Build did NOT complete successfully

@@ -1,0 +1,29 @@
+=== START 2026-12-23T03:34:11+00:00 bazel build //gaps/fuel-recon:recon
+INFO: Invocation ID: 4ed4b923-3da2-4259-98ec-bc1ad3ccce11
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //gaps/fuel-recon:recon (0 packages loaded, 0 targets configured)
+Analyzing: target //gaps/fuel-recon:recon (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //gaps/fuel-recon:recon (0 packages loaded, 0 targets configured).
+[2 / 6] Checking the theorem of //gaps/fuel-recon:recon; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/gaps/fuel-recon/BUILD.bazel:3:14: Checking the theorem of //gaps/fuel-recon:recon failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //gaps/fuel-recon:recon) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name recon --output bazel-out/k8-fastbuild/bin/gaps/fuel-recon/recon.theorem --threads 12 --logic-hashes ... (remaining 115 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: list the fact that is missing, such as a lemma at its arguments; or call `grind`, which looks for one — `grind_qf` finds no proof from the facts alone.
+   --> gaps/fuel-recon/proofs/Fuel.antt:113:16
+    |
+113 | too-little s = grind_qf
+    |                ^^^^^^^^
+      As far as they tell, the goal fails, where it asks for `lines_n s 1 ≡ lines_n s 2`, at `lines_n s 1` = `1`, `lines_n s 2` = `2`, `s` = `x'' ∷ x3`, `index_of 10 s` = `1`, `length s` = `2`, `has 10 s` = `true`, `length (past 10 s)` = `1`, `has 10 (past 10 s)` = `true`, `cond {A = ℕ} (has 10 (past 10 s)) 1 0` = `1`, `index_of 10 (past 10 s)` = `0`. It knows nothing more about
+        `index_of 10 (past 10 s)`, `length (past 10 s)`, `length {A = ℕ} x3`
+      (to paste this, add: from RattleGenerated.Prelude use cond, ◌∷◌)
+
+found 1 error
+Target //gaps/fuel-recon:recon failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 9.466s, Critical Path: 9.28s
+INFO: 3 processes: 2 internal, 1 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T03:34:21+00:00 exit=1 wall=9.5s

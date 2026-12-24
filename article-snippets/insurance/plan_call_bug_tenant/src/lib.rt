@@ -1,0 +1,40 @@
+//! Planning a call to the policy data layer. (Synthetic example: invented service, no real insurer.)
+
+#![targets("x86_64-linux")]
+
+/// The queries the data layer runs. There is no free-form query.
+#[derive(Clone, Copy)]
+pub enum QueryId {
+    GetPolicy,
+    ListClaims,
+}
+
+/// What the client sent. Every field comes from outside, the tenant too.
+#[derive(Clone, Copy)]
+pub struct Request {
+    pub query: QueryId,
+    pub tenant: u64,
+    pub policy_number: u64,
+}
+
+/// The call to the data layer.
+#[derive(Clone, Copy)]
+pub struct Call {
+    pub query: QueryId,
+    pub tenant: u64,
+    pub policy_number: u64,
+}
+
+/// The call for a request from `caller_tenant`, the tenant the session authenticated.
+#[total]
+pub fn plan_call(caller_tenant: u64, request: &Request) -> Call
+    ensures { result.tenant ≡ caller_tenant }
+    ensures { result.query ≡ request.now.query }
+    ensures { result.policy_number ≡ request.now.policy_number }
+{
+    Call {
+        query: request.query,
+        tenant: request.tenant,
+        policy_number: request.policy_number,
+    }
+}

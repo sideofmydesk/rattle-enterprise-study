@@ -1,0 +1,6 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "b6_financed_or",
+    deps = ["@rattle//library/std"],
+)

@@ -1,0 +1,18 @@
+//! The same body under the full contract from step 4.
+//! The build should refuse it.
+
+#[total]
+fn clamp(v: u8, lo: u8, hi: u8) -> u8
+    requires { lo ≤ hi }
+    ensures exact { result ≡ specs.clamp v lo hi }
+    ensures within { lo ≤ result × result ≤ hi }
+{
+    if v < hi { v } else { hi }
+}
+
+#[unconfined]
+fn main() {
+    println!("clamp(5, 10, 20) = {}", clamp(5, 10, 20));
+    println!("clamp(15, 10, 20) = {}", clamp(15, 10, 20));
+    println!("clamp(25, 10, 20) = {}", clamp(25, 10, 20));
+}

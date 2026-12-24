@@ -1,0 +1,26 @@
+ok   plain: got 0, want 0
+ok   CL only, body: got 0, want 0
+ok   TE only: got 0, want 0
+ok   CL + TE: got 5, want 5
+ok   TE + CL, mixed case: got 5, want 5
+ok   duplicate CL, agreeing: got 4, want 4
+ok   duplicate CL, conflicting: got 4, want 4
+ok   CL list value: got 3, want 3
+ok   CL 19 digits: got 3, want 3
+ok   CL negative: got 3, want 3
+ok   space before colon: got 3, want 3
+ok   tab in name: got 3, want 3
+ok   obs-fold: got 3, want 3
+ok   TE gzip: got 3, want 3
+ok   duplicate TE: got 6, want 6
+ok   bare LF line: got 1, want 1
+ok   bare CR line: got 1, want 1
+ok   no empty line: got 1, want 1
+ok   head 8192 bytes exactly: got 0, want 0
+ok   head 8193 bytes: got 1, want 1
+ok   99 headers + empty line (100 lines): got 0, want 0
+ok   100 headers + empty line (101 lines): got 1, want 1
+ok   empty request line: got 2, want 2
+ok   bare LF request line: got 2, want 2
+ok   empty input: got 2, want 2
+25 cases, 0 failures

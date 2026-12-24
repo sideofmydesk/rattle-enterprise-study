@@ -1,0 +1,8 @@
+"""Article-snippets module, modeled on rattle/tests/outside."""
+
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "/srv/workspaces/rattle/rattle",
+)
+bazel_dep(name = "rules_cc", version = "0.2.18")

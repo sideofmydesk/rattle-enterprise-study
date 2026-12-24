@@ -1,0 +1,10 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.clamp.crate.needs use clamp-returns-clause-exact-goal
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+
+-- The `exact` clause is answered by hand, and the answer is not written yet.
+pub clamp-returns-clause-exact {𝓁} : clamp-returns-clause-exact-goal {𝓁}
+clamp-returns-clause-exact known = ?

@@ -1,0 +1,89 @@
+=== START 2026-12-23T12:48:34+00:00 bazel build //followup/builds/bugs/4-jwt:jwt
+INFO: Invocation ID: 6de5354d-6e6c-43de-bd71-25c902d7caaa
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //followup/builds/bugs/4-jwt:jwt (1 packages loaded, 0 targets configured)
+Analyzing: target //followup/builds/bugs/4-jwt:jwt (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //followup/builds/bugs/4-jwt:jwt (1 packages loaded, 7 targets configured).
+[6 / 10] Checking the theorem of //followup/builds/bugs/4-jwt:jwt; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/followup/builds/bugs/4-jwt/BUILD.bazel:3:14: Checking the theorem of //followup/builds/bugs/4-jwt:jwt failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //followup/builds/bugs/4-jwt:jwt) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name jwt --output bazel-out/k8-fastbuild/bin/followup/builds/bugs/4-jwt/jwt.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `decide` has goals that its tactic doesn't prove
+   --> followup/builds/bugs/4-jwt/src/main.rt:276:1
+    |
+276 | fn decide(now: u64, iss: &[u8], auds: &[u8], need: &[u8], exp: u64, nbf: u64, ciss: &[u8], caud: &[u8], scopes: &[u8]) -> u8
+    | ^
+      this-call : ThisCall
+      args : { now : ℕ; iss : slice-RefSlice-Value ℕ; auds : slice-RefSlice-Value ℕ; need : slice-RefSlice-Value ℕ; exp : ℕ; nbf : ℕ; ciss : slice-RefSlice-Value ℕ; caud : slice-RefSlice-Value ℕ; scopes : slice-RefSlice-Value ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { now : args.now < (2 ^ 64); iss-length : (2 * (length args.iss.now)) < (address_space target); iss-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.iss.now; auds-length : (2 * (length args.auds.now)) < (address_space target); auds-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.auds.now; need-length : (2 * (length args.need.now)) < (address_space target); need-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.need.now; exp : args.exp < (2 ^ 64); nbf : args.nbf < (2 ^ 64); ciss-length : (2 * (length args.ciss.now)) < (address_space target); ciss-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.ciss.now; caud-length : (2 * (length args.caud.now)) < (address_space target); caud-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.caud.now; scopes-length : (2 * (length args.scopes.now)) < (address_space target); scopes-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.scopes.now; }
+      if-not-now-exp : { value : ℕ; branch :
+      | inl way
+        if-not-now-exp : { is : args.exp < args.now; }
+        value-is : if-not-now-exp.value ≡ 2
+      | inr way
+        if-not-now-exp : { is : args.now ≤ args.exp; }
+        if-not-nbf-now : { value : ℕ; branch :
+        | inl way
+          if-not-nbf-now : { is : args.now < args.nbf; }
+          value-is : if-not-nbf-now.value ≡ 3
+        | inr way
+          if-not-nbf-now : { is : args.nbf ≤ args.now; }
+          in_list : { result : Bool; ensures : { value : ⟦result ≡ specs.in_list t.now l.now⟧ where t = args.caud, l = args.auds, result = in_list.result; }; }
+          if-not-in_list : { value : ℕ; branch :
+          | inl way
+            if-not-in_list : { is : in_list.result ≡ false; }
+            value-is : if-not-in_list.value ≡ 4
+          | inr way
+            if-not-in_list : { is : in_list.result ≡ true; }
+            same : { result : Bool; ensures : { value : ⟦result ≡ specs.same a.now b.now⟧ where a = args.ciss, b = args.iss, result = same.result; }; }
+            if-not-same : { value : ℕ; branch :
+            | inl way
+              if-not-same : { is : same.result ≡ false; }
+              value-is : if-not-same.value ≡ 5
+            | inr way
+              if-not-same : { is : same.result ≡ true; }
+              all_in : { result : Bool; ensures : { value : ⟦result ≡ specs.all_in need.now l.now⟧ where need = args.need, l = args.scopes, result = all_in.result; }; }
+              if-not-all_in : { value : ℕ; branch :
+              | inl way
+                if-not-all_in : { is : all_in.result ≡ false; }
+                value-is : if-not-all_in.value ≡ 6
+              | inr way
+                if-not-all_in : { is : all_in.result ≡ true; }
+                value-is : if-not-all_in.value ≡ 0
+              }
+              ranges-if-not-all_in : { value : if-not-all_in.value < (2 ^ 8); }
+              value-is : if-not-same.value ≡ if-not-all_in.value
+            }
+            ranges-if-not-same : { value : if-not-same.value < (2 ^ 8); }
+            value-is : if-not-in_list.value ≡ if-not-same.value
+          }
+          ranges-if-not-in_list : { value : if-not-in_list.value < (2 ^ 8); }
+          value-is : if-not-nbf-now.value ≡ if-not-in_list.value
+        }
+        ranges-if-not-nbf-now : { value : if-not-nbf-now.value < (2 ^ 8); }
+        value-is : if-not-now-exp.value ≡ if-not-nbf-now.value
+      }
+      ranges-if-not-now-exp : { value : if-not-now-exp.value < (2 ^ 8); }
+    goal returns, line 291 : ⟦result ≡ specs.decide now iss.now auds.now need.now exp nbf ciss.now caud.now scopes.now⟧ where now = args.now, iss = args.iss, auds = args.auds, need = args.need, exp = args.exp, nbf = args.nbf, ciss = args.ciss, caud = args.caud, scopes = args.scopes, result = if-not-now-exp.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.jwt.crate.needs use decide-returns-goal
+      pub decide-returns {𝓁} : decide-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      decide-returns known = grind_qf
+
+found 1 error
+Target //followup/builds/bugs/4-jwt:jwt failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 5.328s, Critical Path: 5.11s
+INFO: 7 processes: 5 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T12:48:39+00:00 exit=1 wall=5.3s

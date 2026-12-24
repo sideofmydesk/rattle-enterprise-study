@@ -1,0 +1,11 @@
+mod Allows {𝓁} where
+from Prim.Native.String use String
+from RattleDescriptions.Mode {𝓁} use Allowance
+from RattleGenerated.Prelude.Allowed {𝓁} use calls_named
+from std.List use List, [], ◌∷◌
+
+-- The module `copying` may make read, readv and write calls (with any operands), and allocate.
+abbrev pub allowances : List (String × Allowance)
+allowances = [
+  ("copying", calls_named [ "read", "readv", "write" ]),
+]

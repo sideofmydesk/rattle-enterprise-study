@@ -1,0 +1,19 @@
+=== START 2026-12-23T03:04:30+00:00 bazel build //lambda/rattle/jwt:jwt
+INFO: Invocation ID: 5342c7ba-26d4-4547-a48a-abe63c2bc82c
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //lambda/rattle/jwt:jwt (1 packages loaded, 0 targets configured)
+Analyzing: target //lambda/rattle/jwt:jwt (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //lambda/rattle/jwt:jwt (1 packages loaded, 7 targets configured).
+[8 / 12] Checking the theorem of //lambda/rattle/jwt:jwt; 1s disk-cache, processwrapper-sandbox
+[9 / 12] Checking the verdict of //lambda/rattle/jwt:jwt; 0s disk-cache, processwrapper-sandbox
+[10 / 12] [Prepa] RattlePublish lambda/rattle/jwt/jwt
+INFO: Found 1 target...
+Target //lambda/rattle/jwt:jwt up-to-date:
+  bazel-bin/lambda/rattle/jwt/jwt
+INFO: Elapsed time: 6.079s, Critical Path: 5.89s
+INFO: 12 processes: 2 disk cache hit, 5 internal, 5 processwrapper-sandbox.
+INFO: Build completed successfully, 12 total actions
+=== END 2026-12-23T03:04:36+00:00 exit=0 wall=6.1s

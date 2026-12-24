@@ -1,0 +1,76 @@
+===== try-ioread: limit read 0 / write 1, reading with std io::read  (logs/f2-try-ioread.log)
+error: `main` has goals that its tactic doesn't prove
+ --> followup/syslimit/try-ioread/src/main.rt:8:1
+  |
+8 | fn main() -> u8
+  | ^
+      [… 14 lines: what is known at this point; full text in logs/f2-try-ioread.log …]
+    goal read-allowed, line 13 : DoesNoMore (io-read-allows this-call 0 { old = loop-buf.buf; new = borrow-read.new; }) (main-allows this-call)
+      [… 6 lines: what is known at this point; full text in logs/f2-try-ioread.log …]
+    if a goal is false, fix the code, its contract or an invariant
+      [… 7 lines: the suggested proof template; full text in logs/f2-try-ioread.log …]
+
+found 1 error
+ERROR: Build did NOT complete successfully
+
+===== bad-open: the good program plus File::open  (logs/f2-bad-open.log)
+error: `main` has goals that its tactic doesn't prove
+ --> followup/syslimit/bad-open/src/main.rt:9:1
+  |
+9 | fn main() -> u8
+  | ^
+      [… 12 lines: what is known at this point; full text in logs/f2-bad-open.log …]
+    goal open-allowed, line 16 : DoesNoMore (fs-file-impl-File-open-allows str-RefStr-Value fs-arguments-impl-AsPath-for-str-members (ops-impl-Drop-for-T-members str-RefStr-Value) File-ghosts (str-RefStr-source no_declarations []).decode this-call (str-RefStr-make-RefStr (&main-string-0))) (main-allows this-call)
+      [… 2 lines: what is known at this point; full text in logs/f2-bad-open.log …]
+    goal drop-value-allowed, line 16 : DoesNoMore (result-Result-impl-Drop-drop-allows fs-file-File-Value io-error-Error-Value (fs-file-impl-Drop-for-File-members File-ghosts) io-error-Error-impl-Drop-members this-call open.result) (main-allows this-call)
+      [… 6 lines: what is known at this point; full text in logs/f2-bad-open.log …]
+    if a goal is false, fix the code, its contract or an invariant
+      [… 7 lines: the suggested proof template; full text in logs/f2-bad-open.log …]
+
+found 1 error
+ERROR: Build did NOT complete successfully
+
+===== bad-socket: the good program plus TcpStream::connect  (logs/f2-bad-socket.log)
+error: `main` has goals that its tactic doesn't prove
+ --> followup/syslimit/bad-socket/src/main.rt:9:1
+  |
+9 | fn main() -> u8
+  | ^
+      [… 11 lines: what is known at this point; full text in logs/f2-bad-socket.log …]
+    goal connect-allowed, line 16 : DoesNoMore (net-tcp-impl-TcpStream-connect-allows str-RefStr-Value (vec-into_iter-IntoIter-Value net-socket_addr-SocketAddr-Value alloc-Global-Value) (vec-into_iter-impl-Iterator-for-IntoIter-T-A-members net-socket_addr-SocketAddr-Value alloc-Global-Value alloc-impl-Allocator-for-Global-members) (ops-impl-Drop-for-T-members str-RefStr-Value) (vec-into_iter-impl-Drop-for-IntoIter-T-A-members net-socket_addr-SocketAddr-Value alloc-Global-Value (ops-impl-Drop-for-T-members net-socket_addr-SocketAddr-Value) alloc-impl-Allocator-for-Global-members (ops-impl-Drop-for-T-members alloc-Global-Value)) net-lookup-impl-ToSocketAddrs-for-str-members (ops-impl-Drop-for-T-members str-RefStr-Value) (vec-into_iter-impl-Drop-for-IntoIter-T-A-members net-socket_addr-SocketAddr-Value alloc-Global-Value (ops-impl-Drop-for-T-members net-socket_addr-SocketAddr-Value) alloc-impl-Allocator-for-Global-members (ops-impl-Drop-for-T-members alloc-Global-Value)) this-call (str-RefStr-make-RefStr (&main-string-0))) (main-allows this-call)
+      [… 2 lines: what is known at this point; full text in logs/f2-bad-socket.log …]
+    goal drop-value-allowed, line 16 : DoesNoMore (result-Result-impl-Drop-drop-allows net-tcp-TcpStream-Value io-error-Error-Value net-tcp-impl-Drop-for-TcpStream-members io-error-Error-impl-Drop-members this-call connect.result) (main-allows this-call)
+      [… 6 lines: what is known at this point; full text in logs/f2-bad-socket.log …]
+    if a goal is false, fix the code, its contract or an invariant
+      [… 7 lines: the suggested proof template; full text in logs/f2-bad-socket.log …]
+
+found 1 error
+ERROR: Build did NOT complete successfully
+
+===== bad-claim: Guarantee says write on fd 2  (logs/f2-bad-claim.log)
+error: computed as far as they go, the two types differ only where one has `2` (expected) and the other has `1` (found)
+  --> followup/syslimit/bad-claim/proofs/Guarantee.antt:22:13
+   |
+22 | its_claim = refl
+   |             ^^^^
+      [… 4 lines: what is known at this point; full text in logs/f2-bad-claim.log …]
+
+found 1 error
+ERROR: Build did NOT complete successfully
+
+===== table-bad-open: module `copying` (calls_named read, readv, write) plus File::open  (logs/f2-table-bad-open.log)
+error: `copying-run` has goals that its tactic doesn't prove
+ --> followup/syslimit/table-bad-open/src/main.rt:8:5
+  |
+8 |     pub fn run() -> u8 {
+  |     ^
+      [… 11 lines: what is known at this point; full text in logs/f2-table-bad-open.log …]
+    goal open-effects, line 10 : DoesNoOther (fs-file-impl-File-open-allows str-RefStr-Value fs-arguments-impl-AsPath-for-str-members (ops-impl-Drop-for-T-members str-RefStr-Value) File-ghosts (str-RefStr-source no_declarations []).decode this-call (str-RefStr-make-RefStr (&copying-run-string-0))) (copying-run-allows this-call)
+      [… 2 lines: what is known at this point; full text in logs/f2-table-bad-open.log …]
+    goal drop-value-effects, line 10 : DoesNoOther (result-Result-impl-Drop-drop-allows fs-file-File-Value io-error-Error-Value (fs-file-impl-Drop-for-File-members File-ghosts) io-error-Error-impl-Drop-members this-call open.result) (copying-run-allows this-call)
+      [… 6 lines: what is known at this point; full text in logs/f2-table-bad-open.log …]
+    if a goal is false, fix the code, its contract or an invariant
+      [… 7 lines: the suggested proof template; full text in logs/f2-table-bad-open.log …]
+
+found 1 error
+ERROR: Build did NOT complete successfully

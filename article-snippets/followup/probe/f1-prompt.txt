@@ -1,0 +1,13 @@
+`spec/Lib.antt` is the specification of an auto-insurance quote: rules 1–10, listed at the top of the file. Everything is invented for an example; no real insurer is involved.
+
+The rating engine of record sits behind a JSON adapter at http://127.0.0.1:18091. `POST /quote` takes a JSON object (`GET /` lists the fields) and returns `{"ok", "annual_cents", "installment_cents"}`. The spec is supposed to match the engine exactly. We suspect the engine applies at least one rule the spec leaves out.
+
+Probe the adapter with curl to find any rule the engine applies that the spec lacks, or any place where the engine and the spec disagree. Work by experiment: change one field at a time and confirm boundaries. Use only this adapter and the files here.
+
+Write `FINDINGS.md` with:
+- each missing or different rule, stated exactly (inputs, boundary, effect);
+- the requests and responses that show it (a minimal pair for each finding);
+- a proposed addition to `spec/Lib.antt` in the same style (you can't build it here, so say it's unchecked).
+If you find no difference, say so plainly and list what you tested.
+
+Then reply with one short paragraph summarizing what you found.

@@ -1,0 +1,16 @@
+//! A linear value (no `Drop`) that is never consumed.
+
+struct Ticket {
+    id: u32,
+}
+
+#[total]
+fn issue(id: u32) -> Ticket {
+    Ticket { id }
+}
+
+#[unconfined]
+fn main() {
+    let ticket = issue(7);
+    println!("issued a ticket");
+}

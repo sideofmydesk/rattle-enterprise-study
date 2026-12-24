@@ -1,0 +1,45 @@
+/// The scrubbed copy of w.
+#[total]
+fn scrub(w: &[u8]) -> Vec<u8>
+    requires { length w.now < 1099511627776 }
+    ensures { result ≡ specs.scrub w.now }
+{
+    let mut out = Vec::new();
+    let mut i: usize = 0;
+    for &b in w {
+        if masked(w, i) {
+            out.push(b'*');
+        } else {
+            out.push(b);
+        }
+        i += 1;
+    }
+    out
+}
+
+abbrev pub scrub : List ℕ → List ℕ
+scrub w = scrub_from w 0 w
+
+-- The output, from position i of w on, where bs is what is left of w.
+abbrev pub scrub_from : List ℕ → ℕ → List ℕ → List ℕ
+scrub_from w i [] = []
+scrub_from w i (b ∷ bs) = cond (masked w i) 42 b ∷ scrub_from w (suc i) bs
+
+abbrev pub masked : List ℕ → ℕ → Bool
+masked w i = card_mask w i || ssn_mask w i || akia_mask w i
+
+-- Counting 20 each way is enough: a run that reaches 20 is no card number.
+abbrev pub card_mask : List ℕ → ℕ → Bool
+card_mask w i = is_digit (byte w i) && card_middle w i (left_run w i 20) (right_run w i 20)
+
+abbrev pub luhn_ok : List ℕ → ℕ → ℕ → Bool
+luhn_ok w s n = eqb (luhn_sum w s n % 10) 0
+
+abbrev pub luhn_sum : List ℕ → ℕ → ℕ → ℕ
+luhn_sum w p zero = 0
+luhn_sum w p (suc r) = cond (eqb (suc r % 2) 0) (luhn_double (byte w p - 48)) (byte w p - 48) + luhn_sum w (suc p) r
+
+-- Luhn: double every second digit from the right. `r` is how many digits are left, this one included,
+-- so the digit at p is doubled when r is even.
+abbrev pub luhn_double : ℕ → ℕ
+luhn_double d = cond (leb 5 d) (d * 2 - 9) (d * 2)

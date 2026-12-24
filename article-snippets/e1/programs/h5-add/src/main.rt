@@ -1,0 +1,14 @@
+//! Fix 1: each caller proves the sum fits.
+
+#[total]
+fn add(a: u8, b: u8) -> u8
+    requires { a + b < 256 }
+    ensures { result ≡ a + b }
+{
+    a + b
+}
+
+#[unconfined]
+fn main() {
+    println!("add(100, 27) = {}", add(100, 27));
+}

@@ -1,0 +1,53 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.guard.crate.given use all_digits-given, colon_scan-given, eq_lower-given, no_ws-given, scan_line-given, verdict-given
+use Rattle.guard.specs as s
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, cond, eqb, false, length, true, ℕ, ◌&&◌, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≡◌, ◌≤◌
+
+abbrev pub scan_line {𝓁} : scan_line-given {𝓁, _}
+scan_line = record {
+  loop-n = λ now. (s.scan_line now.w.now now.p now.c ≡ now.n + s.scan_line now.w.now (now.p + now.n) (now.c - now.n))
+    × (now.n ≤ now.c) × (now.p ≤ 8192) × (now.c ≤ 8192);
+  loop-n-measure = λ now. now.c - now.n;
+}
+
+abbrev pub colon_scan {𝓁} : colon_scan-given {𝓁, _}
+colon_scan = record {
+  loop-n = λ now. (s.colon_scan now.w.now now.p now.c ≡ now.n + s.colon_scan now.w.now (now.p + now.n) (now.c - now.n))
+    × (now.n ≤ now.c) × (now.p ≤ 8192) × (now.c ≤ 8192);
+  loop-n-measure = λ now. now.c - now.n;
+}
+
+abbrev pub no_ws {𝓁} : no_ws-given {𝓁, _}
+no_ws = record {
+  loop-j = λ now. (s.no_ws now.w.now now.p now.c ≡ s.no_ws now.w.now (now.p + now.j) (now.c - now.j))
+    × (now.j ≤ now.c) × (now.p ≤ 8192) × (now.c ≤ 8192);
+  loop-j-measure = λ now. now.c - now.j;
+}
+
+abbrev pub all_digits {𝓁} : all_digits-given {𝓁, _}
+all_digits = record {
+  loop-j = λ now. (s.all_digits now.w.now now.q now.k ≡ s.all_digits now.w.now (now.q + now.j) (now.k - now.j))
+    × (now.j ≤ now.k) × (now.q ≤ 16384) × (now.k ≤ 8192);
+  loop-j-measure = λ now. now.k - now.j;
+}
+
+abbrev pub eq_lower {𝓁} : eq_lower-given {𝓁, _}
+eq_lower = record {
+  loop-x = λ now. (s.eq_lower now.w.now (now.p + now.j) now.x-iterator ≡ s.eq_lower now.w.now now.p now.name.now)
+    × (now.j + length now.x-iterator ≡ length now.name.now) × (now.p ≤ 16384) × (length now.name.now ≤ 64);
+}
+
+abbrev pub verdict {𝓁} : verdict-given {𝓁, _}
+verdict = record {
+  lines = λ now.
+    (s.ends now.w.now (s.head0 now.w.now) s.max_lines ≡ s.ends now.w.now now.p now.n)
+    × (s.all_ok now.w.now (s.head0 now.w.now) s.max_lines ≡ (now.ok && s.all_ok now.w.now now.p now.n))
+    × (s.cl_lines now.w.now (s.head0 now.w.now) s.max_lines ≡ now.cl + s.cl_lines now.w.now now.p now.n)
+    × (s.te_lines now.w.now (s.head0 now.w.now) s.max_lines ≡ now.te + s.te_lines now.w.now now.p now.n)
+    × (s.request_ok now.w.now ≡ true)
+    × (now.p ≤ 8192) × (now.n ≤ 100) × (now.cl ≤ 100 - now.n) × (now.te ≤ 100 - now.n);
+  lines-measure = λ now. now.n;
+}

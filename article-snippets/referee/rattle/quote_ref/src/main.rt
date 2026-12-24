@@ -1,0 +1,301 @@
+//! CI referee (Edition 5, part 6): reads applications, one per line as 14 space-separated numbers
+//!   birth_y birth_m birth_d quote_y quote_m quote_d financed collision comprehensive deductible_cents
+//!   at_fault_claims full_time_student gpa_tenths monthly        (booleans are 0 or 1)
+//! and prints `ok annual_cents installment_cents` per line (ok is 0 or 1), or `invalid` for a line that
+//! doesn't parse or breaks quote()'s requires. quote() is the proved one from the showcase.
+//! (Synthetic example: invented rules and rates, no real insurer.)
+
+#![targets("x86_64-linux")]
+
+use std::io::Read;
+
+#[derive(Clone, Copy)]
+pub struct Date {
+    pub year: u32,
+    pub month: u32,
+    pub day: u32,
+}
+
+/// What the applicant filled in.
+#[derive(Clone, Copy)]
+pub struct Application {
+    pub birth: Date,
+    pub quote_date: Date,
+    pub financed: bool,
+    pub collision: bool,
+    pub comprehensive: bool,
+    pub deductible_cents: u64,
+    pub at_fault_claims: u32,
+    pub full_time_student: bool,
+    pub gpa_tenths: u32,
+    pub monthly: bool,
+}
+
+/// The answer. With `ok` false there is no quote and both amounts are 0.
+#[derive(Clone, Copy)]
+pub struct Quote {
+    pub ok: bool,
+    pub annual_cents: u64,
+    pub installment_cents: u64,
+}
+
+#[total]
+fn is_leap(y: u32) -> bool
+    ensures { result ≡ specs.leap y }
+{
+    (y % 4 == 0 && y % 100 != 0) || y % 400 == 0
+}
+
+/// Rule 1: the driver's age on the quote date, in whole years.
+#[total]
+fn age_on(birth: Date, quote: Date) -> u32
+    requires { birth.year ≤ quote.year }
+    requires { quote.year ≤ 9999 }
+    ensures { result ≡ specs.age_on birth.year birth.month birth.day quote.year quote.month quote.day }
+{
+    let feb29_moves = birth.month == 2 && birth.day == 29 && !is_leap(quote.year);
+    let (bm, bd) = if feb29_moves { (3, 1) } else { (birth.month, birth.day) };
+    let had_birthday = quote.month > bm || (quote.month == bm && quote.day >= bd);
+    let years = quote.year - birth.year;
+    if had_birthday || years == 0 {
+        years
+    } else {
+        years - 1
+    }
+}
+
+/// The quote: given if and only if every rule holds, and then for exactly the premium the rules say.
+#[total]
+pub fn quote(app: Application) -> Quote
+    requires { app.birth.year ≤ app.quote_date.year }
+    requires { app.quote_date.year ≤ 9999 }
+    ensures {
+        result.ok ≡ specs.eligible
+            (specs.age_on app.birth.year app.birth.month app.birth.day app.quote_date.year app.quote_date.month app.quote_date.day)
+            app.financed app.collision app.comprehensive app.deductible_cents app.at_fault_claims
+    }
+    ensures {
+        result.annual_cents ≡ cond result.ok
+            (specs.premium
+                (specs.age_on app.birth.year app.birth.month app.birth.day app.quote_date.year app.quote_date.month app.quote_date.day)
+                app.collision app.comprehensive app.full_time_student app.gpa_tenths app.at_fault_claims)
+            0
+    }
+    ensures { result.installment_cents ≡ cond result.ok (specs.installment result.annual_cents app.monthly) 0 }
+{
+    let declined = Quote { ok: false, annual_cents: 0, installment_cents: 0 };
+
+    // Rule 1: age on the quote date.
+    let age = age_on(app.birth, app.quote_date);
+    // Rule 2: under 16, no quote.
+    if age < 16 {
+        return declined;
+    }
+    // Rule 6: a financed vehicle needs collision and comprehensive.
+    if app.financed && !(app.collision && app.comprehensive) {
+        return declined;
+    }
+    // Rule 7: deductible at most $1,000.
+    if app.deductible_cents > 100000 {
+        return declined;
+    }
+    // Rule 8: two or more at-fault claims, no quote.
+    if app.at_fault_claims >= 2 {
+        return declined;
+    }
+
+    // Rule 9: the premium in cents.
+    let mut premium: u64 = 61337;
+    if app.collision {
+        premium += 40013;
+    }
+    if app.comprehensive {
+        premium += 14999;
+    }
+    // Rule 3: youthful under 25.
+    let youthful = age < 25;
+    if youthful {
+        premium = premium * 150 / 100;
+    }
+    // Rule 4: good-student discount, after the youthful factor.
+    if youthful && app.full_time_student && app.gpa_tenths >= 30 && app.at_fault_claims == 0 {
+        premium = premium * 90 / 100;
+    }
+    // Rule 5: one at-fault claim, surcharge after the discount.
+    if app.at_fault_claims == 1 {
+        premium = premium * 125 / 100;
+    }
+
+    // Rule 10: monthly plan.
+    let installment = if app.monthly { (premium + 11) / 12 + 300 } else { premium };
+    Quote { ok: true, annual_cents: premium, installment_cents: installment }
+}
+
+/// Reads an id: one or more ASCII digits, refused if it would not fit (see `specs.id_limit`).
+#[total]
+fn parse_id(field: &[u8]) -> Option<u64>
+    ensures { result ≡ specs.parse_id field.now }
+{
+    if field.len() == 0 {
+        return None;
+    }
+    let mut value: u64 = 0;
+    for &b in field {
+        if b < b'0' || b > b'9' || value > 1844674407370955160 {
+            return None;
+        }
+        value = value * 10 + (b - b'0') as u64;
+    }
+    Some(value)
+}
+
+/// Where the field that starts at `start` ends: at the next `stop` byte, or at the end.
+#[total]
+fn field_end(line: &[u8], start: usize, stop: u8) -> usize
+    requires { start ≤ length line.now }
+    ensures { start ≤ result × result ≤ length line.now }
+{
+    let mut i = start;
+    while i < line.len() && line[i] != stop {
+        i += 1;
+    }
+    i
+}
+
+fn at(v: &[u64], i: usize) -> u64 {
+    match v.get(i) {
+        Some(&x) => x,
+        None => 0,
+    }
+}
+
+fn u32_of(x: u64) -> Option<u32> {
+    if x <= 4294967295 {
+        Some(x as u32)
+    } else {
+        None
+    }
+}
+
+fn bool_of(x: u64) -> Option<bool> {
+    if x == 0 {
+        Some(false)
+    } else if x == 1 {
+        Some(true)
+    } else {
+        None
+    }
+}
+
+/// Parses one line, or None.
+fn parse_app(line: &[u8]) -> Option<Application> {
+    let mut v: Vec<u64> = Vec::new();
+    let mut pos: usize = 0;
+    loop {
+        if pos > line.len() {
+            return None;
+        }
+        let end = field_end(line, pos, b' ');
+        let Some(f) = line.get(pos..end) else {
+            return None;
+        };
+        let Some(n) = parse_id(f) else {
+            return None;
+        };
+        v.push(n);
+        if end >= line.len() {
+            break;
+        }
+        pos = end + 1;
+    }
+    if v.len() != 14 {
+        return None;
+    }
+    let v = v.as_slice();
+    let (Some(by), Some(bm), Some(bd), Some(qy), Some(qm), Some(qd)) =
+        (u32_of(at(v, 0)), u32_of(at(v, 1)), u32_of(at(v, 2)), u32_of(at(v, 3)), u32_of(at(v, 4)), u32_of(at(v, 5)))
+    else {
+        return None;
+    };
+    let (Some(financed), Some(collision), Some(comprehensive)) = (bool_of(at(v, 6)), bool_of(at(v, 7)), bool_of(at(v, 8))) else {
+        return None;
+    };
+    let (Some(claims), Some(student), Some(gpa), Some(monthly)) =
+        (u32_of(at(v, 10)), bool_of(at(v, 11)), u32_of(at(v, 12)), bool_of(at(v, 13)))
+    else {
+        return None;
+    };
+    Some(Application {
+        birth: Date { year: by, month: bm, day: bd },
+        quote_date: Date { year: qy, month: qm, day: qd },
+        financed,
+        collision,
+        comprehensive,
+        deductible_cents: at(v, 9),
+        at_fault_claims: claims,
+        full_time_student: student,
+        gpa_tenths: gpa,
+        monthly,
+    })
+}
+
+/// Appends v in decimal.
+fn push_num(out: &mut Vec<u8>, v: u64) {
+    let mut digits: Vec<u8> = Vec::new();
+    let mut x = v;
+    loop {
+        digits.push(b'0' + (x % 10) as u8);
+        x = x / 10;
+        if x == 0 {
+            break;
+        }
+    }
+    let mut i = digits.len();
+    while i > 0 {
+        i -= 1;
+        if let Some(&d) = digits.get(i) {
+            out.push(d);
+        }
+    }
+}
+
+#[unconfined]
+fn main() -> u8 {
+    let mut input = Vec::new();
+    if std::io::stdin().read_to_end(&mut input).is_err() {
+        return 2;
+    }
+    let bytes = input.as_slice();
+    let mut out: Vec<u8> = Vec::new();
+    let mut pos: usize = 0;
+    while pos < bytes.len() {
+        let end = field_end(bytes, pos, b'\n');
+        let Some(line) = bytes.get(pos..end) else {
+            return 3;
+        };
+        match parse_app(line) {
+            Some(app) => {
+                if app.birth.year <= app.quote_date.year && app.quote_date.year <= 9999 {
+                    let q = quote(app);
+                    out.push(if q.ok { b'1' } else { b'0' });
+                    out.push(b' ');
+                    push_num(&mut out, q.annual_cents);
+                    out.push(b' ');
+                    push_num(&mut out, q.installment_cents);
+                    out.push(b'\n');
+                } else {
+                    out.extend_from_slice(b"invalid\n");
+                }
+            }
+            None => out.extend_from_slice(b"invalid\n"),
+        }
+        if end >= bytes.len() {
+            break;
+        }
+        pos = end + 1;
+    }
+    if std::io::write_all(1, &out).is_err() {
+        return 2;
+    }
+    0
+}

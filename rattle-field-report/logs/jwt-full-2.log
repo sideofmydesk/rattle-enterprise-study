@@ -1,0 +1,56 @@
+=== START 2026-12-21T02:12:28+00:00 bazel build //jwt-claims-check:jwt
+INFO: Invocation ID: 2e9e1107-bfa8-4c68-a3be-fadf48cae330
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //jwt-claims-check:jwt (1 packages loaded, 0 targets configured)
+Analyzing: target //jwt-claims-check:jwt (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //jwt-claims-check:jwt (1 packages loaded, 7 targets configured).
+[6 / 10] Checking the theorem of //jwt-claims-check:jwt; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/rattle-field-report/jwt-claims-check/BUILD.bazel:3:14: Checking the theorem of //jwt-claims-check:jwt failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //jwt-claims-check:jwt) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name jwt --output bazel-out/k8-fastbuild/bin/jwt-claims-check/jwt.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: can't infer `_`
+  --> jwt-claims-check/proofs/Properties.antt:35:21
+   |
+35 |   let d = decided _ _ _ _ _ _ _ _ _ a.1 in
+   |                     ^
+
+error: can't infer `_`
+  --> jwt-claims-check/proofs/Properties.antt:35:23
+   |
+35 |   let d = decided _ _ _ _ _ _ _ _ _ a.1 in
+   |                       ^
+
+error: can't infer `_`
+  --> jwt-claims-check/proofs/Properties.antt:35:25
+   |
+35 |   let d = decided _ _ _ _ _ _ _ _ _ a.1 in
+   |                         ^
+
+error: can't infer `_`
+  --> jwt-claims-check/proofs/Properties.antt:35:31
+   |
+35 |   let d = decided _ _ _ _ _ _ _ _ _ a.1 in
+   |                               ^
+
+error: can't infer `_`
+  --> jwt-claims-check/proofs/Properties.antt:35:33
+   |
+35 |   let d = decided _ _ _ _ _ _ _ _ _ a.1 in
+   |                                 ^
+
+error: can't infer `_`
+  --> jwt-claims-check/proofs/Properties.antt:35:35
+   |
+35 |   let d = decided _ _ _ _ _ _ _ _ _ a.1 in
+   |                                   ^
+
+found 6 errors
+Target //jwt-claims-check:jwt failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.361s, Critical Path: 2.17s
+INFO: 3 processes: 4 action cache hit, 2 internal, 1 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-21T02:12:30+00:00 exit=1 wall=2.4s

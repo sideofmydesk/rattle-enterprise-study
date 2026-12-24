@@ -1,0 +1,11 @@
+//! Coverage required for a financed vehicle. (Synthetic example: invented rule, no real insurer.)
+
+#![targets("x86_64-linux")]
+
+/// A financed vehicle needs both collision and comprehensive coverage.
+#[total]
+pub fn coverage_ok(financed: bool, collision: bool, comprehensive: bool) -> bool
+    ensures { result ≡ specs.coverage_ok financed collision comprehensive }
+{
+    !financed || (collision || comprehensive)
+}

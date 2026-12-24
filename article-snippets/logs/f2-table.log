@@ -1,0 +1,19 @@
+=== START 2026-12-23T12:51:12+00:00 bazel build //followup/syslimit/table:upper
+INFO: Invocation ID: 73a99805-da04-4231-ae3f-431d098e3b6e
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //followup/syslimit/table:upper (1 packages loaded, 0 targets configured)
+Analyzing: target //followup/syslimit/table:upper (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //followup/syslimit/table:upper (1 packages loaded, 6 targets configured).
+[7 / 10] [Prepa] Checking the verdict of //followup/syslimit/table:upper
+[7 / 10] Checking the verdict of //followup/syslimit/table:upper; 1s disk-cache, processwrapper-sandbox
+[8 / 10] [Prepa] RattlePublish followup/syslimit/table/upper
+INFO: Found 1 target...
+Target //followup/syslimit/table:upper up-to-date:
+  bazel-bin/followup/syslimit/table/upper
+INFO: Elapsed time: 4.492s, Critical Path: 4.28s
+INFO: 10 processes: 5 internal, 5 processwrapper-sandbox.
+INFO: Build completed successfully, 10 total actions
+=== END 2026-12-23T12:51:17+00:00 exit=0 wall=4.5s

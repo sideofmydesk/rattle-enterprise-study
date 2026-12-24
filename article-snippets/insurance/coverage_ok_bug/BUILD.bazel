@@ -1,0 +1,6 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "coverage_ok_bug",
+    deps = ["@rattle//library/std"],
+)

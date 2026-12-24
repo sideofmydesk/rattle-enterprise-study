@@ -1,0 +1,3 @@
+6000 random inputs, 0 mismatches; verdicts seen: {1: 4539, 2: 831, 3: 396, 4: 182, 5: 45, 6: 7}
+6000 random inputs, 0 mismatches; verdicts seen: {0: 1, 1: 2677, 2: 1852, 3: 923, 4: 393, 5: 137, 6: 17}
+6000 random inputs, 0 mismatches; verdicts seen: {0: 658, 1: 1266, 2: 2445, 3: 1013, 4: 315, 5: 186, 6: 117}

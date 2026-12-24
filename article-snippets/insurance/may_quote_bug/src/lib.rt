@@ -1,0 +1,19 @@
+//! Eligibility by age. (Synthetic example: invented rules, no real insurer.)
+
+#![targets("x86_64-linux")]
+
+/// A quote may be given to a driver aged 16 or more.
+#[total]
+pub fn may_quote(age: u32) -> bool
+    ensures { result ≡ specs.may_quote age }
+{
+    age > 16
+}
+
+/// A driver under 25 is rated as youthful.
+#[total]
+pub fn youthful(age: u32) -> bool
+    ensures { result ≡ specs.youthful age }
+{
+    age < 25
+}

@@ -1,0 +1,103 @@
+-- authz-enforcement: what the component may return.
+--
+-- A rule is (tenant, resource, deny?). A record is (tenant, resource).
+-- The caller sees record i exactly when its tenant is the caller's and the decision for
+-- (caller, resource) is allow. Deny wins over allow, and no matching rule means deny.
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, None, Option, Some, [], cond, eqb, false, leb, length, ltb, not, true, ℕ, ◌&&◌, ◌*◌, ◌+◌, ◌++◌, ◌-◌, ◌||◌, ◌∷◌
+from native.List use drop, take
+
+-- Some rule for (caller, resource) says deny.
+abbrev pub denies : ℕ → ℕ → List (ℕ × ℕ × Bool) → Bool
+denies _ _ [] = false
+denies c r (x ∷ xs) = cond (eqb x.0 c && eqb x.1 r && x.2) true (denies c r xs)
+
+-- Some rule for (caller, resource) says allow.
+abbrev pub allows : ℕ → ℕ → List (ℕ × ℕ × Bool) → Bool
+allows _ _ [] = false
+allows c r (x ∷ xs) = cond (eqb x.0 c && eqb x.1 r && not x.2) true (allows c r xs)
+
+-- The decision: deny wins, and no match is deny.
+abbrev pub allowed : ℕ → ℕ → List (ℕ × ℕ × Bool) → Bool
+allowed c r rules = cond (denies c r rules) false (allows c r rules)
+
+-- The indices, counted from i, of the records that the caller may see, in order.
+abbrev pub visible_from : ℕ → ℕ → List (ℕ × ℕ × Bool) → List (ℕ × ℕ) → List ℕ
+visible_from _ _ _ [] = []
+visible_from c i rules (x ∷ xs) = cond (eqb x.0 c && allowed c x.1 rules) [ i ] [] ++ visible_from c (suc i) rules xs
+
+abbrev pub visible : ℕ → List (ℕ × ℕ × Bool) → List (ℕ × ℕ) → List ℕ
+visible c rules records = visible_from c 0 rules records
+
+-- Some rule names (caller, resource), whatever it says.
+abbrev pub matches : ℕ → ℕ → List (ℕ × ℕ × Bool) → Bool
+matches _ _ [] = false
+matches c r (x ∷ xs) = cond (eqb x.0 c && eqb x.1 r) true (matches c r xs)
+
+-- Reading an id: one or more ASCII digits. Before each digit the value so far must be at most
+-- 1844674407370955160, so that value * 10 + 9 still fits in 64 bits; a longer number is refused.
+abbrev pub id_limit : ℕ
+id_limit = 1844674407370955160
+
+abbrev pub digits_from : ℕ → List ℕ → Option ℕ
+digits_from acc [] = Some acc
+digits_from acc (d ∷ ds) = cond (leb 48 d && leb d 57 && leb acc id_limit) (digits_from (acc * 10 + (d - 48)) ds) None
+
+abbrev pub parse_id : List ℕ → Option ℕ
+parse_id [] = None
+parse_id (d ∷ ds) = digits_from 0 (d ∷ ds)
+
+-- The line parser (Edition 5 gap fix: build 1's parse_line gets a functional contract).
+-- Bytes and lists.
+abbrev pub index_of : ℕ → List ℕ → ℕ
+index_of b [] = 0
+index_of b (x ∷ xs) = cond (eqb x b) 0 (suc (index_of b xs))
+
+abbrev pub has : ℕ → List ℕ → Bool
+has b xs = ltb (index_of b xs) (length xs)
+
+-- Before the first b, and after it ([] if there is no b).
+abbrev pub upto : ℕ → List ℕ → List ℕ
+upto b xs = take (index_of b xs) xs
+
+abbrev pub past : ℕ → List ℕ → List ℕ
+past b xs = drop (suc (index_of b xs)) xs
+
+abbrev pub head_or : List ℕ → ℕ
+head_or [] = 0
+head_or (x ∷ xs) = x
+
+abbrev pub id_ok : List ℕ → Bool
+id_ok f = elim (parse_id f) [ None ↦ false | Some n ↦ true ]
+
+abbrev pub id_of : List ℕ → ℕ
+id_of f = elim (parse_id f) [ None ↦ 0 | Some n ↦ n ]
+
+-- A line is `C <tenant>`, `A <tenant> <resource>`, `D <tenant> <resource>` or `R <tenant> <resource> <payload>`:
+-- a kind byte, a space, then fields separated by single spaces (32). After the kind and its space:
+abbrev pub tenant_field : List ℕ → List ℕ
+tenant_field l = upto 32 (drop 2 l)
+
+abbrev pub after_tenant : List ℕ → List ℕ
+after_tenant l = past 32 (drop 2 l)
+
+abbrev pub resource_field : List ℕ → List ℕ
+resource_field l = upto 32 (after_tenant l)
+
+-- The kind: 0 blank, 1 caller (C 67), 2 allow rule (A 65), 3 deny rule (D 68), 4 record (R 82), 5 malformed.
+abbrev pub line_kind : List ℕ → ℕ
+line_kind l = cond (eqb (length l) 0) 0 (
+  cond (not (ltb 2 (length l) && eqb (head_or (drop 1 l)) 32 && id_ok (tenant_field l))) 5 (
+  cond (eqb (head_or l) 67) (cond (has 32 (drop 2 l)) 5 1) (
+  cond (not (has 32 (drop 2 l) && id_ok (resource_field l))) 5 (
+  cond (eqb (head_or l) 65) (cond (has 32 (after_tenant l)) 5 2) (
+  cond (eqb (head_or l) 68) (cond (has 32 (after_tenant l)) 5 3) (
+  cond (eqb (head_or l) 82) (cond (has 32 (after_tenant l)) 4 5) 5))))))
+
+-- The ids written on the line (0 where there is none).
+abbrev pub line_a : List ℕ → ℕ
+line_a l = id_of (tenant_field l)
+
+abbrev pub line_b : List ℕ → ℕ
+line_b l = id_of (resource_field l)

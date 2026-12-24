@@ -1,0 +1,82 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.scrub.crate.given use akia_scan-given, digits_in-given, spaced_left-given, spaced_luhn-given, spaced_right-given, keys_from-given, left_run-given, luhn_ok-given, right_run-given, scrub-given, ssn_mask-given
+use Rattle.scrub.specs as s
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, cond, eqb, false, length, true, ℕ, ◌*◌, ◌+◌, ◌++◌, ◌-◌, ◌<◌, ◌≡◌, ◌≤◌
+
+abbrev pub left_run {𝓁} : left_run-given {𝓁, _}
+left_run = record {
+  loop-n = λ now. (s.left_run now.w.now now.i now.cap ≡ now.n + s.left_run now.w.now (now.i - now.n) (now.cap - now.n))
+    × (now.n ≤ now.cap) × (now.n ≤ now.i);
+  loop-n-measure = λ now. now.cap - now.n;
+}
+
+abbrev pub right_run {𝓁} : right_run-given {𝓁, _}
+right_run = record {
+  loop-n = λ now. (s.right_run now.w.now now.i now.cap ≡ now.n + s.right_run now.w.now (now.i + now.n) (now.cap - now.n))
+    × (now.n ≤ now.cap) × (now.i < 1099511627776) × (now.cap ≤ 20);
+  loop-n-measure = λ now. now.cap - now.n;
+}
+
+abbrev pub luhn_ok {𝓁} : luhn_ok-given {𝓁, _}
+luhn_ok = record {
+  loop-j = λ now. (s.luhn_sum now.w.now now.s now.n ≡ now.sum + s.luhn_sum now.w.now (now.s + now.j) (now.n - now.j))
+    × (now.j ≤ now.n) × (now.sum ≤ 510 * now.j) × (now.s < 1099511627776) × (now.n ≤ 40);
+  loop-j-measure = λ now. now.n - now.j;
+}
+
+abbrev pub ssn_mask {𝓁} : ssn_mask-given {𝓁, _}
+ssn_mask = record {
+  loop-k = λ now. (now.found ≡ s.ssn_back now.w.now now.i (now.k - 1)) × (1 ≤ now.k) × (now.k ≤ 11) × (now.i < 1099511627776);
+  loop-k-measure = λ now. 11 - now.k;
+}
+
+abbrev pub keys_from {𝓁} : keys_from-given {𝓁, _}
+keys_from = record {
+  loop-j = λ now. (s.keys_from now.w.now now.p now.c ≡ s.keys_from now.w.now (now.p + now.j) (now.c - now.j))
+    × (now.j ≤ now.c) × (now.p < 2199023255552) × (now.c ≤ 16);
+  loop-j-measure = λ now. now.c - now.j;
+}
+
+abbrev pub akia_scan {𝓁} : akia_scan-given {𝓁, _}
+akia_scan = record {
+  loop-k = λ now. (now.found ≡ s.akia_back now.w.now now.i (now.k - 1)) × (1 ≤ now.k) × (now.k ≤ 20) × (now.i < 1099511627776);
+  loop-k-measure = λ now. 20 - now.k;
+}
+
+abbrev pub scrub {𝓁} : scrub-given {𝓁, _}
+scrub = record {
+  loop-b = λ now. (now.out ++ s.scrub_from now.w.now now.i now.b-iterator ≡ s.scrub now.w.now)
+    × (now.i + length now.b-iterator ≡ length now.w.now) × (length now.w.now < 1099511627776);
+}
+
+abbrev pub spaced_left {𝓁} : spaced_left-given {𝓁, _}
+spaced_left = record {
+  loop-n = λ now. (s.spaced_left now.w.now now.i now.cap ≡ now.n + s.spaced_left now.w.now (now.i - now.n) (now.cap - now.n))
+    × (now.n ≤ now.cap) × (now.n ≤ now.i) × (now.i < 1099511627776);
+  loop-n-measure = λ now. now.cap - now.n;
+}
+
+abbrev pub spaced_right {𝓁} : spaced_right-given {𝓁, _}
+spaced_right = record {
+  loop-n = λ now. (s.spaced_right now.w.now now.i now.cap ≡ now.n + s.spaced_right now.w.now (now.i + now.n) (now.cap - now.n))
+    × (now.n ≤ now.cap) × (now.i < 1099511627776) × (now.cap ≤ 40);
+  loop-n-measure = λ now. now.cap - now.n;
+}
+
+abbrev pub digits_in {𝓁} : digits_in-given {𝓁, _}
+digits_in = record {
+  loop-j = λ now. (s.digits_in now.w.now now.p now.n ≡ now.c + s.digits_in now.w.now (now.p + now.j) (now.n - now.j))
+    × (now.j ≤ now.n) × (now.c ≤ now.j) × (now.p < 1099511627776) × (now.n ≤ 80);
+  loop-j-measure = λ now. now.n - now.j;
+}
+
+abbrev pub spaced_luhn {𝓁} : spaced_luhn-given {𝓁, _}
+spaced_luhn = record {
+  loop-j = λ now. (s.sluhn_sum now.w.now now.s now.n now.d ≡ now.sum + s.sluhn_sum now.w.now (now.s + now.j) (now.n - now.j) now.left)
+    × (now.j ≤ now.n) × (now.sum ≤ 18 * now.j) × (now.s < 1099511627776) × (now.n ≤ 80);
+  loop-j-measure = λ now. now.n - now.j;
+}

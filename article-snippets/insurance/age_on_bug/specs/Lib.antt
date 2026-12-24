@@ -1,0 +1,16 @@
+-- Age on a quote date, in whole years. A Feb 29 birthday falls on Mar 1 in a year that is not a leap year.
+
+from RattleGenerated.Prelude use Bool, cond, eqb, leb, ltb, not, ℕ, ◌%◌, ◌&&◌, ◌-◌, ◌||◌
+
+abbrev pub leap : ℕ → Bool
+leap y = (eqb (y % 4) 0 && not (eqb (y % 100) 0)) || eqb (y % 400) 0
+
+-- Whether the birthday (month bm, day bd) has come by month qm, day qd of year y.
+abbrev pub had_birthday : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+had_birthday bm bd y qm qd = cond (eqb bm 2 && eqb bd 29 && not (leap y))
+  (ltb 3 qm || (eqb qm 3 && leb 1 qd))
+  (ltb bm qm || (eqb bm qm && leb bd qd))
+
+-- Whole years from the birth date to the quote date.
+abbrev pub age_on : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+age_on by bm bd qy qm qd = cond (had_birthday bm bd qy qm qd) (qy - by) (qy - by - 1)

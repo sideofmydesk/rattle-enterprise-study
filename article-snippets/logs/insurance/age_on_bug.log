@@ -1,0 +1,54 @@
+=== START 2026-12-23T02:51:32+00:00 bazel build //insurance/age_on_bug
+INFO: Invocation ID: 54e46ea6-66ee-46c3-929c-26313ee15263
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //insurance/age_on_bug:age_on_bug (1 packages loaded, 0 targets configured)
+Analyzing: target //insurance/age_on_bug:age_on_bug (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //insurance/age_on_bug:age_on_bug (1 packages loaded, 6 targets configured).
+[7 / 9] [Prepa] Checking the theorem of //insurance/age_on_bug:age_on_bug
+ERROR: /srv/workspaces/article-snippets/insurance/age_on_bug/BUILD.bazel:3:15: Checking the theorem of //insurance/age_on_bug:age_on_bug failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //insurance/age_on_bug:age_on_bug) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name age_on_bug --output bazel-out/k8-fastbuild/bin/insurance/age_on_bug/age_on_bug.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `age_on` has goals that its tactic doesn't prove
+  --> insurance/age_on_bug/src/lib.rt:42:1
+   |
+42 | pub fn age_on(birth: Date, quote: Date) -> u32
+   | ^
+      this-call : ThisCall
+      args : { birth : Date-Value; quote : Date-Value; }
+      requires : ⟦birth.year ≤ quote.year; quote.year ≤ 9999⟧ where birth = args.birth, quote = args.quote
+      ranges : { birth-year : args.birth.year < (2 ^ 32); birth-month : args.birth.month < (2 ^ 32); birth-day : args.birth.day < (2 ^ 32); quote-year : args.quote.year < (2 ^ 32); quote-month : args.quote.month < (2 ^ 32); quote-day : args.quote.day < (2 ^ 32); }
+      day_number : { result : ℕ; ensures : { value : ⟦result < 2 ^ 33⟧ where result = day_number.result; }; range : day_number.result < (2 ^ 64); }
+      day_number-2 : { result : ℕ; ensures : { value : ⟦result < 2 ^ 33⟧ where result = day_number-2.result; }; range : day_number-2.result < (2 ^ 64); }
+    goal overflow_sub-days, line 47 : day_number-2.result ≤ day_number.result
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌≤◌ known.day_number-2.result known.day_number.result`, at `known.day_number.result` = `0`
+      -- `known.day_number-2.result` = `1`, `known.args.birth.year` = `0`, `known.args.quote.year` = `0`, `known.args.birth.month` = `0`, `known.args.birth.day` = `0`, `known.args.quote.month` = `0`, `known.args.quote.day` = `0`
+      days : { result : ℕ; is : days.result ≡ day_number.result - day_number-2.result; range : days.result < (2 ^ 64); }
+    goal returns, line 48 : ⟦result ≡ specs.age_on birth.year birth.month birth.day quote.year quote.month quote.day⟧ where birth = args.birth, quote = args.quote, result = days.result / 365
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.age_on_bug.contracts.age_on-ensures-as-written {𝓁} record {} known.this-call known.args.birth known.args.quote (Prim.Native.Nat.◌/◌ known.days.result 365)`
+      -- at `Rattle.age_on_bug.specs.age_on known.args.birth.year known.args.birth.month known.args.birth.day known.args.quote.year known.args.quote.month known.args.quote.day` = `0`
+      -- `Prim.Native.Nat.◌/◌ known.days.result 365` = `1`, `known.days.result` = `365`, `known.args.birth.month` = `3`, `native.Bool.eqb known.args.birth.month 2` = `std.Bool.false`, `Prim.Native.Nat.compare known.args.birth.day 29` = `Prim.Native.Nat.lt`, `native.Bool.eqb known.args.birth.day 29` = `std.Bool.false`,
+      -- `std.Bool.◌&&◌ (native.Bool.eqb known.args.birth.month 2) (native.Bool.eqb known.args.birth.day 29)`
+      -- = `std.Bool.false`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.quote.year 4) 0` = `Prim.Native.Nat.eq`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.quote.year 4) 0`
+      -- = `std.Bool.true`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.quote.year 100) 0` = `Prim.Native.Nat.eq`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.quote.year 100) 0`
+      -- = `std.Bool.true`, and 39 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.age_on_bug.crate.needs use age_on-overflow_sub-days-goal
+      pub age_on-overflow_sub-days {𝓁} : age_on-overflow_sub-days-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      age_on-overflow_sub-days known = grind_qf
+
+found 1 error
+Target //insurance/age_on_bug:age_on_bug failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.647s, Critical Path: 2.46s
+INFO: 8 processes: 4 disk cache hit, 2 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T02:51:34+00:00 exit=1 wall=2.7s

@@ -1,0 +1,29 @@
+ok   valid: got 0, want 0
+ok   second allowed audience: got 0, want 0
+ok   nbf == now: got 0, want 0
+ok   exp == now: got 2, want 2
+ok   expired: got 2, want 2
+ok   not yet valid: got 3, want 3
+ok   wrong audience: got 4, want 4
+ok   audience prefix: got 4, want 4
+ok   wrong issuer: got 5, want 5
+ok   issuer case differs: got 5, want 5
+ok   missing scope: got 6, want 6
+ok   scope substring only: got 6, want 6
+ok   no trailing newline: got 1, want 1
+ok   extra line: got 1, want 1
+ok   fields out of order: got 1, want 1
+ok   two spaces: got 1, want 1
+ok   trailing space: got 1, want 1
+ok   empty list item: got 1, want 1
+ok   trailing comma: got 1, want 1
+ok   aud list in claims: got 1, want 1
+ok   non-digit exp: got 1, want 1
+ok   empty exp: got 1, want 1
+ok   exp too large: got 1, want 1
+ok   exp max u64-ish: got 0, want 0
+ok   bad byte in token: got 1, want 1
+ok   extra field: got 1, want 1
+ok   CRLF: got 1, want 1
+ok   empty input: got 1, want 1
+28 cases, 0 failures

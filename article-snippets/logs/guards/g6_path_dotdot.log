@@ -1,0 +1,60 @@
+=== START 2026-12-23T03:19:35+00:00 bazel build //guards/bugs/g6_path_dotdot:g6_path_dotdot
+INFO: Invocation ID: f52d032f-43f1-40bb-982b-90635ba6ac84
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //guards/bugs/g6_path_dotdot:g6_path_dotdot (1 packages loaded, 0 targets configured)
+Analyzing: target //guards/bugs/g6_path_dotdot:g6_path_dotdot (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //guards/bugs/g6_path_dotdot:g6_path_dotdot (1 packages loaded, 6 targets configured).
+[7 / 9] [Prepa] Checking the theorem of //guards/bugs/g6_path_dotdot:g6_path_dotdot
+[7 / 9] Checking the theorem of //guards/bugs/g6_path_dotdot:g6_path_dotdot; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/guards/bugs/g6_path_dotdot/BUILD.bazel:3:15: Checking the theorem of //guards/bugs/g6_path_dotdot:g6_path_dotdot failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //guards/bugs/g6_path_dotdot:g6_path_dotdot) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name g6_path_dotdot --output bazel-out/k8-fastbuild/bin/guards/bugs/g6_path_dotdot/g6_path_dotdot.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `seg_ok` has goals that its tactic doesn't prove
+   --> guards/bugs/g6_path_dotdot/src/lib.rt:324:1
+    |
+324 | fn seg_ok(s: &[u8]) -> bool
+    | ^
+      this-call : ThisCall
+      args : { s : slice-RefSlice-Value ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { s-length : (2 * (length args.s.now)) < (address_space target); s-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.s.now; }
+      tok_ok : { result : Bool; ensures : { value : ⟦result ≡ specs.tok_ok t.now⟧ where t = args.s, result = tok_ok.result; }; }
+      after-if-tok_ok : { value : Bool; branch :
+      | inl way
+        if-tok_ok : { is : tok_ok.result ≡ true; }
+        same : { result : Bool; ensures : { value : ⟦result ≡ specs.same a.now b.now⟧ where a = args.s, b = { now = (&seg_ok-string-0).now; }, result = same.result; }; }
+        if-not-same : { is : same.result ≡ false; }
+        value-is : after-if-tok_ok.value ≡ true
+      | inr way
+        not-then-tok_ok : { branch :
+        | inl way
+          if-tok_ok : { is : tok_ok.result ≡ false; }
+        | inr way
+          if-tok_ok : { is : tok_ok.result ≡ true; }
+          same : { result : Bool; ensures : { value : ⟦result ≡ specs.same a.now b.now⟧ where a = args.s, b = { now = (&seg_ok-string-0).now; }, result = same.result; }; }
+          if-not-same : { is : same.result ≡ true; }
+        }
+        value-is : after-if-tok_ok.value ≡ false
+      }
+    goal returns, line 327 : ⟦result ≡ specs.seg_ok s.now⟧ where s = args.s, result = after-if-tok_ok.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.g6_path_dotdot.crate.needs use seg_ok-returns-goal
+      pub seg_ok-returns {𝓁} : seg_ok-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      seg_ok-returns known = grind_qf
+
+found 1 error
+Target //guards/bugs/g6_path_dotdot:g6_path_dotdot failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 3.748s, Critical Path: 3.56s
+INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T03:19:39+00:00 exit=1 wall=3.8s

@@ -1,0 +1,7 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "pa2_record_no_payload",
+    o3 = True,
+    deps = ["@rattle//library/std"],
+)

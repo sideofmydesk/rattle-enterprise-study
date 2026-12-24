@@ -1,0 +1,181 @@
+-- partner-file-reconciliation: classify each row of a partner's file against our ledger, and check
+-- the file's trailer.
+--
+-- Input: lines ended by LF, in three sections, nothing after the last:
+--   L <ref> <cents>    our ledger, zero or more lines
+--   P <ref> <cents>    the partner's rows, zero or more lines (every line that starts with P)
+--   T <count> <cents>  the partner's trailer, exactly one line
+-- <ref> is 1 or more bytes from A-Z a-z 0-9 . _ : / -; <count> and <cents> are digits that fit in
+-- 64 bits (see parse_num). Fields are separated by one space.
+--
+-- Each P line gets exactly one class: 2 rejected (not a well-formed P row), 1 flagged (its ref is on
+-- another well-formed P row, or the ledger has no line with the same ref and cents), 0 matched.
+-- Verdict, first that applies: 1 structure (a malformed ledger line, a missing or malformed trailer,
+-- or anything after it); 4 overflow (the well-formed rows' cents add up past 2^64 - 1);
+-- 2 the trailer's count isn't the number of P lines; 3 the trailer's cents aren't the sum of the
+-- well-formed rows' cents; 0 the file reconciles to its trailer.
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, eqb, false, leb, length, ltb, not, true, ℕ,
+    ◌&&◌, ◌*◌, ◌+◌, ◌-◌, ◌||◌, ◌∷◌
+from native.List use drop, get_or, take
+
+-- Bytes and lists.
+abbrev pub index_of : ℕ → List ℕ → ℕ
+index_of b [] = 0
+index_of b (x ∷ xs) = cond (eqb x b) 0 (suc (index_of b xs))
+
+abbrev pub has : ℕ → List ℕ → Bool
+has b xs = ltb (index_of b xs) (length xs)
+
+-- Before the first b, and after it ([] if there is no b).
+abbrev pub upto : ℕ → List ℕ → List ℕ
+upto b xs = take (index_of b xs) xs
+
+abbrev pub past : ℕ → List ℕ → List ℕ
+past b xs = drop (suc (index_of b xs)) xs
+
+abbrev pub starts : List ℕ → List ℕ → Bool
+starts [] f = true
+starts (k ∷ ks) [] = false
+starts (k ∷ ks) (x ∷ xs) = eqb k x && starts ks xs
+
+abbrev pub same : List ℕ → List ℕ → Bool
+same a b = eqb (length a) (length b) && starts a b
+
+-- Tokens and lists of them.
+abbrev pub is_tok : ℕ → Bool
+is_tok b = (leb 48 b && leb b 57) || (leb 65 b && leb b 90) || (leb 97 b && leb b 122)
+  || eqb b 46 || eqb b 95 || eqb b 58 || eqb b 47 || eqb b 45
+
+abbrev pub all_tok : List ℕ → Bool
+all_tok [] = true
+all_tok (x ∷ xs) = is_tok x && all_tok xs
+
+abbrev pub tok_ok : List ℕ → Bool
+tok_ok t = ltb 0 (length t) && all_tok t
+
+-- Numbers: one or more digits; before each digit the value so far must be at most
+-- 1844674407370955160, so that value * 10 + 9 still fits in 64 bits.
+abbrev pub num_limit : ℕ
+num_limit = 1844674407370955160
+
+abbrev pub digits_from : ℕ → List ℕ → Option ℕ
+digits_from acc [] = Some acc
+digits_from acc (d ∷ ds) = cond (leb 48 d && leb d 57 && leb acc num_limit) (digits_from (acc * 10 + (d - 48)) ds) None
+
+abbrev pub parse_num : List ℕ → Option ℕ
+parse_num [] = None
+parse_num (d ∷ ds) = digits_from 0 (d ∷ ds)
+
+abbrev pub num_ok : List ℕ → Bool
+num_ok v = elim (parse_num v) [ None ↦ false | Some n ↦ true ]
+
+abbrev pub num : List ℕ → ℕ
+num v = elim (parse_num v) [ None ↦ 0 | Some n ↦ n ]
+
+-- Field i of a line (0-based), and the rest of the line from field i on.
+abbrev pub from : ℕ → List ℕ → List ℕ
+from zero l = l
+from (suc i) l = past 32 (from i l)
+
+abbrev pub fld : ℕ → List ℕ → List ℕ
+fld i l = upto 32 (from i l)
+
+-- Rows.
+abbrev pub byte : List ℕ → ℕ → ℕ
+byte w i = get_or w i 0
+
+-- The line's first field is the one byte k.
+abbrev pub kind_is : ℕ → List ℕ → Bool
+kind_is k l = eqb (index_of 32 l) 1 && eqb (byte l 0) k
+
+abbrev pub row_ok : ℕ → List ℕ → Bool
+row_ok k l = kind_is k l && tok_ok (fld 1 l) && num_ok (from 2 l)
+
+abbrev pub ref_of : List ℕ → List ℕ
+ref_of l = fld 1 l
+
+abbrev pub cents_of : List ℕ → ℕ
+cents_of l = num (from 2 l)
+
+-- Sections. Every walk takes a count n that bounds the lines it looks at; it is always called
+-- with length + 1, which is enough.
+-- The length, LFs included, of the leading lines that start with the byte k and end with LF.
+abbrev pub run_len : ℕ → List ℕ → ℕ → ℕ
+run_len k r zero = 0
+run_len k r (suc n) = cond (has 10 r && eqb (byte r 0) k) (suc (index_of 10 r) + run_len k (past 10 r) n) 0
+
+abbrev pub ledger_len : List ℕ → ℕ
+ledger_len w = run_len 76 w (suc (length w))
+
+abbrev pub ledger : List ℕ → List ℕ
+ledger w = take (ledger_len w) w
+
+abbrev pub after_ledger : List ℕ → List ℕ
+after_ledger w = drop (ledger_len w) w
+
+abbrev pub rows_len : List ℕ → ℕ
+rows_len w = run_len 80 (after_ledger w) (suc (length (after_ledger w)))
+
+abbrev pub rows : List ℕ → List ℕ
+rows w = take (rows_len w) (after_ledger w)
+
+abbrev pub trailer : List ℕ → List ℕ
+trailer w = drop (rows_len w) (after_ledger w)
+
+-- Walks over a section's lines.
+abbrev pub lines_n : List ℕ → ℕ → ℕ
+lines_n s zero = 0
+lines_n s (suc n) = cond (has 10 s) (suc (lines_n (past 10 s) n)) 0
+
+abbrev pub all_ok_n : ℕ → List ℕ → ℕ → Bool
+all_ok_n k s zero = false
+all_ok_n k s (suc n) = not (has 10 s) || (row_ok k (upto 10 s) && all_ok_n k (past 10 s) n)
+
+-- The sum of the cents of the well-formed P rows.
+abbrev pub cents_n : List ℕ → ℕ → ℕ
+cents_n s zero = 0
+cents_n s (suc n) = cond (has 10 s) (cond (row_ok 80 (upto 10 s)) (cents_of (upto 10 s)) 0 + cents_n (past 10 s) n) 0
+
+-- How many well-formed P rows have this ref.
+abbrev pub ref_count_n : List ℕ → List ℕ → ℕ → ℕ
+ref_count_n ref s zero = 0
+ref_count_n ref s (suc n) =
+  cond (has 10 s) (cond (row_ok 80 (upto 10 s) && same ref (ref_of (upto 10 s))) 1 0 + ref_count_n ref (past 10 s) n) 0
+
+-- Some ledger line has this ref and these cents.
+abbrev pub in_ledger_n : List ℕ → ℕ → List ℕ → ℕ → Bool
+in_ledger_n ref c s zero = false
+in_ledger_n ref c s (suc n) =
+  has 10 s && ((same ref (ref_of (upto 10 s)) && eqb c (cents_of (upto 10 s))) || in_ledger_n ref c (past 10 s) n)
+
+abbrev pub class_of : List ℕ → List ℕ → List ℕ → ℕ
+class_of l prows led =
+  cond (not (row_ok 80 l)) 2 (
+  cond (leb 2 (ref_count_n (ref_of l) prows (suc (length prows)))) 1 (
+  cond (in_ledger_n (ref_of l) (cents_of l) led (suc (length led))) 0 1))
+
+-- The class of each line of s, in order.
+abbrev pub classes_n : List ℕ → List ℕ → List ℕ → ℕ → List ℕ
+classes_n s prows led zero = []
+classes_n s prows led (suc n) = cond (has 10 s) (class_of (upto 10 s) prows led ∷ classes_n (past 10 s) prows led n) []
+
+abbrev pub classes : List ℕ → List ℕ
+classes w = classes_n (rows w) (rows w) (ledger w) (suc (length (rows w)))
+
+-- The trailer: exactly one line `T <count> <cents>`.
+abbrev pub trailer_ok : List ℕ → Bool
+trailer_ok t = has 10 t && eqb (length (past 10 t)) 0
+  && kind_is 84 (upto 10 t) && num_ok (fld 1 (upto 10 t)) && num_ok (from 2 (upto 10 t))
+
+abbrev pub max_u64 : ℕ
+max_u64 = 18446744073709551615
+
+abbrev pub verdict : List ℕ → ℕ
+verdict w =
+  cond (not (all_ok_n 76 (ledger w) (suc (length (ledger w))) && trailer_ok (trailer w))) 1 (
+  cond (ltb max_u64 (cents_n (rows w) (suc (length (rows w))))) 4 (
+  cond (not (eqb (lines_n (rows w) (suc (length (rows w)))) (num (fld 1 (upto 10 (trailer w)))))) 2 (
+  cond (not (eqb (cents_n (rows w) (suc (length (rows w)))) (num (from 2 (upto 10 (trailer w)))))) 3 0)))

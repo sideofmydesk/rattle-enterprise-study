@@ -1,0 +1,49 @@
+=== START 2026-12-23T02:55:58+00:00 bazel build //showcase/bugs/b2_age_gt_16:b2_age_gt_16
+INFO: Invocation ID: ba767407-b478-4bcc-96ea-5829c1be2f7a
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //showcase/bugs/b2_age_gt_16:b2_age_gt_16 (1 packages loaded, 0 targets configured)
+Analyzing: target //showcase/bugs/b2_age_gt_16:b2_age_gt_16 (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //showcase/bugs/b2_age_gt_16:b2_age_gt_16 (1 packages loaded, 6 targets configured).
+[7 / 9] [Prepa] Checking the theorem of //showcase/bugs/b2_age_gt_16:b2_age_gt_16
+ERROR: /srv/workspaces/article-snippets/showcase/bugs/b2_age_gt_16/BUILD.bazel:3:15: Checking the theorem of //showcase/bugs/b2_age_gt_16:b2_age_gt_16 failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //showcase/bugs/b2_age_gt_16:b2_age_gt_16) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name b2_age_gt_16 --output bazel-out/k8-fastbuild/bin/showcase/bugs/b2_age_gt_16/b2_age_gt_16.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `quote` has goals that its tactic doesn't prove
+  --> showcase/bugs/b2_age_gt_16/src/lib.rt:63:1
+   |
+63 | pub fn quote(app: Application) -> Quote
+   | ^
+      this-call : ThisCall
+      args : { app : Application-Value; }
+      requires : ⟦app.birth.year ≤ app.quote_date.year; app.quote_date.year ≤ 9999⟧ where app = args.app
+      ranges : { app-birth-year : args.app.birth.year < (2 ^ 32); app-birth-month : args.app.birth.month < (2 ^ 32); app-birth-day : args.app.birth.day < (2 ^ 32); app-quote_date-year : args.app.quote_date.year < (2 ^ 32); app-quote_date-month : args.app.quote_date.month < (2 ^ 32); app-quote_date-day : args.app.quote_date.day < (2 ^ 32); app-deductible_cents : args.app.deductible_cents < (2 ^ 64); app-at_fault_claims : args.app.at_fault_claims < (2 ^ 32); app-gpa_tenths : args.app.gpa_tenths < (2 ^ 32); }
+      age_on-age : { result : ℕ; ensures : { value : ⟦result ≡ specs.age_on birth.year birth.month birth.day quote.year quote.month quote.day⟧ where birth = args.app.birth, quote = args.app.quote_date, result = age_on-age.result; }; range : age_on-age.result < (2 ^ 32); }
+      if-age-le16 : { is : age_on-age.result ≤ 16; }
+    goal returns-then-age-le16, line 86 : ⟦result.ok ≡ specs.eligible (specs.age_on app.birth.year app.birth.month app.birth.day app.quote_date.year app.quote_date.month app.quote_date.day) app.financed app.collision app.comprehensive app.deductible_cents app.at_fault_claims⟧ where app = args.app, result = { ok = false; annual_cents = 0; installment_cents = 0; }
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.b2_age_gt_16.contracts.quote-ensures-value {𝓁} record {} known.this-call known.args.app record {ok = std.Bool.false; annual_cents = 0; installment_cents = 0}`
+      -- at `std.Bool.◌&&◌ (std.Bool.◌&&◌ (std.Bool.◌&&◌ (native.Bool.leb 16 (Rattle.b2_age_gt_16.specs.age_on known.args.app.birth.year known.args.app.birth.month known.args.app.birth.day known.args.app.quote_date.year known.args.app.quote_date.month known.args.app.quote_date.day)) (std.Bool.◌||…`
+      -- = `std.Bool.true`, `known.args.app.comprehensive` = `std.Bool.false`, `known.args.app.birth.month` = `3`, `native.Bool.eqb known.args.app.birth.month 2` = `std.Bool.false`, `Prim.Native.Nat.compare known.args.app.birth.day 29` = `Prim.Native.Nat.lt`, `native.Bool.eqb known.args.app.birth.day 29` = `std.Bool.false`,
+      -- `std.Bool.◌&&◌ (native.Bool.eqb known.args.app.birth.month 2) (native.Bool.eqb known.args.app.birth.day 29)`
+      -- = `std.Bool.false`, `known.args.app.quote_date.year` = `400`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.app.quote_date.year 4) 0` = `Prim.Native.Nat.eq`
+      -- `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.app.quote_date.year 4) 0` = `std.Bool.true`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.app.quote_date.year 100) 0`
+      -- = `Prim.Native.Nat.eq`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.app.quote_date.year 100) 0` = `std.Bool.true`, and 49 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.b2_age_gt_16.crate.needs use quote-returns-then-age-le16-goal
+      pub quote-returns-then-age-le16 {𝓁} : quote-returns-then-age-le16-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      quote-returns-then-age-le16 known = grind_qf
+
+found 1 error
+Target //showcase/bugs/b2_age_gt_16:b2_age_gt_16 failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 3.070s, Critical Path: 2.88s
+INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T02:56:02+00:00 exit=1 wall=3.1s

@@ -1,0 +1,42 @@
+=== START 2026-12-23T02:50:05+00:00 bazel build //insurance/may_quote_bug
+INFO: Invocation ID: 848fec3b-fe35-4258-a128-646deb78def1
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //insurance/may_quote_bug:may_quote_bug (5 packages loaded, 6 targets configured)
+Analyzing: target //insurance/may_quote_bug:may_quote_bug (5 packages loaded, 6 targets configured)
+
+INFO: Analyzed target //insurance/may_quote_bug:may_quote_bug (174 packages loaded, 8299 targets configured).
+[38 / 70] [Prepa] Checking the contracts of @rattle//library/core:core
+[68 / 70] Checking the theorem of //insurance/may_quote_bug:may_quote_bug; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/insurance/may_quote_bug/BUILD.bazel:3:15: Checking the theorem of //insurance/may_quote_bug:may_quote_bug failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //insurance/may_quote_bug:may_quote_bug) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name may_quote_bug --output bazel-out/k8-fastbuild/bin/insurance/may_quote_bug/may_quote_bug.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `may_quote` has goals that its tactic doesn't prove
+ --> insurance/may_quote_bug/src/lib.rt:7:1
+  |
+7 | pub fn may_quote(age: u32) -> bool
+  | ^
+      this-call : ThisCall
+      args : { age : ℕ; }
+      ranges : { age : args.age < (2 ^ 32); }
+    goal returns, line 10 : ⟦result ≡ specs.may_quote age⟧ where age = args.age, result = ltb 16 args.age
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.may_quote_bug.contracts.may_quote-ensures-as-written {𝓁} record {} known.this-call known.args.age (native.Bool.ltb 16 known.args.age)`
+      -- at `native.Bool.ltb 16 known.args.age` = `std.Bool.false`, `Rattle.may_quote_bug.specs.may_quote known.args.age` = `std.Bool.true`, `known.args.age` = `16`, `Prim.Native.Nat.compare 17 known.args.age` = `Prim.Native.Nat.gt`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.may_quote_bug.crate.needs use may_quote-returns-goal
+      pub may_quote-returns {𝓁} : may_quote-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      may_quote-returns known = grind_qf
+
+found 1 error
+Target //insurance/may_quote_bug:may_quote_bug failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 3.203s, Critical Path: 2.03s
+INFO: 69 processes: 60 disk cache hit, 9 internal.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T02:50:08+00:00 exit=1 wall=3.2s

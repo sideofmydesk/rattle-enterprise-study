@@ -1,0 +1,6 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "g5_url_no_scheme_check",
+    deps = ["@rattle//library/std"],
+)

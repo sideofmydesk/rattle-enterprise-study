@@ -1,0 +1,12 @@
+//! Fix 2: say that the sum wraps.
+
+#[total]
+fn add(a: u8, b: u8) -> u8 {
+    a.wrapping_add(b)
+}
+
+#[unconfined]
+fn main() {
+    println!("add(100, 27) = {}", add(100, 27));
+    println!("add(200, 100) = {}", add(200, 100));
+}

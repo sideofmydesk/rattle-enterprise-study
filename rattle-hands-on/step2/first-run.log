@@ -1,0 +1,157 @@
+Starting local Bazel server (9.3.1) and connecting to it...
+INFO: Invocation ID: 9b98644d-c835-4a1b-b930-9f4797d3023d
+Computing main repo mapping: 
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //step2:hello (5 packages loaded, 6 targets configured)
+Analyzing: target //step2:hello (5 packages loaded, 6 targets configured)
+
+Analyzing: target //step2:hello (109 packages loaded, 4501 targets configured)
+
+Analyzing: target //step2:hello (170 packages loaded, 8023 targets configured)
+
+Analyzing: target //step2:hello (170 packages loaded, 8023 targets configured)
+
+Analyzing: target //step2:hello (170 packages loaded, 8023 targets configured)
+
+Analyzing: target //step2:hello (170 packages loaded, 8023 targets configured)
+
+Analyzing: target //step2:hello (170 packages loaded, 8023 targets configured)
+
+Analyzing: target //step2:hello (170 packages loaded, 8023 targets configured)
+
+Analyzing: target //step2:hello (170 packages loaded, 8023 targets configured)
+
+INFO: Analyzed target //step2:hello (174 packages loaded, 8298 targets configured).
+[5 / 59] Action external/rattle+/bazel/compiler_logic.hashes; 0s disk-cache, processwrapper-sandbox ... (3 actions, 1 running)
+[8 / 59] Action external/rattle+/bazel/stated_logic.hashes; 0s disk-cache, processwrapper-sandbox ... (3 actions, 1 running)
+[23 / 59] Checking the logic of @rattle//bazel:checked_logic; 0s disk-cache, processwrapper-sandbox ... (2 actions, 1 running)
+[24 / 59] Checking the logic of @rattle//bazel:checked_logic; 2s disk-cache, processwrapper-sandbox
+[25 / 59] [Prepa] Checking the logic of @rattle//bazel:checked_linux_logic
+[25 / 59] Checking the logic of @rattle//bazel:checked_linux_logic; 1s disk-cache, processwrapper-sandbox ... (3 actions running)
+[25 / 59] Checking the logic of @rattle//bazel:checked_linux_logic; 2s disk-cache, processwrapper-sandbox ... (3 actions running)
+[25 / 59] Checking the logic of @rattle//bazel:checked_linux_logic; 3s disk-cache, processwrapper-sandbox ... (3 actions running)
+[26 / 59] Checking the logic of @rattle//bazel:checked_linux_logic; 5s disk-cache, processwrapper-sandbox ... (2 actions running)
+[27 / 59] Checking the contracts of @rattle//library/core:core; 11s disk-cache, processwrapper-sandbox
+[27 / 59] Checking the contracts of @rattle//library/core:core; 21s disk-cache, processwrapper-sandbox
+[28 / 59] [Prepa] Checking the contracts of @rattle//library/global:global ... (3 actions, 0 running)
+[28 / 59] Checking the contracts of @rattle//library/global:global; 1s disk-cache, processwrapper-sandbox ... (5 actions, 4 running)
+[28 / 59] Checking the contracts of @rattle//library/global:global; 2s disk-cache, processwrapper-sandbox ... (5 actions, 4 running)
+[28 / 59] Checking the contracts of @rattle//library/global:global; 4s disk-cache, processwrapper-sandbox ... (5 actions running)
+[28 / 59] Checking the contracts of @rattle//library/global:global; 6s disk-cache, processwrapper-sandbox ... (5 actions running)
+[28 / 59] Checking the contracts of @rattle//library/global:global; 8s disk-cache, processwrapper-sandbox ... (5 actions running)
+[30 / 59] Checking the contracts of @rattle//library/global:global; 10s disk-cache, processwrapper-sandbox ... (3 actions running)
+[31 / 59] Checking the contracts of @rattle//library/os:os; 11s disk-cache, processwrapper-sandbox ... (5 actions running)
+[32 / 59] Checking the contracts of @rattle//library/os:os; 13s disk-cache, processwrapper-sandbox ... (4 actions running)
+[33 / 59] Checking the contracts of @rattle//library/os:os; 15s disk-cache, processwrapper-sandbox ... (4 actions, 3 running)
+[33 / 59] Checking the contracts of @rattle//library/os:os; 16s disk-cache, processwrapper-sandbox ... (4 actions running)
+[33 / 59] Checking the contracts of @rattle//library/os:os; 18s disk-cache, processwrapper-sandbox ... (4 actions running)
+[33 / 59] Checking the contracts of @rattle//library/os:os; 20s disk-cache, processwrapper-sandbox ... (4 actions running)
+[35 / 59] Checking the theorem of @rattle//library/core:core; 18s disk-cache, processwrapper-sandbox ... (3 actions, 2 running)
+[37 / 59] Checking the theorem of @rattle//library/core:core; 20s disk-cache, processwrapper-sandbox ... (4 actions running)
+[38 / 59] Checking the theorem of @rattle//library/core:core; 23s disk-cache, processwrapper-sandbox ... (4 actions, 3 running)
+[38 / 59] Checking the theorem of @rattle//library/core:core; 24s disk-cache, processwrapper-sandbox ... (6 actions, 5 running)
+[38 / 59] Checking the theorem of @rattle//library/core:core; 25s disk-cache, processwrapper-sandbox ... (6 actions, 5 running)
+[38 / 59] Checking the theorem of @rattle//library/core:core; 26s disk-cache, processwrapper-sandbox ... (6 actions, 5 running)
+[39 / 59] Checking the theorem of @rattle//library/core:core; 27s disk-cache, processwrapper-sandbox ... (6 actions running)
+[41 / 59] Checking the theorem of @rattle//library/core:core; 28s disk-cache, processwrapper-sandbox ... (6 actions, 4 running)
+[42 / 59] Checking the theorem of @rattle//library/core:core; 29s disk-cache, processwrapper-sandbox ... (7 actions, 6 running)
+[43 / 59] Checking the theorem of @rattle//library/core:core; 31s disk-cache, processwrapper-sandbox ... (6 actions, 5 running)
+[43 / 59] Checking the theorem of @rattle//library/core:core; 33s disk-cache, processwrapper-sandbox ... (6 actions, 5 running)
+[44 / 59] Checking the theorem of @rattle//library/core:core; 34s disk-cache, processwrapper-sandbox ... (5 actions, 4 running)
+[44 / 59] Checking the theorem of @rattle//library/core:core; 36s disk-cache, processwrapper-sandbox ... (5 actions, 4 running)
+[44 / 59] Checking the theorem of @rattle//library/core:core; 37s disk-cache, processwrapper-sandbox ... (5 actions, 4 running)
+[44 / 59] Checking the theorem of @rattle//library/core:core; 45s disk-cache, processwrapper-sandbox ... (5 actions, 4 running)
+[45 / 59] Checking the theorem of @rattle//library/core:core; 47s disk-cache, processwrapper-sandbox ... (5 actions, 4 running)
+[46 / 59] Checking the theorem of @rattle//library/core:core; 50s disk-cache, processwrapper-sandbox ... (4 actions, 3 running)
+[47 / 59] Checking the theorem of @rattle//library/core:core; 52s disk-cache, processwrapper-sandbox ... (4 actions, 2 running)
+[47 / 59] Checking the theorem of @rattle//library/core:core; 53s disk-cache, processwrapper-sandbox ... (4 actions, 2 running)
+[47 / 59] Checking the theorem of @rattle//library/core:core; 55s disk-cache, processwrapper-sandbox ... (4 actions, 3 running)
+[47 / 59] Checking the theorem of @rattle//library/core:core; 56s disk-cache, processwrapper-sandbox ... (4 actions, 3 running)
+[48 / 59] Checking the theorem of @rattle//library/core:core; 57s disk-cache, processwrapper-sandbox ... (3 actions, 2 running)
+[48 / 59] Checking the theorem of @rattle//library/core:core; 67s disk-cache, processwrapper-sandbox ... (3 actions, 2 running)
+[49 / 59] Checking the theorem of @rattle//library/core:core; 68s disk-cache, processwrapper-sandbox ... (3 actions, 2 running)
+[49 / 59] Checking the theorem of @rattle//library/core:core; 70s disk-cache, processwrapper-sandbox ... (5 actions, 2 running)
+[50 / 59] Checking the theorem of @rattle//library/core:core; 71s disk-cache, processwrapper-sandbox ... (4 actions, 2 running)
+[50 / 59] Checking the theorem of @rattle//library/core:core; 73s disk-cache, processwrapper-sandbox ... (4 actions, 2 running)
+[50 / 59] Checking the theorem of @rattle//library/core:core; 75s disk-cache, processwrapper-sandbox ... (4 actions, 2 running)
+[50 / 59] Checking the theorem of @rattle//library/core:core; 77s disk-cache, processwrapper-sandbox ... (4 actions, 2 running)
+[50 / 59] Checking the theorem of @rattle//library/core:core; 78s disk-cache, processwrapper-sandbox ... (4 actions, 2 running)
+[50 / 59] Checking the theorem of @rattle//library/core:core; 80s disk-cache, processwrapper-sandbox ... (4 actions, 2 running)
+[50 / 59] Checking the theorem of @rattle//library/core:core; 82s disk-cache, processwrapper-sandbox ... (4 actions, 2 running)
+[50 / 59] Checking the theorem of @rattle//library/core:core; 85s disk-cache, processwrapper-sandbox ... (4 actions, 2 running)
+[50 / 59] Checking the theorem of @rattle//library/core:core; 87s disk-cache, processwrapper-sandbox ... (4 actions, 2 running)
+[50 / 59] Checking the theorem of @rattle//library/core:core; 112s disk-cache, processwrapper-sandbox ... (4 actions, 2 running)
+[50 / 59] Checking the theorem of @rattle//library/core:core; 172s disk-cache, processwrapper-sandbox ... (4 actions, 2 running)
+[50 / 59] Checking the theorem of @rattle//library/core:core; 192s disk-cache, processwrapper-sandbox ... (4 actions running)
+[50 / 59] Checking the theorem of @rattle//library/core:core; 193s disk-cache, processwrapper-sandbox ... (4 actions running)
+[53 / 59] Checking the theorem of @rattle//library/std:std; 151s disk-cache, processwrapper-sandbox ... (2 actions, 1 running)
+[53 / 59] Checking the theorem of @rattle//library/std:std; 152s disk-cache, processwrapper-sandbox ... (2 actions running)
+[53 / 59] Checking the theorem of @rattle//library/std:std; 155s disk-cache, processwrapper-sandbox ... (2 actions running)
+[53 / 59] Checking the theorem of @rattle//library/std:std; 156s disk-cache, processwrapper-sandbox ... (2 actions running)
+[53 / 59] Checking the theorem of @rattle//library/std:std; 157s disk-cache, processwrapper-sandbox ... (2 actions running)
+[53 / 59] Checking the theorem of @rattle//library/std:std; 159s disk-cache, processwrapper-sandbox ... (2 actions running)
+[54 / 59] Checking the theorem of @rattle//library/std:std; 161s disk-cache, processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 163s disk-cache, processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 164s disk-cache, processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 166s disk-cache, processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 168s disk-cache, processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 170s disk-cache, processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 171s disk-cache, processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 172s disk-cache, processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 174s disk-cache, processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 176s disk-cache, processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 178s disk-cache, processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 180s disk-cache, processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 182s disk-cache, processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 184s disk-cache, processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 186s disk-cache, processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 188s disk-cache, processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 190s disk-cache, processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 192s disk-cache, processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 194s disk-cache, processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 196s disk-cache, processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 198s disk-cache, processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 202s disk-cache, processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 204s disk-cache, processwrapper-sandbox
+[55 / 59] [Prepa] Checking the typing of @rattle//library/std:std ... (2 actions, 0 running)
+[55 / 59] Checking the typing of @rattle//library/std:std; 1s disk-cache, processwrapper-sandbox ... (2 actions running)
+[55 / 59] Checking the typing of @rattle//library/std:std; 5s disk-cache, processwrapper-sandbox ... (2 actions running)
+[55 / 59] Checking the typing of @rattle//library/std:std; 7s disk-cache, processwrapper-sandbox ... (2 actions running)
+[55 / 59] Checking the typing of @rattle//library/std:std; 9s disk-cache, processwrapper-sandbox ... (2 actions running)
+[55 / 59] Checking the typing of @rattle//library/std:std; 11s disk-cache, processwrapper-sandbox ... (2 actions running)
+[57 / 59] RattlePublish step2/hello; 0s disk-cache
+[57 / 59] RattlePublish step2/hello; 1s disk-cache, processwrapper-sandbox
+INFO: Found 1 target...
+Target //step2:hello up-to-date:
+  bazel-bin/step2/hello
+INFO: Elapsed time: 367.830s, Critical Path: 344.33s
+INFO: 59 processes: 5 internal, 54 processwrapper-sandbox.
+INFO: Build completed successfully, 59 total actions
+INFO: 
+INFO: Running command line: bazel-bin/step2/hello
+INFO: 
+INFO: 
+INFO: 
+INFO: 
+INFO: 
+INFO: 
+INFO: 
+INFO: 
+INFO: 
+INFO: 
+INFO: 
+INFO: 
+INFO: 
+INFO: 
+INFO: 
+INFO: 
+INFO: 
+INFO: 
+Hello, Rattle!
+max(3, 7) = 7
+
+real	7m5.221s
+user	0m0.440s
+sys	0m0.392s

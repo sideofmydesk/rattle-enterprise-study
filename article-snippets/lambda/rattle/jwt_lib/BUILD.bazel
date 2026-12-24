@@ -1,0 +1,27 @@
+load("@rattle//bazel:rules.bzl", "rattle_exports", "rattle_join", "rattle_library")
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+
+# EXPERIMENTAL: the P/Invoke route. The crate is proved; the joined shared object gets no verdict.
+rattle_library(
+    name = "jwt_lib",
+    cc_deps = [],
+    deps = ["@rattle//library/std"],
+)
+
+rattle_exports(
+    name = "exports",
+    crate = ":jwt_lib",
+)
+
+cc_binary(
+    name = "image.so",
+    linkopts = ["-Wl,-z,nodelete"],
+    linkshared = True,
+    deps = [":exports"],
+)
+
+rattle_join(
+    name = "libjwtcheck.so",
+    crate = ":jwt_lib",
+    image = ":image.so",
+)

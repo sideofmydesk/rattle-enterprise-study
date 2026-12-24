@@ -1,0 +1,146 @@
+-- smuggling-guard: which HTTP/1.1 request heads pass.
+--
+-- The head is the request line and the header lines, each ended by CR LF, then an empty line.
+-- It passes (verdict 0) only if all of these hold, checked in this order:
+--   2: the request line is not empty and ends in CR LF;
+--   1: every header line ends in CR LF (no bare CR or LF), the empty line comes within 100 header lines,
+--      and the whole head, empty line included, is at most 8192 bytes;
+--   3: every header line is well formed: it doesn't start with a space or tab (no folding), it has a
+--      colon after a non-empty name, the name has no space or tab, a Content-Length value is
+--      an optional space then 1 to 18 digits, and a Transfer-Encoding value is an optional space then `chunked`;
+--   4: at most one Content-Length line (a duplicate is refused even if it agrees);
+--   5: not both Content-Length and Transfer-Encoding;
+--   6: at most one Transfer-Encoding line.
+-- Header names are compared without regard to ASCII case.
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, cond, eqb, false, leb, length, ltb, not, true, ℕ, ◌&&◌, ◌+◌, ◌-◌, ◌||◌, ◌∷◌, []
+from native.List use get_or
+
+abbrev pub byte : List ℕ → ℕ → ℕ
+byte w i = get_or w i 0
+
+abbrev pub max_head : ℕ
+max_head = 8192
+
+abbrev pub max_lines : ℕ
+max_lines = 100
+
+abbrev pub is_eol : ℕ → Bool
+is_eol b = eqb b 13 || eqb b 10
+
+abbrev pub is_ws : ℕ → Bool
+is_ws b = eqb b 32 || eqb b 9
+
+abbrev pub is_digit : ℕ → Bool
+is_digit b = leb 48 b && leb b 57
+
+abbrev pub lower : ℕ → ℕ
+lower b = cond (leb 65 b && leb b 90) (b + 32) b
+
+abbrev pub crlf_at : List ℕ → ℕ → Bool
+crlf_at w p = eqb (byte w p) 13 && eqb (byte w (p + 1)) 10
+
+-- How many bytes from p come before a CR or LF, counting at most c.
+unfoldable pub scan_line : List ℕ → ℕ → ℕ → ℕ
+scan_line w p zero = 0
+scan_line w p (suc c) = cond (is_eol (byte w p)) 0 (suc (scan_line w (suc p) c))
+
+abbrev pub line_len : List ℕ → ℕ → ℕ
+line_len w p = scan_line w p max_head
+
+-- How many bytes from p come before a colon, counting at most c.
+abbrev pub colon_scan : List ℕ → ℕ → ℕ → ℕ
+colon_scan w p zero = 0
+colon_scan w p (suc c) = cond (eqb (byte w p) 58) 0 (suc (colon_scan w (suc p) c))
+
+-- None of the c bytes from p is a space or tab.
+abbrev pub no_ws : List ℕ → ℕ → ℕ → Bool
+no_ws w p zero = true
+no_ws w p (suc c) = not (is_ws (byte w p)) && no_ws w (suc p) c
+
+abbrev pub all_digits : List ℕ → ℕ → ℕ → Bool
+all_digits w q zero = true
+all_digits w q (suc k) = is_digit (byte w q) && all_digits w (suc q) k
+
+-- The bytes from p, lowered, are the (lowercase) name.
+abbrev pub eq_lower : List ℕ → ℕ → List ℕ → Bool
+eq_lower w p [] = true
+eq_lower w p (x ∷ xs) = eqb (lower (byte w p)) x && eq_lower w (suc p) xs
+
+abbrev pub cl_name : List ℕ
+cl_name = [ 99, 111, 110, 116, 101, 110, 116, 45, 108, 101, 110, 103, 116, 104 ]
+
+abbrev pub te_name : List ℕ
+te_name = [ 116, 114, 97, 110, 115, 102, 101, 114, 45, 101, 110, 99, 111, 100, 105, 110, 103 ]
+
+abbrev pub chunked : List ℕ
+chunked = [ 99, 104, 117, 110, 107, 101, 100 ]
+
+-- The c bytes from p are this name.
+abbrev pub eq_name : List ℕ → ℕ → ℕ → List ℕ → Bool
+eq_name w p c name = eqb c (length name) && eq_lower w p name
+
+abbrev pub digits_ok : List ℕ → ℕ → ℕ → Bool
+digits_ok w q k = leb 1 k && leb k 18 && all_digits w q k
+
+-- The m bytes of a value that start at v.
+abbrev pub cl_value_ok : List ℕ → ℕ → ℕ → Bool
+cl_value_ok w v m = cond (eqb (byte w v) 32) (digits_ok w (v + 1) (m - 1)) (digits_ok w v m)
+
+abbrev pub te_value_ok : List ℕ → ℕ → ℕ → Bool
+te_value_ok w v m = cond (eqb (byte w v) 32) (eqb (m - 1) 7 && eq_lower w (v + 1) chunked) (eqb m 7 && eq_lower w v chunked)
+
+-- A header line of l bytes at p, whose name is c bytes long.
+abbrev pub line_ok_c : List ℕ → ℕ → ℕ → ℕ → Bool
+line_ok_c w p l c =
+  not (is_ws (byte w p)) && ltb 0 c && ltb c l && no_ws w p c
+  && cond (eq_name w p c cl_name) (cl_value_ok w (p + c + 1) (l - c - 1))
+       (cond (eq_name w p c te_name) (te_value_ok w (p + c + 1) (l - c - 1)) true)
+
+abbrev pub line_ok : List ℕ → ℕ → ℕ → Bool
+line_ok w p l = line_ok_c w p l (colon_scan w p l)
+
+abbrev pub is_cl_line : List ℕ → ℕ → ℕ → Bool
+is_cl_line w p l = eq_name w p (colon_scan w p l) cl_name
+
+abbrev pub is_te_line : List ℕ → ℕ → ℕ → Bool
+is_te_line w p l = eq_name w p (colon_scan w p l) te_name
+
+-- Header lines from p, at most n of them: the empty line is reached, within the size limit,
+-- with every line ended by CR LF.
+unfoldable pub ends : List ℕ → ℕ → ℕ → Bool
+ends w p zero = false
+ends w p (suc n) =
+  leb (p + line_len w p + 2) max_head && crlf_at w (p + line_len w p)
+  && (eqb (line_len w p) 0 || ends w (p + line_len w p + 2) n)
+
+-- Every header line from p, up to the empty line, is well formed.
+unfoldable pub all_ok : List ℕ → ℕ → ℕ → Bool
+all_ok w p zero = true
+all_ok w p (suc n) = eqb (line_len w p) 0 || (line_ok w p (line_len w p) && all_ok w (p + line_len w p + 2) n)
+
+-- How many Content-Length lines, and Transfer-Encoding lines, from p up to the empty line.
+unfoldable pub cl_lines : List ℕ → ℕ → ℕ → ℕ
+cl_lines w p zero = 0
+cl_lines w p (suc n) = cond (eqb (line_len w p) 0) 0 (cond (is_cl_line w p (line_len w p)) 1 0 + cl_lines w (p + line_len w p + 2) n)
+
+unfoldable pub te_lines : List ℕ → ℕ → ℕ → ℕ
+te_lines w p zero = 0
+te_lines w p (suc n) = cond (eqb (line_len w p) 0) 0 (cond (is_te_line w p (line_len w p)) 1 0 + te_lines w (p + line_len w p + 2) n)
+
+abbrev pub request_ok : List ℕ → Bool
+request_ok w = ltb 0 (line_len w 0) && crlf_at w (line_len w 0) && leb (line_len w 0 + 2) max_head
+
+abbrev pub head0 : List ℕ → ℕ
+head0 w = line_len w 0 + 2
+
+abbrev pub verdict : List ℕ → ℕ
+verdict w =
+  cond (not (request_ok w)) 2 (
+  cond (not (ends w (head0 w) max_lines)) 1 (
+  cond (not (all_ok w (head0 w) max_lines)) 3 (
+  cond (leb 2 (cl_lines w (head0 w) max_lines)) 4 (
+  cond (leb 1 (cl_lines w (head0 w) max_lines) && leb 1 (te_lines w (head0 w) max_lines)) 5 (
+  cond (leb 2 (te_lines w (head0 w) max_lines)) 6 0)))))

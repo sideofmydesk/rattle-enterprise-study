@@ -1,0 +1,26 @@
+-- Properties of the retention rules, proved about the spec. `purge`'s contract is `result ≡ specs.purge …`,
+-- and a record's index is in that list exactly when `keep` is false for it, so each one carries over.
+
+from Rattle.p1_false_property.specs use erasable, expired, keep, known
+from RattleGenerated.Prelude use Bool, false, true, ℕ, ◌≡◌, refl
+
+-- (False on purpose: a hold keeps the record.)
+pub erase-purges : (today end : ℕ) (hold : Bool) → keep today 4 end hold true ≡ false
+erase-purges today end hold = grind_qf
+
+-- A legal hold always keeps the record.
+pub hold-keeps : (today cat end : ℕ) (erase : Bool) → keep today cat end true erase ≡ true
+hold-keeps today cat end erase = grind_qf
+
+-- A category we don't know is never purged.
+pub unknown-keeps : (today cat end : ℕ) (hold erase : Bool) → known cat ≡ false → keep today cat end hold erase ≡ true
+unknown-keeps today cat end hold erase h = grind_qf
+
+-- A purged record had no hold.
+pub purged-no-hold : (today cat end : ℕ) (hold erase : Bool) → keep today cat end hold erase ≡ false → hold ≡ false
+purged-no-hold today cat end hold erase h = grind_qf
+
+-- A record that is neither past its period nor erasable is kept.
+pub due-or-kept : (today cat end : ℕ) (hold erase : Bool) → expired today cat end ≡ false → erasable cat erase ≡ false
+  → keep today cat end hold erase ≡ true
+due-or-kept today cat end hold erase h1 h2 = grind_qf

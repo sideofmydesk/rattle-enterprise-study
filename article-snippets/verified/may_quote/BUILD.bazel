@@ -1,0 +1,6 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "may_quote",
+    deps = ["@rattle//library/std"],
+)

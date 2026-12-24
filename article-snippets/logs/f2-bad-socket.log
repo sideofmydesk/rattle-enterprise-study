@@ -1,0 +1,55 @@
+=== START 2026-12-23T12:46:43+00:00 bazel build //followup/syslimit/bad-socket:upper
+INFO: Invocation ID: 212567d0-57ab-4e9b-bd12-6ceeaba01bbc
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //followup/syslimit/bad-socket:upper (1 packages loaded, 0 targets configured)
+Analyzing: target //followup/syslimit/bad-socket:upper (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //followup/syslimit/bad-socket:upper (1 packages loaded, 5 targets configured).
+[6 / 10] Checking the theorem of //followup/syslimit/bad-socket:upper; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/followup/syslimit/bad-socket/BUILD.bazel:3:14: Checking the theorem of //followup/syslimit/bad-socket:upper failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //followup/syslimit/bad-socket:upper) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name upper --output bazel-out/k8-fastbuild/bin/followup/syslimit/bad-socket/upper.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `main` has goals that its tactic doesn't prove
+ --> followup/syslimit/bad-socket/src/main.rt:9:1
+  |
+9 | fn main() -> u8
+  | ^
+    given loop-buf : main-loop-buf → Type κ
+    given loop-i : main-loop-i → Type κ
+    given loop-done : main-loop-done → Type κ
+      -- main-loop-buf is { this-call : ThisCall; args : { }; buf : List ℕ; buf-initial : List ℕ; target : Target; }
+      -- main-loop-i is { this-call : ThisCall; args : { }; buf : List ℕ; buf-initial : List ℕ; n : ℕ; i : ℕ; i-initial : ℕ; target : Target; }
+      -- main-loop-done is { this-call : ThisCall; args : { }; buf : List ℕ; n : ℕ; done : ℕ; done-initial : ℕ; target : Target; }
+      -- each loop's invariant is ⊤ until Invariants.antt gives these
+      this-call : ThisCall
+      lock_limit : main-lock_limit ≤ this-call.lock_limit
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+    goal connect-allowed, line 16 : DoesNoMore (net-tcp-impl-TcpStream-connect-allows str-RefStr-Value (vec-into_iter-IntoIter-Value net-socket_addr-SocketAddr-Value alloc-Global-Value) (vec-into_iter-impl-Iterator-for-IntoIter-T-A-members net-socket_addr-SocketAddr-Value alloc-Global-Value alloc-impl-Allocator-for-Global-members) (ops-impl-Drop-for-T-members str-RefStr-Value) (vec-into_iter-impl-Drop-for-IntoIter-T-A-members net-socket_addr-SocketAddr-Value alloc-Global-Value (ops-impl-Drop-for-T-members net-socket_addr-SocketAddr-Value) alloc-impl-Allocator-for-Global-members (ops-impl-Drop-for-T-members alloc-Global-Value)) net-lookup-impl-ToSocketAddrs-for-str-members (ops-impl-Drop-for-T-members str-RefStr-Value) (vec-into_iter-impl-Drop-for-IntoIter-T-A-members net-socket_addr-SocketAddr-Value alloc-Global-Value (ops-impl-Drop-for-T-members net-socket_addr-SocketAddr-Value) alloc-impl-Allocator-for-Global-members (ops-impl-Drop-for-T-members alloc-Global-Value)) this-call (str-RefStr-make-RefStr (&main-string-0))) (main-allows this-call)
+      connect : { result : result-Result-Value net-tcp-TcpStream-Value io-error-Error-Value; }
+      is_err : { result : Bool; ensures : { value : ⟦result ≡ elim self.now [ Ok _ ↦ false | Err _ ↦ true ]⟧ where self = { now = connect.result; }, result = is_err.result; }; }
+    goal drop-value-allowed, line 16 : DoesNoMore (result-Result-impl-Drop-drop-allows net-tcp-TcpStream-Value io-error-Error-Value net-tcp-impl-Drop-for-TcpStream-members io-error-Error-impl-Drop-members this-call connect.result) (main-allows this-call)
+    give those in proofs/Invariants.antt, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod invariants ⦃this_target : ThisTarget⦄ where
+      from Rattle.upper.crate.given use main-given
+      abbrev pub main {𝓁} : main-given {𝓁, _}
+      main = record { loop-buf = ..; loop-i = ..; loop-done = ..; }
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.upper.crate.needs use main-connect-allowed-goal
+      pub main-connect-allowed {𝓁} : main-connect-allowed-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      main-connect-allowed known = grind_qf
+
+found 1 error
+Target //followup/syslimit/bad-socket:upper failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.169s, Critical Path: 1.93s
+INFO: 7 processes: 5 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T12:46:45+00:00 exit=1 wall=2.2s

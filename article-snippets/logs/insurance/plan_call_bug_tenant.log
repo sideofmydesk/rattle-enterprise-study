@@ -1,0 +1,42 @@
+=== START 2026-12-23T02:50:15+00:00 bazel build //insurance/plan_call_bug_tenant
+INFO: Invocation ID: 2788a059-6cdc-4819-8aec-4e51e45e304d
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //insurance/plan_call_bug_tenant:plan_call_bug_tenant (5 packages loaded, 6 targets configured)
+Analyzing: target //insurance/plan_call_bug_tenant:plan_call_bug_tenant (5 packages loaded, 6 targets configured)
+
+INFO: Analyzed target //insurance/plan_call_bug_tenant:plan_call_bug_tenant (174 packages loaded, 8299 targets configured).
+[38 / 70] [Prepa] Checking the contracts of @rattle//library/core:core
+[68 / 70] Checking the theorem of //insurance/plan_call_bug_tenant:plan_call_bug_tenant; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/insurance/plan_call_bug_tenant/BUILD.bazel:3:15: Checking the theorem of //insurance/plan_call_bug_tenant:plan_call_bug_tenant failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //insurance/plan_call_bug_tenant:plan_call_bug_tenant) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name plan_call_bug_tenant --output bazel-out/k8-fastbuild/bin/insurance/plan_call_bug_tenant/plan_call_bug_tenant.theorem --threads 12 ... (remaining 112 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `plan_call` has goals that its tactic doesn't prove
+  --> insurance/plan_call_bug_tenant/src/lib.rt:30:1
+   |
+30 | pub fn plan_call(caller_tenant: u64, request: &Request) -> Call
+   | ^
+      this-call : ThisCall
+      args : { caller_tenant : ℕ; request : RefValue Request-Value; }
+      ranges : { caller_tenant : args.caller_tenant < (2 ^ 64); request-tenant : args.request.now.tenant < (2 ^ 64); request-policy_number : args.request.now.policy_number < (2 ^ 64); }
+    goal returns, line 39 : ⟦result.tenant ≡ caller_tenant⟧ where caller_tenant = args.caller_tenant, result = { query = args.request.now.query; tenant = args.request.now.tenant; policy_number = args.request.now.policy_number; }
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.plan_call_bug_tenant.contracts.plan_call-ensures-value {𝓁} record {} known.this-call known.args.caller_tenant known.args.request record {query = known.args.request.now.query; tenant = known.args.request.now.tenant; policy_number = known.args.request.now.policy_number}`
+      -- at `known.args.request.now.tenant` = `1`, `known.args.caller_tenant` = `0`, `known.args.request.now.policy_number` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.plan_call_bug_tenant.crate.needs use plan_call-returns-goal
+      pub plan_call-returns {𝓁} : plan_call-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      plan_call-returns known = grind_qf
+
+found 1 error
+Target //insurance/plan_call_bug_tenant:plan_call_bug_tenant failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 3.360s, Critical Path: 2.26s
+INFO: 69 processes: 60 disk cache hit, 9 internal.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T02:50:19+00:00 exit=1 wall=3.4s

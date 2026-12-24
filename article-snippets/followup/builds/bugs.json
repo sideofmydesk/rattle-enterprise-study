@@ -1,0 +1,52 @@
+[
+ {
+  "key": "1-authz",
+  "build": "authz-enforcement",
+  "target": "authz",
+  "bug": "visible ignores the tenant",
+  "old": "if record.0 == caller && allowed(caller, record.1, rules) {",
+  "new": "if allowed(caller, record.1, rules) {",
+  "log": "logs/f3-1-authz-bug.log",
+  "exit": "=== END 2026-12-23T12:48:07+00:00 exit=1 wall=3.2s"
+ },
+ {
+  "key": "2-scrubber",
+  "build": "egress-scrubber",
+  "target": "scrub",
+  "bug": "a card keeps its first 7 digits, not 6",
+  "old": "luhn_ok(w, i - l, n) && l >= 6 && l + 4 < n",
+  "new": "luhn_ok(w, i - l, n) && l >= 7 && l + 4 < n",
+  "log": "logs/f3-2-scrubber-bug.log",
+  "exit": "=== END 2026-12-23T12:48:23+00:00 exit=1 wall=16.4s"
+ },
+ {
+  "key": "3-smuggling",
+  "build": "smuggling-guard",
+  "target": "guard",
+  "bug": "two Content-Length headers allowed (cl >= 2 becomes cl >= 3)",
+  "old": "} else if cl >= 2 {",
+  "new": "} else if cl >= 3 {",
+  "log": "logs/f3-3-smuggling-bug.log",
+  "exit": "=== END 2026-12-23T12:48:34+00:00 exit=1 wall=11.1s"
+ },
+ {
+  "key": "4-jwt",
+  "build": "jwt-claims-check",
+  "target": "jwt",
+  "bug": "a token is accepted at exp == now (now < exp becomes now <= exp)",
+  "old": "if !(now < exp) {",
+  "new": "if !(now <= exp) {",
+  "log": "logs/f3-4-jwt-bug.log",
+  "exit": "=== END 2026-12-23T12:48:39+00:00 exit=1 wall=5.3s"
+ },
+ {
+  "key": "5-recon",
+  "build": "partner-file-reconciliation",
+  "target": "recon",
+  "bug": "the cents total is compared with the trailer's count field",
+  "old": "if total != num(from2(tl)) {",
+  "new": "if total != num(fld1(tl)) {",
+  "log": "logs/f3-5-recon-bug.log",
+  "exit": "=== END 2026-12-23T12:49:09+00:00 exit=1 wall=29.3s"
+ }
+]

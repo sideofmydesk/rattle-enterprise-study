@@ -1,0 +1,16 @@
+INFO: Invocation ID: fb916567-494a-45a5-989b-994a34a91647
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //step4:clamp.dev (0 packages loaded, 0 targets configured)
+Analyzing: target //step4:clamp.dev (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //step4:clamp.dev (0 packages loaded, 0 targets configured).
+INFO: Found 1 target...
+Target //step4:clamp.dev up-to-date:
+  bazel-bin/step4/clamp.dev
+INFO: Elapsed time: 0.165s, Critical Path: 0.00s
+INFO: 1 process: 1 internal.
+INFO: Build completed successfully, 1 total action
+INFO: Running command line: bazel-bin/step4/clamp.dev
+clamp passes its trial. Only a build checks the rest, and gives a verdict.

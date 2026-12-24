@@ -1,0 +1,35 @@
+//! Age on a quote date. (Synthetic example: invented rules, no real insurer.)
+
+#![targets("x86_64-linux")]
+
+#[derive(Clone, Copy)]
+pub struct Date {
+    pub year: u32,
+    pub month: u32,
+    pub day: u32,
+}
+
+#[total]
+fn is_leap(y: u32) -> bool
+    ensures { result ≡ specs.leap y }
+{
+    (y % 4 == 0 && y % 100 != 0) || y % 400 == 0
+}
+
+/// The driver's age on the quote date, in whole years.
+#[total]
+pub fn age_on(birth: Date, quote: Date) -> u32
+    requires { birth.year ≤ quote.year }
+    requires { quote.year ≤ 9999 }
+    ensures { result ≡ specs.age_on birth.year birth.month birth.day quote.year quote.month quote.day }
+{
+    let feb29_moves = birth.month == 2 && birth.day == 29 && !is_leap(quote.year);
+    let (bm, bd) = if feb29_moves { (3, 1) } else { (birth.month, birth.day) };
+    let had_birthday = quote.month > bm || (quote.month == bm && quote.day >= bd);
+    let years = quote.year - birth.year;
+    if had_birthday || years == 0 {
+        years
+    } else {
+        years - 1
+    }
+}

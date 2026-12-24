@@ -1,0 +1,94 @@
+=== START 2026-12-23T03:38:04+00:00 bazel build //gaps/bugs-spaced/sp2_luhn_counts_separators:scrub
+INFO: Invocation ID: 107dd48b-c803-4c28-8db6-b1899636ac36
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //gaps/bugs-spaced/sp2_luhn_counts_separators:scrub (1 packages loaded, 0 targets configured)
+Analyzing: target //gaps/bugs-spaced/sp2_luhn_counts_separators:scrub (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //gaps/bugs-spaced/sp2_luhn_counts_separators:scrub (1 packages loaded, 7 targets configured).
+[6 / 10] Checking the theorem of //gaps/bugs-spaced/sp2_luhn_counts_separators:scrub; 1s disk-cache, processwrapper-sandbox
+[6 / 10] Checking the theorem of //gaps/bugs-spaced/sp2_luhn_counts_separators:scrub; 11s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/gaps/bugs-spaced/sp2_luhn_counts_separators/BUILD.bazel:3:14: Checking the theorem of //gaps/bugs-spaced/sp2_luhn_counts_separators:scrub failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //gaps/bugs-spaced/sp2_luhn_counts_separators:scrub) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name scrub --output bazel-out/k8-fastbuild/bin/gaps/bugs-spaced/sp2_luhn_counts_separators/scrub.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `spaced_mask` has goals that its tactic doesn't prove
+   --> gaps/bugs-spaced/sp2_luhn_counts_separators/src/main.rt:192:1
+    |
+192 | fn spaced_mask(w: &[u8], i: usize) -> bool
+    | ^
+      this-call : ThisCall
+      args : { w : slice-RefSlice-Value ℕ; i : ℕ; }
+      requires : ⟦i < 1099511627776⟧ where i = args.i
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { w-length : (2 * (length args.w.now)) < (address_space target); w-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.w.now; i : args.i < (address_space target); }
+      byte : { result : ℕ; ensures : { value : ⟦result ≡ specs.byte w.now i⟧ where w = args.w, i = args.i, result = byte.result; }; range : byte.result < (2 ^ 8); }
+      is_digit : { result : Bool; ensures : { value : ⟦result ≡ specs.is_digit b⟧ where b = byte.result, result = is_digit.result; }; }
+      if-not-is_digit : { is : is_digit.result ≡ false; }
+      -- no longer known: if-not-is_digit
+      if-not-is_digit : { is : is_digit.result ≡ true; }
+      spaced_left-l : { result : ℕ; ensures : ⟦exact : result ≡ specs.spaced_left w.now i cap; bounded : result ≤ i × result ≤ cap⟧ where w = args.w, i = args.i, cap = 40, result = spaced_left-l.result; range : spaced_left-l.result < (address_space target); }
+      spaced_right-r : { result : ℕ; ensures : ⟦exact : result ≡ specs.spaced_right w.now i cap; bounded : result ≤ cap⟧ where w = args.w, i = args.i, cap = 40, result = spaced_right-r.result; range : spaced_right-r.result < (address_space target); }
+      digits_in-d : { result : ℕ; ensures : ⟦exact : result ≡ specs.digits_in w.now p n; bounded : result ≤ n⟧ where w = args.w, p = args.i - spaced_left-l.result, n = spaced_left-l.result + spaced_right-r.result, result = digits_in-d.result; range : digits_in-d.result < (address_space target); }
+      if-d-ge13 : { is : 13 ≤ digits_in-d.result; }
+      if-d-le19 : { is : digits_in-d.result ≤ 19; }
+      spaced_luhn : { result : Bool; ensures : { value : ⟦result ≡ specs.sluhn_ok w.now s n d⟧ where w = args.w, s = args.i - spaced_left-l.result, n = spaced_left-l.result + spaced_right-r.result, d = spaced_left-l.result + spaced_right-r.result, result = spaced_luhn.result; }; }
+      if-spaced_luhn : { is : spaced_luhn.result ≡ true; }
+      digits_in : { result : ℕ; ensures : ⟦exact : result ≡ specs.digits_in w.now p n; bounded : result ≤ n⟧ where w = args.w, p = args.i - spaced_left-l.result, n = spaced_left-l.result, result = digits_in.result; range : digits_in.result < (address_space target); }
+      if-digits_in-ge6 : { is : 6 ≤ digits_in.result; }
+      -- no longer known: if-d-ge13, if-d-le19, spaced_luhn, if-spaced_luhn, digits_in, if-digits_in-ge6
+      after-if-d-ge13 : { value : Bool; branch :
+      | inl way
+        if-d-ge13 : { is : 13 ≤ digits_in-d.result; }
+        if-d-le19 : { is : digits_in-d.result ≤ 19; }
+        spaced_luhn : { result : Bool; ensures : { value : ⟦result ≡ specs.sluhn_ok w.now s n d⟧ where w = args.w, s = args.i - spaced_left-l.result, n = spaced_left-l.result + spaced_right-r.result, d = spaced_left-l.result + spaced_right-r.result, result = spaced_luhn.result; }; }
+        if-spaced_luhn : { is : spaced_luhn.result ≡ true; }
+        digits_in : { result : ℕ; ensures : ⟦exact : result ≡ specs.digits_in w.now p n; bounded : result ≤ n⟧ where w = args.w, p = args.i - spaced_left-l.result, n = spaced_left-l.result, result = digits_in.result; range : digits_in.result < (address_space target); }
+        if-digits_in-ge6 : { is : 6 ≤ digits_in.result; }
+        digits_in-then-digits_in-ge6 : { result : ℕ; ensures : ⟦exact : result ≡ specs.digits_in w.now p n; bounded : result ≤ n⟧ where w = args.w, p = args.i, n = spaced_right-r.result, result = digits_in-then-digits_in-ge6.result; range : digits_in-then-digits_in-ge6.result < (address_space target); }
+        if-digits_in-ge5 : { is : 5 ≤ digits_in-then-digits_in-ge6.result; }
+        value-is : after-if-d-ge13.value ≡ true
+      | inr way
+        not-then-d-ge13 : { branch :
+        | inl way
+          if-d-ge13 : { is : digits_in-d.result < 13; }
+        | inr (inl way)
+          if-d-ge13 : { is : 13 ≤ digits_in-d.result; }
+          if-d-le19 : { is : 19 < digits_in-d.result; }
+        | inr (inr (inl way))
+          -- as in the way before, through if-d-ge13
+          if-d-le19 : { is : digits_in-d.result ≤ 19; }
+          spaced_luhn : { result : Bool; ensures : { value : ⟦result ≡ specs.sluhn_ok w.now s n d⟧ where w = args.w, s = args.i - spaced_left-l.result, n = spaced_left-l.result + spaced_right-r.result, d = spaced_left-l.result + spaced_right-r.result, result = spaced_luhn.result; }; }
+          if-spaced_luhn : { is : spaced_luhn.result ≡ false; }
+        | inr (inr (inr (inl way)))
+          -- as in the way before, through spaced_luhn
+          if-spaced_luhn : { is : spaced_luhn.result ≡ true; }
+          digits_in : { result : ℕ; ensures : ⟦exact : result ≡ specs.digits_in w.now p n; bounded : result ≤ n⟧ where w = args.w, p = args.i - spaced_left-l.result, n = spaced_left-l.result, result = digits_in.result; range : digits_in.result < (address_space target); }
+          if-digits_in-ge6 : { is : digits_in.result < 6; }
+        | inr (inr (inr (inr way)))
+          -- as in the way before, through digits_in
+          if-digits_in-ge6 : { is : 6 ≤ digits_in.result; }
+          digits_in-then-digits_in-ge6 : { result : ℕ; ensures : ⟦exact : result ≡ specs.digits_in w.now p n; bounded : result ≤ n⟧ where w = args.w, p = args.i, n = spaced_right-r.result, result = digits_in-then-digits_in-ge6.result; range : digits_in-then-digits_in-ge6.result < (address_space target); }
+          if-digits_in-ge5 : { is : digits_in-then-digits_in-ge6.result < 5; }
+        }
+        value-is : after-if-d-ge13.value ≡ false
+      }
+    goal returns, line 202 : ⟦result ≡ specs.spaced_mask w.now i⟧ where w = args.w, i = args.i, result = after-if-d-ge13.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.scrub.crate.needs use spaced_mask-returns-goal
+      pub spaced_mask-returns {𝓁} : spaced_mask-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      spaced_mask-returns known = grind_qf
+
+found 1 error
+Target //gaps/bugs-spaced/sp2_luhn_counts_separators:scrub failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 23.408s, Critical Path: 23.22s
+INFO: 7 processes: 5 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T03:38:27+00:00 exit=1 wall=23.4s

@@ -1,0 +1,25 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.retention.crate.given use field_end-given, parse_id-given, purge-given
+use Rattle.retention.specs as s
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use List, length, ℕ, ◌+◌, ◌++◌, ◌-◌, ◌≡◌, ◌≤◌
+
+abbrev pub purge {𝓁} : purge-given {𝓁, _}
+purge = record {
+  loop-r = λ now.
+    (now.out ++ s.purge_from now.today now.i now.r-iterator ≡ s.purge now.today now.records.now)
+    × (now.i + length now.r-iterator ≡ length now.records.now);
+}
+
+abbrev pub field_end {𝓁} : field_end-given {𝓁, _}
+field_end = record {
+  loop-i = λ now. (now.start ≤ now.i) × (now.i ≤ length now.line.now);
+  loop-i-measure = λ now. length now.line - now.i;
+}
+
+abbrev pub parse_id {𝓁} : parse_id-given {𝓁, _}
+parse_id = record {
+  loop-b = λ now. s.digits_from now.value now.b-iterator ≡ s.digits_from 0 now.field.now;
+}

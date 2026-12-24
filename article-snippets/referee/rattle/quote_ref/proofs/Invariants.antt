@@ -1,0 +1,18 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.quote_ref.crate.given use field_end-given, parse_id-given
+use Rattle.quote_ref.specs as s
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use List, length, ℕ, ◌+◌, ◌-◌, ◌≡◌, ◌≤◌
+
+abbrev pub field_end {𝓁} : field_end-given {𝓁, _}
+field_end = record {
+  loop-i = λ now. (now.start ≤ now.i) × (now.i ≤ length now.line.now);
+  loop-i-measure = λ now. length now.line - now.i;
+}
+
+abbrev pub parse_id {𝓁} : parse_id-given {𝓁, _}
+parse_id = record {
+  loop-b = λ now. s.digits_from now.value now.b-iterator ≡ s.digits_from 0 now.field.now;
+}

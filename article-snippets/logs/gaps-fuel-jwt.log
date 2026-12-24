@@ -1,0 +1,17 @@
+=== START 2026-12-23T03:32:48+00:00 bazel build //gaps/fuel-jwt:jwt
+INFO: Invocation ID: 63c9a70c-219c-4cbf-bf54-33b6a5c7e605
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //gaps/fuel-jwt:jwt (0 packages loaded, 0 targets configured)
+Analyzing: target //gaps/fuel-jwt:jwt (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //gaps/fuel-jwt:jwt (0 packages loaded, 0 targets configured).
+[2 / 6] Checking the theorem of //gaps/fuel-jwt:jwt; 1s disk-cache, processwrapper-sandbox
+INFO: Found 1 target...
+Target //gaps/fuel-jwt:jwt up-to-date:
+  bazel-bin/gaps/fuel-jwt/jwt
+INFO: Elapsed time: 2.407s, Critical Path: 2.24s
+INFO: 3 processes: 3 action cache hit, 1 internal, 2 processwrapper-sandbox.
+INFO: Build completed successfully, 3 total actions
+=== END 2026-12-23T03:32:50+00:00 exit=0 wall=2.4s

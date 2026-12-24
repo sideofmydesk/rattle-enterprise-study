@@ -1,0 +1,18 @@
+=== START 2026-12-23T12:46:27+00:00 bazel build //followup/syslimit/good:upper
+INFO: Invocation ID: 965fd55b-193b-4b5c-b5ef-00a85f94b399
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //followup/syslimit/good:upper (1 packages loaded, 0 targets configured)
+Analyzing: target //followup/syslimit/good:upper (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //followup/syslimit/good:upper (1 packages loaded, 5 targets configured).
+[7 / 10] [Prepa] Checking the verdict of //followup/syslimit/good:upper
+[7 / 10] Checking the verdict of //followup/syslimit/good:upper; 1s disk-cache, processwrapper-sandbox
+INFO: Found 1 target...
+Target //followup/syslimit/good:upper up-to-date:
+  bazel-bin/followup/syslimit/good/upper
+INFO: Elapsed time: 4.493s, Critical Path: 4.23s
+INFO: 4 processes: 6 action cache hit, 1 internal, 3 processwrapper-sandbox.
+INFO: Build completed successfully, 4 total actions
+=== END 2026-12-23T12:46:32+00:00 exit=0 wall=4.5s

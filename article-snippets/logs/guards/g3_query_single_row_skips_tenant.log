@@ -1,0 +1,96 @@
+=== START 2026-12-23T03:19:17+00:00 bazel build //guards/bugs/g3_query_single_row_skips_tenant:g3_query_single_row_skips_tenant
+INFO: Invocation ID: ad4a653e-5a8a-4ebb-8ce1-4def53548caf
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //guards/bugs/g3_query_single_row_skips_tenant:g3_query_single_row_skips_tenant (1 packages loaded, 0 targets configured)
+Analyzing: target //guards/bugs/g3_query_single_row_skips_tenant:g3_query_single_row_skips_tenant (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //guards/bugs/g3_query_single_row_skips_tenant:g3_query_single_row_skips_tenant (1 packages loaded, 6 targets configured).
+[7 / 9] [Prepa] Checking the theorem of //guards/bugs/g3_query_single_row_skips_tenant:g3_query_single_row_skips_tenant
+[7 / 9] Checking the theorem of //guards/bugs/g3_query_single_row_skips_tenant:g3_query_single_row_skips_tenant; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/guards/bugs/g3_query_single_row_skips_tenant/BUILD.bazel:3:15: Checking the theorem of //guards/bugs/g3_query_single_row_skips_tenant:g3_query_single_row_skips_tenant failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //guards/bugs/g3_query_single_row_skips_tenant:g3_query_single_row_skips_tenant) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name g3_query_single_row_skips_tenant --output ... (remaining 115 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `query_allowed` has goals that its tactic doesn't prove
+   --> guards/bugs/g3_query_single_row_skips_tenant/src/lib.rt:291:1
+    |
+291 | pub fn query_allowed(caller_tenant: u64, q: Query) -> bool
+    | ^
+      this-call : ThisCall
+      args : { caller_tenant : ℕ; q : Query-Value; }
+      ranges : { caller_tenant : args.caller_tenant < (2 ^ 64); q-id : args.q.id < (2 ^ 32); q-tenant : args.q.tenant < (2 ^ 64); q-limit : args.q.limit < (2 ^ 32); }
+      after-if-limit-eq1 : { value : Bool; branch :
+      | inl way
+        after-if-limit-eq1-2 : { branch :
+        | inl way
+          if-limit-eq1 : { is : args.q.limit ≡ 1; }
+        | inr way
+          if-limit-eq1 : { is : ¬ (args.q.limit ≡ 1); }
+          if-tenant-caller_tenant : { is : args.q.tenant ≡ args.caller_tenant; }
+        }
+        after-if-id-eq1 : { branch :
+        | inl way
+          if-id-eq1 : { is : args.q.id ≡ 1; }
+        | inr way
+          if-id-eq1 : { is : ¬ (args.q.id ≡ 1); }
+          if-id-eq2 : { is : args.q.id ≡ 2; }
+        }
+        if-limit-ge1 : { is : 1 ≤ args.q.limit; }
+        if-limit-le100 : { is : args.q.limit ≤ 100; }
+        value-is : after-if-limit-eq1.value ≡ true
+      | inr way
+        not-then-tenant-caller_tenant : { branch :
+        | inl way
+          if-limit-eq1 : { is : ¬ (args.q.limit ≡ 1); }
+          if-tenant-caller_tenant : { is : ¬ (args.q.tenant ≡ args.caller_tenant); }
+        | inr (inl way)
+          after-if-limit-eq1-2 : { branch :
+          | inl way
+            if-limit-eq1 : { is : args.q.limit ≡ 1; }
+          | inr way
+            if-limit-eq1 : { is : ¬ (args.q.limit ≡ 1); }
+            if-tenant-caller_tenant : { is : args.q.tenant ≡ args.caller_tenant; }
+          }
+          if-id-eq1 : { is : ¬ (args.q.id ≡ 1); }
+          if-id-eq2 : { is : ¬ (args.q.id ≡ 2); }
+        | inr (inr (inl way))
+          -- as in the way before, through after-if-limit-eq1-2
+          after-if-id-eq1 : { branch :
+          | inl way
+            if-id-eq1 : { is : args.q.id ≡ 1; }
+          | inr way
+            if-id-eq1 : { is : ¬ (args.q.id ≡ 1); }
+            if-id-eq2 : { is : args.q.id ≡ 2; }
+          }
+          if-limit-ge1 : { is : args.q.limit < 1; }
+        | inr (inr (inr way))
+          -- as in the way before, through after-if-id-eq1
+          if-limit-ge1 : { is : 1 ≤ args.q.limit; }
+          if-limit-le100 : { is : 100 < args.q.limit; }
+        }
+        value-is : after-if-limit-eq1.value ≡ false
+      }
+    goal returns, line 294 : ⟦result ≡ specs.query_ok caller_tenant q.id q.tenant q.limit⟧ where caller_tenant = args.caller_tenant, q = args.q, result = after-if-limit-eq1.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.g3_query_single_row_skips_tenant.contracts.query_allowed-ensures-as-written {𝓁} record {} known.this-call known.args.caller_tenant known.args.q known.after-if-limit-eq1.value`
+      -- at `Rattle.g3_query_single_row_skips_tenant.specs.query_ok known.args.caller_tenant known.args.q.id known.args.q.tenant known.args.q.limit` = `std.Bool.false`, `known.after-if-limit-eq1.value`
+      -- = `std.Bool.true`, `known.args.caller_tenant` = `1`, `native.Bool.eqb known.args.q.tenant known.args.caller_tenant` = `std.Bool.false`, `known.args.q.id` = `1`, `Prim.Native.Nat.compare known.args.q.id 1` = `Prim.Native.Nat.eq`, `native.Bool.eqb known.args.q.id 1` = `std.Bool.true`, `Prim.Native.Nat.compare known.args.q.id 2` = `Prim.Native.Nat.lt`, `native.Bool.eqb known.args.q.id 2` =
+      -- `std.Bool.false`, `std.Bool.◌||◌ (native.Bool.eqb known.args.q.id 1) (native.Bool.eqb known.args.q.id 2)`
+      -- = `std.Bool.true`, `known.args.q.limit` = `1`, `Prim.Native.Nat.compare 1 known.args.q.limit` = `Prim.Native.Nat.eq`, and 6 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.g3_query_single_row_skips_tenant.crate.needs use query_allowed-returns-goal
+      pub query_allowed-returns {𝓁} : query_allowed-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      query_allowed-returns known = grind_qf
+
+found 1 error
+Target //guards/bugs/g3_query_single_row_skips_tenant:g3_query_single_row_skips_tenant failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 3.203s, Critical Path: 3.01s
+INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T03:19:20+00:00 exit=1 wall=3.2s

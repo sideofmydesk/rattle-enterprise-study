@@ -1,0 +1,2 @@
+# Local disk cache shared by our own modules on this box only.
+build --disk_cache=/srv/workspaces/.bazel-disk-cache

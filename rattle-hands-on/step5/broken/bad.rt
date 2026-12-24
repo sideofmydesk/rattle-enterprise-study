@@ -1,0 +1,20 @@
+//! An implementation that breaks its own `ensures`: the bounds are swapped.
+
+#[total]
+fn clamp(v: u8, lo: u8, hi: u8) -> u8
+    requires { lo ≤ hi }
+    ensures { result ≡ specs.clamp v lo hi }
+{
+    if v < lo {
+        hi
+    } else if hi < v {
+        lo
+    } else {
+        v
+    }
+}
+
+#[unconfined]
+fn main() {
+    println!("clamp(5, 10, 20) = {}", clamp(5, 10, 20));
+}

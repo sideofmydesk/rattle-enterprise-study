@@ -1,0 +1,5 @@
+visible ignores tenant: refused;  goal loop-record-preserved, line 52 : visible.loop-record { this-call = this-call; args = args; caller = args.caller; rules = args.rules; records = args.record 
+visible skips the decision: refused;  goal loop-record-preserved, line 52 : visible.loop-record { this-call = this-call; args = args; caller = args.caller; rules = args.rules; records = args.record 
+allow wins over deny: refused;  goal returns, line 42 : ⟦result ≡ specs.allowed caller resource rules.now⟧ where caller = args.caller, resource = args.resource, rules = args.rules, resu 
+no match allows: refused;  goal returns, line 42 : ⟦result ≡ specs.allowed caller resource rules.now⟧ where caller = args.caller, resource = args.resource, rules = args.rules, resu 
+parse_id without overflow guard: refused;  goal overflow_mul-value, line 74 : (loop-b.value * 10) < (2 ^ 64)  goal overflow_add-value, line 74 : ((loop-b.value * 10) + (in-Some.field-0.now - 48)) < (2 ^ 64) 

@@ -1,0 +1,1 @@
+core=bazel-bin/library/core/core.rti os=bazel-bin/library/os/os.rti access=bazel-bin/library/access/access.rti heap=bazel-bin/library/heap/heap.rti global=bazel-bin/library/global/global.rti alloc=bazel-bin/library/alloc/alloc.rti std=bazel-bin/library/std/std.rti 

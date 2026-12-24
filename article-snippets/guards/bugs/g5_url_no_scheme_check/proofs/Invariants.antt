@@ -1,0 +1,54 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.g5_url_no_scheme_check.crate.given use all_in_n-given, all_tok-given, in_list_n-given, index_of-given, list_ok_n-given, parse_num-given, path_ok_n-given, starts-given
+use Rattle.g5_url_no_scheme_check.specs as s
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, length, true, ℕ, ◌+◌, ◌≡◌, ◌≤◌
+from native.List use drop
+
+abbrev pub index_of {𝓁} : index_of-given {𝓁, _}
+index_of = record {
+  loop-x = λ now. (s.index_of now.b now.xs.now ≡ now.i + s.index_of now.b now.x-iterator)
+    × (now.i + length now.x-iterator ≡ length now.xs.now);
+}
+
+abbrev pub starts {𝓁} : starts-given {𝓁, _}
+starts = record {
+  loop-x = λ now. (s.starts now.k.now now.f.now ≡ s.starts now.x-iterator (drop now.i now.f.now))
+    × (now.i + length now.x-iterator ≡ length now.k.now);
+}
+
+abbrev pub all_tok {𝓁} : all_tok-given {𝓁, _}
+all_tok = record {
+  loop-x = λ now. s.all_tok now.t.now ≡ s.all_tok now.x-iterator;
+}
+
+abbrev pub parse_num {𝓁} : parse_num-given {𝓁, _}
+parse_num = record {
+  loop-b = λ now. s.digits_from now.value now.b-iterator ≡ s.digits_from 0 now.field.now;
+}
+
+abbrev pub list_ok_n {𝓁} : list_ok_n-given {𝓁, _}
+list_ok_n = record {
+  items = λ now. s.list_ok_n now.l.now now.n ≡ s.list_ok_n now.r.now now.k;
+  items-measure = λ now. now.k;
+}
+
+abbrev pub in_list_n {𝓁} : in_list_n-given {𝓁, _}
+in_list_n = record {
+  items = λ now. s.in_list_n now.t.now now.l.now now.n ≡ s.in_list_n now.t.now now.r.now now.k;
+  items-measure = λ now. now.k;
+}
+
+abbrev pub all_in_n {𝓁} : all_in_n-given {𝓁, _}
+all_in_n = record {
+  items = λ now. s.all_in_n now.need.now now.l.now now.n ≡ s.all_in_n now.r.now now.l.now now.k;
+  items-measure = λ now. now.k;
+}
+
+abbrev pub path_ok_n {𝓁} : path_ok_n-given {𝓁, _}
+path_ok_n = record {
+  segments = λ now. s.path_ok_n now.p.now now.n ≡ s.path_ok_n now.r.now now.k;
+  segments-measure = λ now. now.k;
+}

@@ -1,0 +1,10 @@
+--- one input: policy requires 200 scopes, claims grant 20,000, 20,000 allowed audiences (linear search in both)
+input bench/jwt-big.in: 563524 bytes; outputs identical: True (exit, sha256[:12], bytes) rattle=0,c60215d0b68b,6 rust=0,c60215d0b68b,6
+rattle runs(s)=0.088 0.089 0.088 0.088 0.087 median=0.088s throughput=6.4 MB/s
+rust   runs(s)=0.052 0.052 0.052 0.051 0.051 median=0.052s throughput=10.9 MB/s
+rattle/rust median time ratio: 1.71x
+--- per check (Rust twin static, +crt-static)
+2000 inputs, one process each; same exit codes and output: True
+rattle runs(s)=0.679 0.668 0.677 0.673 0.679 median=0.677s = 2952 checks/s
+rust   runs(s)=1.130 1.131 1.124 1.128 1.136 median=1.130s = 1769 checks/s
+rattle/rust median time ratio: 0.60x

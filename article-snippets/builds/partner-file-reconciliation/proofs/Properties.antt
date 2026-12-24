@@ -1,0 +1,53 @@
+-- The properties that the field report asks of partner-file-reconciliation, proved about the spec.
+-- `classes` and `verdict` have exact contracts (`result ≡ specs.classes w.now`,
+-- `result ≡ specs.verdict w.now`), so each one carries over to the program.
+
+from Rattle.recon.specs use all_ok_n, cents_n, class_of, classes, classes_n, from, fld, has, in_ledger_n, ledger, lines_n, trailer_ok, max_u64, num, past, ref_count_n, ref_of, cents_of, row_ok, rows, trailer, upto, verdict
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, [], cond, false, inl, inr, leb, length, ltb, not, refl, true, ℕ, ◌⊎◌, ◌&&◌, ◌+◌, ◌∷◌, ◌≡◌, ◌≤◌, ◌<◌
+
+-- Each class is matched (0), flagged (1) or rejected (2).
+pub class-kinds : (l p led : List ℕ) → class_of l p led ≤ 2
+class-kinds l p led = grind
+
+abbrev pub all_le2 : List ℕ → Bool
+all_le2 [] = true
+all_le2 (x ∷ xs) = leb x 2 && all_le2 xs
+
+-- One class per line of the section, and every class is one of the three.
+pub classes-once : (s p led : List ℕ) (n : ℕ) → (length (classes_n s p led n) ≡ lines_n s n) × (all_le2 (classes_n s p led n) ≡ true)
+classes-once s p led zero = (refl, refl)
+classes-once s p led (suc n) =
+  let ih = classes-once (past 10 s) p led n in
+  let k = class-kinds (upto 10 s) p led in
+  (grind (ih.0), grind (ih.1, k))
+
+-- Each partner row is matched, flagged or rejected, exactly once.
+pub each-row-once : (w : List ℕ) → (length (classes w) ≡ lines_n (rows w) (suc (length (rows w)))) × (all_le2 (classes w) ≡ true)
+each-row-once w = classes-once (rows w) (rows w) (ledger w) (suc (length (rows w)))
+
+-- What each class means.
+pub matched-means : (l p led : List ℕ) → class_of l p led ≡ 0
+  → (row_ok 80 l ≡ true) × (ref_count_n (ref_of l) p (suc (length p)) < 2)
+  × (in_ledger_n (ref_of l) (cents_of l) led (suc (length led)) ≡ true)
+matched-means l p led h = (grind (h), grind (h), grind (h))
+
+pub rejected-means : (l p led : List ℕ) → class_of l p led ≡ 2 → row_ok 80 l ≡ false
+rejected-means l p led h = grind (h)
+
+-- A file that reconciles: its rows' count and cents equal the trailer's, and the cents fit in 64 bits.
+pub reconciled : (w : List ℕ) → verdict w ≡ 0
+  → (lines_n (rows w) (suc (length (rows w))) ≡ num (fld 1 (upto 10 (trailer w))))
+  × (cents_n (rows w) (suc (length (rows w))) ≡ num (from 2 (upto 10 (trailer w))))
+  × (cents_n (rows w) (suc (length (rows w))) ≤ max_u64)
+reconciled w h = (grind (h), grind (h), grind (h))
+
+-- No overflow: when the cents don't fit in 64 bits the verdict says so (4) or names an earlier error.
+pub overflow-reported : (w : List ℕ) → ltb max_u64 (cents_n (rows w) (suc (length (rows w)))) ≡ true
+  → (verdict w ≡ 1) ⊎ (verdict w ≡ 4)
+overflow-reported w h = go (all_ok_n 76 (ledger w) (suc (length (ledger w))) && trailer_ok (trailer w)) refl
+  where
+    go : (b : Bool) → (all_ok_n 76 (ledger w) (suc (length (ledger w))) && trailer_ok (trailer w)) ≡ b
+      → (verdict w ≡ 1) ⊎ (verdict w ≡ 4)
+    go true e = inr (grind (e, h))
+    go false e = inl (grind (e))

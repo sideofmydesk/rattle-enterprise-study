@@ -1,0 +1,69 @@
+=== START 2026-12-23T03:18:17+00:00 bazel build //guards/boundary:guards
+INFO: Invocation ID: 3dffcbe6-e0bb-423b-a413-d4f0b1a16753
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //guards/boundary:guards (0 packages loaded, 0 targets configured)
+Analyzing: target //guards/boundary:guards (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //guards/boundary:guards (0 packages loaded, 0 targets configured).
+[3 / 5] [Prepa] Checking the theorem of //guards/boundary:guards
+[3 / 5] Checking the theorem of //guards/boundary:guards; 1s disk-cache, processwrapper-sandbox
+INFO: Found 1 target...
+Target //guards/boundary:guards up-to-date:
+  bazel-bin/external/rattle+/library/core/core.rtb
+  bazel-bin/external/rattle+/library/os/os.rtb
+  bazel-bin/external/rattle+/library/access/access.rtb
+  bazel-bin/external/rattle+/library/global/global.rtb
+  bazel-bin/external/rattle+/library/alloc/alloc.rtb
+  bazel-bin/external/rattle+/library/heap/heap.rtb
+  bazel-bin/external/rattle+/library/std/std.rtb
+  bazel-bin/guards/boundary/guards.rtb
+  bazel-bin/external/rattle+/library/core/core.rts
+  bazel-bin/external/rattle+/library/os/os.rts
+  bazel-bin/external/rattle+/library/access/access.rts
+  bazel-bin/external/rattle+/library/global/global.rts
+  bazel-bin/external/rattle+/library/alloc/alloc.rts
+  bazel-bin/external/rattle+/library/heap/heap.rts
+  bazel-bin/external/rattle+/library/std/std.rts
+  bazel-bin/guards/boundary/guards.rts
+  bazel-bin/external/rattle+/library/core/core.rtg
+  bazel-bin/external/rattle+/library/os/os.rtg
+  bazel-bin/external/rattle+/library/access/access.rtg
+  bazel-bin/external/rattle+/library/global/global.rtg
+  bazel-bin/external/rattle+/library/alloc/alloc.rtg
+  bazel-bin/external/rattle+/library/heap/heap.rtg
+  bazel-bin/external/rattle+/library/std/std.rtg
+  bazel-bin/guards/boundary/guards.rtg
+  bazel-bin/external/rattle+/library/core/core.rto
+  bazel-bin/external/rattle+/library/os/os.rto
+  bazel-bin/external/rattle+/library/access/access.rto
+  bazel-bin/external/rattle+/library/global/global.rto
+  bazel-bin/external/rattle+/library/alloc/alloc.rto
+  bazel-bin/external/rattle+/library/heap/heap.rto
+  bazel-bin/external/rattle+/library/std/std.rto
+  bazel-bin/guards/boundary/guards.rto
+  bazel-bin/guards/boundary/guards.rti
+  bazel-bin/guards/boundary/guards.rtc
+  bazel-bin/external/rattle+/library/core/core.tests.theorem
+  bazel-bin/external/rattle+/library/core/core.typing
+  bazel-bin/external/rattle+/library/os/os.tests.theorem
+  bazel-bin/external/rattle+/library/os/os.typing
+  bazel-bin/external/rattle+/library/access/access.tests.theorem
+  bazel-bin/external/rattle+/library/access/access.typing
+  bazel-bin/external/rattle+/library/global/global.tests.theorem
+  bazel-bin/external/rattle+/library/global/global.typing
+  bazel-bin/external/rattle+/library/alloc/alloc.tests.theorem
+  bazel-bin/external/rattle+/library/alloc/alloc.typing
+  bazel-bin/external/rattle+/library/heap/heap.tests.theorem
+  bazel-bin/external/rattle+/library/heap/heap.typing
+  bazel-bin/external/rattle+/library/std/std.tests.theorem
+  bazel-bin/external/rattle+/library/std/std.typing
+  bazel-bin/guards/boundary/guards.tests.theorem
+  bazel-bin/guards/boundary/guards.typing
+INFO: Elapsed time: 3.881s, Critical Path: 3.71s
+INFO: 5 processes: 1 internal, 4 processwrapper-sandbox.
+INFO: Build completed successfully, 5 total actions
+INFO: 
+INFO: 
+=== END 2026-12-23T03:18:21+00:00 exit=0 wall=3.9s

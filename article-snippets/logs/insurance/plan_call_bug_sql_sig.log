@@ -1,0 +1,41 @@
+=== START 2026-12-23T02:50:21+00:00 bazel build //insurance/plan_call_bug_sql_sig
+INFO: Invocation ID: ecfada1a-703a-4ca7-8b32-711fbf5614a6
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //insurance/plan_call_bug_sql_sig:plan_call_bug_sql_sig (5 packages loaded, 6 targets configured)
+Analyzing: target //insurance/plan_call_bug_sql_sig:plan_call_bug_sql_sig (5 packages loaded, 6 targets configured)
+
+INFO: Analyzed target //insurance/plan_call_bug_sql_sig:plan_call_bug_sql_sig (174 packages loaded, 8299 targets configured).
+[66 / 70] [Sched] Checking the contracts of //insurance/plan_call_bug_sql_sig:plan_call_bug_sql_sig; Downloading external/rattle+/bazel/checked_logic/RattleFloats.Proofs.Compare.oantt ... (2 actions, 0 running)
+ERROR: /srv/workspaces/article-snippets/insurance/plan_call_bug_sql_sig/BUILD.bazel:3:15: Checking the contracts of //insurance/plan_call_bug_sql_sig:plan_call_bug_sql_sig failed: (Exit 1): rattle failed: error executing RattleContracts command (from _library rule target //insurance/plan_call_bug_sql_sig:plan_call_bug_sql_sig) bazel-out/k8-fastbuild/bin/external/rattle+/rattle contracts --crate-name plan_call_bug_sql_sig --library-crates core,os,access,global,alloc,heap,std --output ... (remaining 111 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `.tenant` projects from a record, but this has type `Rattle.std.contracts.string-String-Value`
+  --> insurance/plan_call_bug_sql_sig/src/lib.rt:31:15
+   |
+31 |     ensures { result.tenant ≡ caller_tenant }
+   |               ^^^^^^^^^^^^^
+
+error: `.query` projects from a record, but this has type `Rattle.std.contracts.string-String-Value`
+  --> insurance/plan_call_bug_sql_sig/src/lib.rt:32:15
+   |
+32 |     ensures { result.query ≡ request.now.query }
+   |               ^^^^^^^^^^^^
+
+error: `.policy_number` projects from a record, but this has type `Rattle.std.contracts.string-String-Value`
+  --> insurance/plan_call_bug_sql_sig/src/lib.rt:33:15
+   |
+33 |     ensures { result.policy_number ≡ request.now.policy_number }
+   |               ^^^^^^^^^^^^^^^^^^^^
+
+found 3 errors
+Target //insurance/plan_call_bug_sql_sig:plan_call_bug_sql_sig failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+ERROR: /srv/workspaces/article-snippets/insurance/plan_call_bug_sql_sig/BUILD.bazel:3:15 Checking the theorem of //insurance/plan_call_bug_sql_sig:plan_call_bug_sql_sig failed: (Exit 1): rattle failed: error executing RattleContracts command (from _library rule target //insurance/plan_call_bug_sql_sig:plan_call_bug_sql_sig) bazel-out/k8-fastbuild/bin/external/rattle+/rattle contracts --crate-name plan_call_bug_sql_sig --library-crates core,os,access,global,alloc,heap,std --output ... (remaining 111 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+INFO: Elapsed time: 2.824s, Critical Path: 1.81s
+INFO: 68 processes: 59 disk cache hit, 9 internal.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T02:50:23+00:00 exit=1 wall=2.8s

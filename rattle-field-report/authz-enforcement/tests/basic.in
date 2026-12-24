@@ -1,0 +1,12 @@
+C 7
+A 7 100
+A 7 200
+D 7 200
+A 8 300
+A 7 300
+R 7 100 payroll-q1
+R 8 100 other-tenant-same-resource
+R 7 200 denied-by-deny-wins
+R 7 300 allowed
+R 7 400 no-rule-so-deny
+R 8 300 other-tenant-allowed-for-8

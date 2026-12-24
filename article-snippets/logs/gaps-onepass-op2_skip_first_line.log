@@ -1,0 +1,46 @@
+=== START 2026-12-23T03:49:22+00:00 bazel build //gaps/bugs-onepass/op2_skip_first_line:recon
+INFO: Invocation ID: 02c26efa-1610-4e76-b296-0a7b1e7cf9ea
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //gaps/bugs-onepass/op2_skip_first_line:recon (1 packages loaded, 0 targets configured)
+Analyzing: target //gaps/bugs-onepass/op2_skip_first_line:recon (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //gaps/bugs-onepass/op2_skip_first_line:recon (1 packages loaded, 7 targets configured).
+[6 / 10] Checking the theorem of //gaps/bugs-onepass/op2_skip_first_line:recon; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/gaps/bugs-onepass/op2_skip_first_line/BUILD.bazel:3:14: Checking the theorem of //gaps/bugs-onepass/op2_skip_first_line:recon failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //gaps/bugs-onepass/op2_skip_first_line:recon) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name recon --output bazel-out/k8-fastbuild/bin/gaps/bugs-onepass/op2_skip_first_line/recon.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `ref_count_ix` has goals that its tactic doesn't prove
+   --> gaps/bugs-onepass/op2_skip_first_line/src/main.rt:365:1
+    |
+365 | fn ref_count_ix(rf: &[u8], h: u64, s: &[u8], st: &[usize], hk: &[u64]) -> usize
+    | ^
+    given loop-j : ref_count_ix-loop-j → Type κ
+    given loop-j-measure : ref_count_ix-loop-j-measure → ℕ
+      -- ref_count_ix-loop-j is { this-call : ThisCall; args : { rf : slice-RefSlice-Value ℕ; h : ℕ; s : slice-RefSlice-Value ℕ; st : slice-RefSlice-Value ℕ; hk : slice-RefSlice-Value ℕ; }; rf : slice-RefSlice-Value ℕ; h : ℕ; s : slice-RefSlice-Value ℕ; st : slice-RefSlice-Value ℕ; hk : slice-RefSlice-Value ℕ; c : ℕ; c-initial : ℕ; j : ℕ; j-initial : ℕ; target : Target; }
+      -- ref_count_ix-loop-j-measure is { args : { rf : List ℕ; h : ℕ; s : List ℕ; st : List ℕ; hk : List ℕ; }; rf : List ℕ; h : ℕ; s : List ℕ; st : List ℕ; hk : List ℕ; c : ℕ; j : ℕ; }
+      this-call : ThisCall
+      args : { rf : slice-RefSlice-Value ℕ; h : ℕ; s : slice-RefSlice-Value ℕ; st : slice-RefSlice-Value ℕ; hk : slice-RefSlice-Value ℕ; }
+      requires : ⟦h ≡ specs.hkey rf.now × st.now ≡ specs.st_list s.now 0 (suc (length s.now)) × hk.now ≡ specs.hk_list s.now (suc (length s.now))⟧ where rf = args.rf, h = args.h, s = args.s, st = args.st, hk = args.hk
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { rf-length : (2 * (length args.rf.now)) < (address_space target); rf-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.rf.now; h : args.h < (2 ^ 64); s-length : (2 * (length args.s.now)) < (address_space target); s-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.s.now; st-length : (2 * (length args.st.now)) < (address_space target); st-items : EachItem ℕ (λ item. item < (address_space target)) args.st.now; hk-length : (2 * (length args.hk.now)) < (address_space target); hk-items : EachItem ℕ (λ item. item < (2 ^ 64)) args.hk.now; }
+    goal loop-j-init, line 374 : ref_count_ix.loop-j { this-call = this-call; args = args; rf = args.rf; h = args.h; s = args.s; st = args.st; hk = args.hk; c = 0; j = 1; c-initial = 0; j-initial = 1; target = target; }
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.recon.crate.needs use ref_count_ix-loop-j-init-goal
+      pub ref_count_ix-loop-j-init {𝓁} : ref_count_ix-loop-j-init-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      ref_count_ix-loop-j-init known = grind_qf
+
+found 1 error
+Target //gaps/bugs-onepass/op2_skip_first_line:recon failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 9.519s, Critical Path: 9.30s
+INFO: 7 processes: 5 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T03:49:31+00:00 exit=1 wall=9.5s

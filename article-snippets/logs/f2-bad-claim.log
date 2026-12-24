@@ -1,0 +1,29 @@
+=== START 2026-12-23T12:46:39+00:00 bazel build //followup/syslimit/bad-claim:upper
+INFO: Invocation ID: f6d3e07e-6c86-4cff-97c8-70fbedf63937
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //followup/syslimit/bad-claim:upper (1 packages loaded, 0 targets configured)
+Analyzing: target //followup/syslimit/bad-claim:upper (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //followup/syslimit/bad-claim:upper (1 packages loaded, 5 targets configured).
+ERROR: /srv/workspaces/article-snippets/followup/syslimit/bad-claim/BUILD.bazel:3:14: Checking the theorem of //followup/syslimit/bad-claim:upper failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //followup/syslimit/bad-claim:upper) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name upper --output bazel-out/k8-fastbuild/bin/followup/syslimit/bad-claim/upper.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: computed as far as they go, the two types differ only where one has `2` (expected) and the other has `1` (found)
+  --> followup/syslimit/bad-claim/proofs/Guarantee.antt:22:13
+   |
+22 | its_claim = refl
+   |             ^^^^
+      as printed, the two types differ only where one has `(λ unnamed-variable. record {always = AnyIo {0}; ensures = λ status x. Unit {0}; may_panic = true;…[144 bytes]…unmaps_pages {0} ∪ futexes {0} ∪ runs_out_of_heap {0})})`
+      (expected), right after `main-guarantee {𝓁} ≡`, and the other has `main-guarantee {𝓁}` (found)
+      expected type `main-guarantee {𝓁} ≡ (λ unnamed-variable. record {always = AnyIo {0}; ensures = λ status x. Unit {0}; may_panic = true; total = none; detaches = true; limit = some (call_named {0} "read" ∪ call_named {0} "readv" ∪ call_on {0} "write" 2 ∪ maps_pages {0} ∪ unmaps_pages {0} ∪ futexes {0} ∪ runs_out_of_heap {0})})`
+      but this has type `main-guarantee {𝓁} ≡ main-guarantee {𝓁}`
+
+found 1 error
+Target //followup/syslimit/bad-claim:upper failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.995s, Critical Path: 1.76s
+INFO: 7 processes: 5 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T12:46:41+00:00 exit=1 wall=2.0s

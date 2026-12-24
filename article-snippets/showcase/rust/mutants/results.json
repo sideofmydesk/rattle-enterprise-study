@@ -1,0 +1,104 @@
+{
+ "b1_days365": {
+  "desc": "Rule 1: age is days / 365",
+  "passed": 48,
+  "failed": 7,
+  "caught": true,
+  "compile_error": false,
+  "failing_tests": [
+   "day_before_sixteenth_birthday_declined",
+   "day_before_twenty_fifth_birthday_is_youthful",
+   "feb29_birthday_in_leap_year_falls_on_feb29",
+   "feb29_birthday_in_non_leap_year_falls_on_mar1",
+   "feb29_birthday_in_year_2000_is_leap",
+   "feb29_birthday_sixteenth_in_non_leap_year_declined_on_feb28",
+   "year_boundary_birthday_on_dec_31"
+  ]
+ },
+ "b2_age_gt_16": {
+  "desc": "Rule 2: the under-16 check rejects 16-year-olds (age > 16 to quote)",
+  "passed": 50,
+  "failed": 5,
+  "caught": true,
+  "compile_error": false,
+  "failing_tests": [
+   "feb29_birthday_in_leap_year_falls_on_feb29",
+   "feb29_birthday_in_year_2000_is_leap",
+   "feb29_birthday_sixteenth_in_non_leap_year_declined_on_feb28",
+   "sixteenth_birthday_last_month_is_quoted",
+   "sixteenth_birthday_on_quote_date_is_quoted"
+  ]
+ },
+ "b3_youthful_le_25": {
+  "desc": "Rule 3: youthful at 25 too (age <= 25)",
+  "passed": 50,
+  "failed": 5,
+  "caught": true,
+  "compile_error": false,
+  "failing_tests": [
+   "feb28_birthday_not_moved_in_non_leap_year",
+   "feb29_birthday_in_non_leap_year_falls_on_mar1",
+   "quote_on_jan_1_after_dec_31_birthday",
+   "twenty_fifth_birthday_on_quote_date_is_not_youthful",
+   "year_boundary_birthday_on_dec_31"
+  ]
+ },
+ "b4_student_any_age": {
+  "desc": "Rule 4: the good-student discount ignores the youthful condition",
+  "passed": 54,
+  "failed": 1,
+  "caught": true,
+  "compile_error": false,
+  "failing_tests": [
+   "adult_student_gets_no_discount"
+  ]
+ },
+ "b5_surcharge_first": {
+  "desc": "Rule 5: the surcharge is applied before the youthful factor",
+  "passed": 53,
+  "failed": 2,
+  "caught": true,
+  "compile_error": false,
+  "failing_tests": [
+   "good_student_with_a_claim_gets_no_discount_but_gets_surcharge",
+   "monthly_with_surcharge"
+  ]
+ },
+ "b6_financed_or": {
+  "desc": "Rule 6: a financed vehicle needs collision OR comprehensive",
+  "passed": 53,
+  "failed": 2,
+  "caught": true,
+  "compile_error": false,
+  "failing_tests": [
+   "financed_with_collision_only_declined",
+   "financed_with_comprehensive_only_declined"
+  ]
+ },
+ "b7_deductible_lt": {
+  "desc": "Rule 7: a deductible of exactly $1,000 is refused (< for <=)",
+  "passed": 52,
+  "failed": 3,
+  "caught": true,
+  "compile_error": false,
+  "failing_tests": [
+   "deductible_does_not_change_premium",
+   "deductible_exactly_1000_dollars_is_allowed",
+   "financed_youthful_good_student_monthly_at_max_deductible"
+  ]
+ },
+ "b8_monthly_floor": {
+  "desc": "Rule 10: the installment rounds down instead of up",
+  "passed": 50,
+  "failed": 5,
+  "caught": true,
+  "compile_error": false,
+  "failing_tests": [
+   "financed_youthful_good_student_monthly_at_max_deductible",
+   "monthly_adult_full_coverage",
+   "monthly_adult_liability_rounds_up_and_adds_fee",
+   "monthly_with_good_student_discount",
+   "monthly_with_surcharge"
+  ]
+ }
+}

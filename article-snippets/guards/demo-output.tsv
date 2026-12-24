@@ -1,0 +1,40 @@
+self-limit	used 900 cap 1000, cost 100	allow
+self-limit	used 900 cap 1000, cost 101	deny
+self-limit	used 900 cap 1000, cost 18446744073709551615	deny
+service	quotes	allow
+service	quotes-admin	deny
+service	health	deny
+service		deny
+service	Quotes	deny
+service	claims,billing	deny
+query	get_policy tenant 7 limit 10 (caller 7)	allow
+query	get_policy tenant 8 limit 1 (caller 7)	deny
+query	export_all tenant 7 limit 10 (caller 7)	deny
+query	list_claims tenant 7 limit 0 (caller 7)	deny
+query	list_claims tenant 7 limit 101 (caller 7)	deny
+tool	search, not confirmed, 10 bytes	allow
+tool	send_email, not confirmed, 10 bytes	deny
+tool	send_email, confirmed, 10 bytes	allow
+tool	delete_all, confirmed, 10 bytes	deny
+tool	search, not confirmed, 5000 bytes	deny
+url	https://quotes.example/v1/quote	allow
+url	https://quotes.example	allow
+url	https://quotes.example.evil.test/	deny
+url	https://evil.test@quotes.example/	deny
+url	https://quotes.example@evil.test/	deny
+url	https://quotes.example:8443/	deny
+url	http://quotes.example/	deny
+url	https://quotes.example/a?b=1	deny
+url	https://quotes.example/%2e%2e/admin	deny
+url	https://quotes.example\@evil.test/	deny
+url	HTTPS://quotes.example/	deny
+path	reports/2026/q4.csv	allow
+path	a/...	allow
+path	../etc/passwd	deny
+path	/etc/passwd	deny
+path	reports/../../etc/passwd	deny
+path	a//b	deny
+path	a/./b	deny
+path	a/b/	deny
+path		deny
+path	a\..\b	deny

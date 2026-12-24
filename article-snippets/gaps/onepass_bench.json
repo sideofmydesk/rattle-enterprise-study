@@ -1,0 +1,52 @@
+{
+ "recon-3k.in": {
+  "bytes": 131166,
+  "identical": true,
+  "outputs": {
+   "old": [
+    0,
+    "ad96c9c86f32"
+   ],
+   "onepass": [
+    0,
+    "ad96c9c86f32"
+   ],
+   "rust": [
+    0,
+    "ad96c9c86f32"
+   ]
+  },
+  "median_s": {
+   "old": 0.4436,
+   "onepass": 0.0092,
+   "rust": 0.0558
+  },
+  "old_over_onepass": 48.46,
+  "onepass_over_rust": 0.16
+ },
+ "recon-10k.in": {
+  "bytes": 436640,
+  "identical": true,
+  "outputs": {
+   "old": [
+    0,
+    "858e99a72828"
+   ],
+   "onepass": [
+    0,
+    "858e99a72828"
+   ],
+   "rust": [
+    0,
+    "858e99a72828"
+   ]
+  },
+  "median_s": {
+   "old": 4.6002,
+   "onepass": 0.0601,
+   "rust": 0.5618
+  },
+  "old_over_onepass": 76.56,
+  "onepass_over_rust": 0.11
+ }
+}

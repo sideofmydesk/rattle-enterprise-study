@@ -1,0 +1,19 @@
+=== START 2026-12-21T01:28:58+00:00 bazel build //authz-enforcement:authz
+INFO: Invocation ID: 3b471cbb-9c7a-4102-9a4e-66739208862e
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //authz-enforcement:authz (0 packages loaded, 0 targets configured)
+Analyzing: target //authz-enforcement:authz (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //authz-enforcement:authz (0 packages loaded, 2 targets configured).
+[36 / 40] Checking the theorem of //authz-enforcement:authz; 1s disk-cache, processwrapper-sandbox
+[37 / 40] Checking the verdict of //authz-enforcement:authz; 0s disk-cache, processwrapper-sandbox
+[38 / 40] [Prepa] RattlePublish authz-enforcement/authz
+INFO: Found 1 target...
+Target //authz-enforcement:authz up-to-date:
+  bazel-bin/authz-enforcement/authz
+INFO: Elapsed time: 5.155s, Critical Path: 4.93s
+INFO: 10 processes: 30 action cache hit, 5 internal, 5 processwrapper-sandbox.
+INFO: Build completed successfully, 10 total actions
+=== END 2026-12-21T01:29:03+00:00 exit=0 wall=5.2s

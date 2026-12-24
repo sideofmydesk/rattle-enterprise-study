@@ -1,0 +1,24 @@
+//! A clamp with a full contract, proved by the default tactic.
+
+#[total]
+fn clamp(v: u8, lo: u8, hi: u8) -> u8
+    requires { lo ≤ hi }
+    ensures exact { result ≡ specs.clamp v lo hi }
+    ensures within { lo ≤ result × result ≤ hi }
+    ensures kept { lo ≤ v → v ≤ hi → result ≡ v }
+{
+    if v < lo {
+        lo
+    } else if hi < v {
+        hi
+    } else {
+        v
+    }
+}
+
+#[unconfined]
+fn main() {
+    println!("clamp(5, 10, 20) = {}", clamp(5, 10, 20));
+    println!("clamp(15, 10, 20) = {}", clamp(15, 10, 20));
+    println!("clamp(25, 10, 20) = {}", clamp(25, 10, 20));
+}

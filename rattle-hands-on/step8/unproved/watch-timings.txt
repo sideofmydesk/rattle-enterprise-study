@@ -1,0 +1,8 @@
+edit 1: call → clamp(11, 10, 20); edit→new binary 0.026s; binary prints: clamp(5, 10, 20) = 11
+edit 2: call → clamp(12, 10, 20); edit→new binary 0.006s; binary prints: clamp(5, 10, 20) = 12
+edit 3: call → clamp(13, 10, 20); edit→new binary 0.011s; binary prints: clamp(5, 10, 20) = 13
+edit 4: call → clamp(14, 10, 20); edit→new binary 0.011s; binary prints: clamp(5, 10, 20) = 14
+edit 5: call → clamp(15, 10, 20); edit→new binary 0.011s; binary prints: clamp(5, 10, 20) = 15
+edit 6: call → clamp(16, 10, 20); edit→new binary 0.011s; binary prints: clamp(5, 10, 20) = 16
+edit 7: call → clamp(17, 10, 20); edit→new binary 0.010s; binary prints: clamp(5, 10, 20) = 17
+edit 8: call → clamp(18, 10, 20); edit→new binary 0.011s; binary prints: clamp(5, 10, 20) = 18

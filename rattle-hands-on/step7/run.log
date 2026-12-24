@@ -1,0 +1,17 @@
+INFO: Invocation ID: 0c195200-a479-483f-9ba0-c0aa095fc984
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //step7:index (0 packages loaded, 0 targets configured)
+Analyzing: target //step7:index (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //step7:index (0 packages loaded, 0 targets configured).
+INFO: Found 1 target...
+Target //step7:index up-to-date:
+  bazel-bin/step7/index
+INFO: Elapsed time: 0.158s, Critical Path: 0.00s
+INFO: 1 process: 1 internal.
+INFO: Build completed successfully, 1 total action
+INFO: Running command line: bazel-bin/step7/index
+at(items, 1) = 20
+last_or_zero(items) = 30

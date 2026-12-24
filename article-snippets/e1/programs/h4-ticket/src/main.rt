@@ -1,0 +1,23 @@
+//! Fixed: the ticket is consumed exactly once, by a pattern that names all its fields.
+
+struct Ticket {
+    id: u32,
+}
+
+#[total]
+fn issue(id: u32) -> Ticket {
+    Ticket { id }
+}
+
+#[total]
+fn redeem(ticket: Ticket) -> u32 {
+    let Ticket { id } = ticket;
+    id
+}
+
+#[unconfined]
+fn main() {
+    let ticket = issue(7);
+    println!("issued a ticket");
+    println!("redeemed ticket {}", redeem(ticket));
+}

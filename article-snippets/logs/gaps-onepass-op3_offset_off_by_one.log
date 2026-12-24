@@ -1,0 +1,69 @@
+=== START 2026-12-23T03:49:31+00:00 bazel build //gaps/bugs-onepass/op3_offset_off_by_one:recon
+INFO: Invocation ID: 1a1468af-b0a3-4251-9565-3f1e1f7cfd4a
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //gaps/bugs-onepass/op3_offset_off_by_one:recon (1 packages loaded, 0 targets configured)
+Analyzing: target //gaps/bugs-onepass/op3_offset_off_by_one:recon (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //gaps/bugs-onepass/op3_offset_off_by_one:recon (1 packages loaded, 7 targets configured).
+[6 / 10] Checking the theorem of //gaps/bugs-onepass/op3_offset_off_by_one:recon; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/gaps/bugs-onepass/op3_offset_off_by_one/BUILD.bazel:3:14: Checking the theorem of //gaps/bugs-onepass/op3_offset_off_by_one:recon failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //gaps/bugs-onepass/op3_offset_off_by_one:recon) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name recon --output bazel-out/k8-fastbuild/bin/gaps/bugs-onepass/op3_offset_off_by_one/recon.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `line_starts` has goals that its tactic doesn't prove
+   --> gaps/bugs-onepass/op3_offset_off_by_one/src/main.rt:291:1
+    |
+291 | fn line_starts(s: &[u8]) -> Vec<usize>
+    | ^
+    given lines : line_starts-lines → Type κ
+    given lines-measure : line_starts-lines-measure → ℕ
+      -- line_starts-lines is { this-call : ThisCall; args : { s : slice-RefSlice-Value ℕ; }; s : slice-RefSlice-Value ℕ; out : vec-Vec-Value ℕ alloc-Global-Value; out-initial : vec-Vec-Value ℕ alloc-Global-Value; r : slice-RefSlice-Value ℕ; r-initial : slice-RefSlice-Value ℕ; o : ℕ; o-initial : ℕ; f : ℕ; f-initial : ℕ; target : Target; }
+      -- line_starts-lines-measure is { args : { s : List ℕ; }; s : List ℕ; out : vec-Vec-Value ℕ alloc-Global-Value; r : List ℕ; o : ℕ; f : ℕ; }
+      this-call : ThisCall
+      args : { s : slice-RefSlice-Value ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { s-length : (2 * (length args.s.now)) < (address_space target); s-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.s.now; }
+      new-out : { result : vec-Vec-Value ℕ alloc-Global-Value; ensures : { value : ⟦result ≡ []⟧ where result = new-out.result; }; range-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (address_space target)) (λ item. NoFact) new-out.result; }
+      len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.s, result = len.result; }; range : len.result < (address_space target); }
+      f : { result : ℕ; is : f.result ≡ len.result + 1; range : f.result < (address_space target); }
+      lines : { out : vec-Vec-Value ℕ alloc-Global-Value; r : slice-RefSlice-Value ℕ; o : ℕ; f : ℕ; invariant : line_starts.lines { this-call = this-call; args = args; s = args.s; out = lines.out; r = lines.r; o = lines.o; f = lines.f; out-initial = new-out.result; r-initial = args.s; o-initial = 0; f-initial = f.result; target = target; }; }
+      ranges-lines : { out-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (address_space target)) (λ item. NoFact) lines.out; r-length : (2 * (length lines.r.now)) < (address_space target); r-items : EachItem ℕ (λ item. item < (2 ^ 8)) lines.r.now; o : lines.o < (address_space target); f : lines.f < (address_space target); }
+      index_of-e : { result : ℕ; ensures : ⟦exact : result ≡ specs.index_of b xs.now; bounded : result ≤ length xs.now⟧ where b = 10, xs = lines.r, result = index_of-e.result; range : index_of-e.result < (address_space target); }
+      after-if-f-eq0-2 : { branch :
+      | inl way
+        if-f-eq0 : { is : lines.f ≡ 0; }
+      | inr way
+        if-f-eq0 : { is : ¬ (lines.f ≡ 0); }
+        len-else-f-eq0 : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = lines.r, result = len-else-f-eq0.result; }; range : len-else-f-eq0.result < (address_space target); }
+        if-not-e-len : { is : len-else-f-eq0.result ≤ index_of-e.result; }
+      }
+      -- no longer known: after-if-f-eq0-2
+      if-f-eq0 : { is : ¬ (lines.f ≡ 0); }
+      len-else-f-eq0 : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = lines.r, result = len-else-f-eq0.result; }; range : len-else-f-eq0.result < (address_space target); }
+      if-not-e-len : { is : index_of-e.result < len-else-f-eq0.result; }
+      borrow-push : { new : vec-Vec-Value ℕ alloc-Global-Value; }
+      push : { result : ⊤; ensures : { value : ⟦self.new ≡ self.old ++ [ value ]⟧ where self = { old = lines.out; new = borrow-push.new; }, value = lines.o; }; }
+      ranges-returned-out : { out-facts; }
+      o : { result : ℕ; is : o.result ≡ lines.o + index_of-e.result; range : o.result < (address_space target); }
+      past-r : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦result.now ≡ specs.past b xs.now⟧ where b = 10, xs = lines.r, result = past-r.result; }; range-length : (2 * (length past-r.result.now)) < (address_space target); range-items : EachItem ℕ (λ item. item < (2 ^ 8)) past-r.result.now; }
+      f-2 : { result : ℕ; is : f-2.result ≡ lines.f - 1; range : f-2.result < (address_space target); }
+    goal lines-preserved, line 306 : line_starts.lines { this-call = this-call; args = args; s = args.s; out = borrow-push.new; r = past-r.result; o = o.result; f = f-2.result; out-initial = new-out.result; r-initial = args.s; o-initial = 0; f-initial = f.result; target = target; }
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.recon.crate.needs use line_starts-lines-preserved-goal
+      pub line_starts-lines-preserved {𝓁} : line_starts-lines-preserved-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      line_starts-lines-preserved known = grind_qf
+
+found 1 error
+Target //gaps/bugs-onepass/op3_offset_off_by_one:recon failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 10.457s, Critical Path: 10.26s
+INFO: 7 processes: 5 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T03:49:42+00:00 exit=1 wall=10.5s

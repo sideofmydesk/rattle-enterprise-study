@@ -1,0 +1,14 @@
+//! Hello, Rattle: prints a greeting and a verified maximum.
+
+#[total]
+fn max(x: u8, y: u8) -> u8
+    ensures { result ≡ specs.larger x y }
+{
+    if x < y { y } else { x }
+}
+
+#[unconfined]
+fn main() {
+    println!("Hello, Rattle!");
+    println!("max(3, 7) = {}", max(3, 7));
+}

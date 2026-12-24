@@ -1,0 +1,25 @@
+//! The same accessor with a caller that can't prove its `requires`.
+
+#![targets("x86_64-linux")]
+
+ghost { from native.List use get_elem? };
+
+#[total]
+fn at(items: &[u32], index: usize) -> u32
+    requires { index < length items.now }
+    ensures { get_elem? items.now index ≡ Some result }
+{
+    items[index]
+}
+
+/// An unproved caller: nothing says `k` is in bounds.
+#[total]
+fn pick(items: &[u32], k: usize) -> u32 {
+    at(items, k)
+}
+
+#[unconfined]
+fn main() {
+    let items = [10, 20, 30];
+    println!("pick(items, 1) = {}", pick(&items, 1));
+}

@@ -1,0 +1,16 @@
+=== START 2026-12-23T03:34:21+00:00 bazel build //gaps/fuel-recon:recon
+INFO: Invocation ID: ebb38888-2eb8-46dd-a563-1ec6041a6842
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //gaps/fuel-recon:recon (0 packages loaded, 0 targets configured)
+Analyzing: target //gaps/fuel-recon:recon (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //gaps/fuel-recon:recon (0 packages loaded, 0 targets configured).
+INFO: Found 1 target...
+Target //gaps/fuel-recon:recon up-to-date:
+  bazel-bin/gaps/fuel-recon/recon
+INFO: Elapsed time: 0.192s, Critical Path: 0.02s
+INFO: 3 processes: 3 action cache hit, 2 disk cache hit, 1 internal.
+INFO: Build completed successfully, 3 total actions
+=== END 2026-12-23T03:34:21+00:00 exit=0 wall=0.2s

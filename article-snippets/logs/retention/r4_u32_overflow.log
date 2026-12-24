@@ -1,0 +1,56 @@
+=== START 2026-12-23T03:27:03+00:00 bazel build //retention/bugs/r4_u32_overflow:r4_u32_overflow
+INFO: Invocation ID: 18db12e9-7a86-4381-9586-ccd291cf4064
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //retention/bugs/r4_u32_overflow:r4_u32_overflow (1 packages loaded, 0 targets configured)
+Analyzing: target //retention/bugs/r4_u32_overflow:r4_u32_overflow (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //retention/bugs/r4_u32_overflow:r4_u32_overflow (1 packages loaded, 7 targets configured).
+[6 / 10] Checking the theorem of //retention/bugs/r4_u32_overflow:r4_u32_overflow; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/retention/bugs/r4_u32_overflow/BUILD.bazel:3:14: Checking the theorem of //retention/bugs/r4_u32_overflow:r4_u32_overflow failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //retention/bugs/r4_u32_overflow:r4_u32_overflow) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name r4_u32_overflow --output bazel-out/k8-fastbuild/bin/retention/bugs/r4_u32_overflow/r4_u32_overflow.theorem --threads 12 ... (remaining 114 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `keep` has goals that its tactic doesn't prove
+  --> retention/bugs/r4_u32_overflow/src/main.rt:30:1
+   |
+30 | fn keep(today: u32, cat: u32, end: u32, hold: bool, erase: bool) -> bool
+   | ^
+      this-call : ThisCall
+      args : { today : ℕ; cat : ℕ; end : ℕ; hold : Bool; erase : Bool; }
+      ranges : { today : args.today < (2 ^ 32); cat : args.cat < (2 ^ 32); end : args.end < (2 ^ 32); }
+      if-hold : { is : args.hold ≡ true; }
+      -- no longer known: if-hold
+      if-hold : { is : args.hold ≡ false; }
+      not-then-cat-ge1 : { branch :
+      | inl way
+        if-cat-ge1 : { is : args.cat < 1; }
+      | inr way
+        if-cat-ge1 : { is : 1 ≤ args.cat; }
+        if-cat-le4 : { is : 4 < args.cat; }
+      }
+      -- no longer known: not-then-cat-ge1
+      if-cat-ge1 : { is : 1 ≤ args.cat; }
+      if-cat-le4 : { is : args.cat ≤ 4; }
+      period : { result : ℕ; ensures : { value : ⟦result ≡ specs.period cat⟧ where cat = args.cat, result = period.result; }; range : period.result < (2 ^ 64); }
+    goal overflow_add-expired, line 39 : (args.end + period.result) < (2 ^ 32)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ (Prim.Native.Nat.◌+◌ known.args.end known.period.result) (Prim.Native.Nat.◌^◌ 2 32)`, at `known.args.end`
+      -- = `4294967295`, `known.period.result` = `90`, `known.args.cat` = `1`, `Prim.Native.Nat.compare known.args.cat 1` = `Prim.Native.Nat.eq`, `native.Bool.eqb known.args.cat 1` = `std.Bool.true`, `Prim.Native.Nat.compare known.args.cat 2` = `Prim.Native.Nat.lt`, `native.Bool.eqb known.args.cat 2` = `std.Bool.false`, `Prim.Native.Nat.compare known.args.cat 3` = `Prim.Native.Nat.lt`,
+      -- `native.Bool.eqb known.args.cat 3` = `std.Bool.false`, `Prim.Native.Nat.compare known.args.cat 4` = `Prim.Native.Nat.lt`, `native.Bool.eqb known.args.cat 4` = `std.Bool.false`, `Rattle.r4_u32_overflow.specs.period known.args.cat` = `90`, and 5 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.r4_u32_overflow.crate.needs use keep-overflow_add-expired-goal
+      pub keep-overflow_add-expired {𝓁} : keep-overflow_add-expired-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      keep-overflow_add-expired known = grind_qf
+
+found 1 error
+Target //retention/bugs/r4_u32_overflow:r4_u32_overflow failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.275s, Critical Path: 2.09s
+INFO: 7 processes: 5 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T03:27:06+00:00 exit=1 wall=2.3s

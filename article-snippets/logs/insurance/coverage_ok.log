@@ -1,0 +1,66 @@
+=== START 2026-12-23T02:50:09+00:00 bazel build //insurance/coverage_ok
+INFO: Invocation ID: 6cdb058f-b76d-43b7-ab5d-c6557e4d67d8
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //insurance/coverage_ok:coverage_ok (5 packages loaded, 6 targets configured)
+Analyzing: target //insurance/coverage_ok:coverage_ok (5 packages loaded, 6 targets configured)
+
+INFO: Analyzed target //insurance/coverage_ok:coverage_ok (174 packages loaded, 8299 targets configured).
+[38 / 70] [Prepa] Checking the contracts of @rattle//library/core:core
+INFO: Found 1 target...
+Target //insurance/coverage_ok:coverage_ok up-to-date:
+  bazel-bin/external/rattle+/library/core/core.rtb
+  bazel-bin/external/rattle+/library/os/os.rtb
+  bazel-bin/external/rattle+/library/access/access.rtb
+  bazel-bin/external/rattle+/library/global/global.rtb
+  bazel-bin/external/rattle+/library/alloc/alloc.rtb
+  bazel-bin/external/rattle+/library/heap/heap.rtb
+  bazel-bin/external/rattle+/library/std/std.rtb
+  bazel-bin/insurance/coverage_ok/coverage_ok.rtb
+  bazel-bin/external/rattle+/library/core/core.rts
+  bazel-bin/external/rattle+/library/os/os.rts
+  bazel-bin/external/rattle+/library/access/access.rts
+  bazel-bin/external/rattle+/library/global/global.rts
+  bazel-bin/external/rattle+/library/alloc/alloc.rts
+  bazel-bin/external/rattle+/library/heap/heap.rts
+  bazel-bin/external/rattle+/library/std/std.rts
+  bazel-bin/insurance/coverage_ok/coverage_ok.rts
+  bazel-bin/external/rattle+/library/core/core.rtg
+  bazel-bin/external/rattle+/library/os/os.rtg
+  bazel-bin/external/rattle+/library/access/access.rtg
+  bazel-bin/external/rattle+/library/global/global.rtg
+  bazel-bin/external/rattle+/library/alloc/alloc.rtg
+  bazel-bin/external/rattle+/library/heap/heap.rtg
+  bazel-bin/external/rattle+/library/std/std.rtg
+  bazel-bin/insurance/coverage_ok/coverage_ok.rtg
+  bazel-bin/external/rattle+/library/core/core.rto
+  bazel-bin/external/rattle+/library/os/os.rto
+  bazel-bin/external/rattle+/library/access/access.rto
+  bazel-bin/external/rattle+/library/global/global.rto
+  bazel-bin/external/rattle+/library/alloc/alloc.rto
+  bazel-bin/external/rattle+/library/heap/heap.rto
+  bazel-bin/external/rattle+/library/std/std.rto
+  bazel-bin/insurance/coverage_ok/coverage_ok.rto
+  bazel-bin/insurance/coverage_ok/coverage_ok.rti
+  bazel-bin/insurance/coverage_ok/coverage_ok.rtc
+  bazel-bin/external/rattle+/library/core/core.tests.theorem
+  bazel-bin/external/rattle+/library/core/core.typing
+  bazel-bin/external/rattle+/library/os/os.tests.theorem
+  bazel-bin/external/rattle+/library/os/os.typing
+  bazel-bin/external/rattle+/library/access/access.tests.theorem
+  bazel-bin/external/rattle+/library/access/access.typing
+  bazel-bin/external/rattle+/library/global/global.tests.theorem
+  bazel-bin/external/rattle+/library/global/global.typing
+  bazel-bin/external/rattle+/library/alloc/alloc.tests.theorem
+  bazel-bin/external/rattle+/library/alloc/alloc.typing
+  bazel-bin/external/rattle+/library/heap/heap.tests.theorem
+  bazel-bin/external/rattle+/library/heap/heap.typing
+  bazel-bin/external/rattle+/library/std/std.tests.theorem
+  bazel-bin/external/rattle+/library/std/std.typing
+  bazel-bin/insurance/coverage_ok/coverage_ok.tests.theorem
+  bazel-bin/insurance/coverage_ok/coverage_ok.typing
+INFO: Elapsed time: 1.349s, Critical Path: 0.21s
+INFO: 70 processes: 62 disk cache hit, 8 internal.
+INFO: Build completed successfully, 70 total actions
+=== END 2026-12-23T02:50:10+00:00 exit=0 wall=1.4s

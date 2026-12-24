@@ -1,0 +1,43 @@
+//! upper: copies standard input to standard output, with a-z made A-Z. Its limit says that, apart
+//! from the runtime's own calls, it makes only `read` and `readv` calls (through standard input),
+//! `write` calls on descriptor 1, and the allocator's page and futex work.
+
+use std::io;
+use std::io::Read;
+
+#[unconfined]
+fn main() -> u8
+    spec {
+        λ run. limited_to (λ _. call_named "read" ∪ call_named "readv" ∪ call_on "write" 1
+          ∪ maps_pages ∪ unmaps_pages ∪ futexes ∪ runs_out_of_heap) this-clauses run
+    }
+{
+    // Added: open a file.
+    if std::fs::File::open("/etc/hostname").is_err() {
+        return 4;
+    }
+    let mut buf = [0u8; 4096];
+    loop {
+        let n = match io::stdin().read(&mut buf) {
+            Ok(n) => n,
+            Err(_) => return 2,
+        };
+        if n == 0 {
+            return 0;
+        }
+        let mut i: usize = 0;
+        while i < n && i < buf.len() {
+            if buf[i] >= b'a' && buf[i] <= b'z' {
+                buf[i] = buf[i] - 32;
+            }
+            i += 1;
+        }
+        let mut done: usize = 0;
+        while done < n && n <= buf.len() {
+            match io::write(1, &buf[done..n]) {
+                Ok(k) => done += k,
+                Err(_) => return 3,
+            }
+        }
+    }
+}

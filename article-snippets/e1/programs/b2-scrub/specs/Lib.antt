@@ -1,0 +1,99 @@
+-- egress-scrubber: what the output must be.
+--
+-- The output has the input's length. Byte i of the output is `*` (42) if position i is masked, and
+-- the input's byte i otherwise. A position is masked if it is
+--   * a digit in the middle of a card number: a maximal run of 13 to 19 ASCII digits that passes Luhn,
+--     except its first 6 and its last 4 digits;
+--   * a digit of an SSN, `ddd-dd-dddd` with no digit just before or just after it;
+--   * one of the 16 characters [A-Z0-9] that follow `AKIA` in an AWS key id `AKIA` + 16 of [A-Z0-9].
+-- Every other byte is copied unchanged. Out-of-range positions read as 0, which is neither a digit nor a letter.
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, cond, eqb, false, leb, ltb, not, true, ℕ, ◌%◌, ◌&&◌, ◌*◌, ◌+◌, ◌-◌, ◌||◌, ◌∷◌, []
+from native.List use get_or
+
+abbrev pub byte : List ℕ → ℕ → ℕ
+byte w i = get_or w i 0
+
+abbrev pub is_digit : ℕ → Bool
+is_digit b = leb 48 b && leb b 57
+
+-- A character of an access key id after `AKIA`: A to Z or 0 to 9.
+abbrev pub is_key : ℕ → Bool
+is_key b = is_digit b || (leb 65 b && leb b 90)
+
+-- How many digits end just before position i, counting at most `cap`.
+abbrev pub left_run : List ℕ → ℕ → ℕ → ℕ
+left_run w i zero = 0
+left_run w i (suc c) = cond (leb 1 i && is_digit (byte w (i - 1))) (suc (left_run w (i - 1) c)) 0
+
+-- How many digits start at position i, counting at most `cap`.
+abbrev pub right_run : List ℕ → ℕ → ℕ → ℕ
+right_run w i zero = 0
+right_run w i (suc c) = cond (is_digit (byte w i)) (suc (right_run w (suc i) c)) 0
+
+-- Luhn: double every second digit from the right. `r` is how many digits are left, this one included,
+-- so the digit at p is doubled when r is even.
+abbrev pub luhn_double : ℕ → ℕ
+luhn_double d = cond (leb 5 d) (d * 2 - 9) (d * 2)
+
+abbrev pub luhn_sum : List ℕ → ℕ → ℕ → ℕ
+luhn_sum w p zero = 0
+luhn_sum w p (suc r) = cond (eqb (suc r % 2) 0) (luhn_double (byte w p - 48)) (byte w p - 48) + luhn_sum w (suc p) r
+
+abbrev pub luhn_ok : List ℕ → ℕ → ℕ → Bool
+luhn_ok w s n = eqb (luhn_sum w s n % 10) 0
+
+-- With l digits before i and r from i on (i included), i is in the masked middle of a card number.
+abbrev pub card_middle : List ℕ → ℕ → ℕ → ℕ → Bool
+card_middle w i l r = leb 13 (l + r) && leb (l + r) 19 && luhn_ok w (i - l) (l + r) && leb 6 l && ltb (l + 4) (l + r)
+
+-- Counting 20 each way is enough: a run that reaches 20 is no card number.
+abbrev pub card_mask : List ℕ → ℕ → Bool
+card_mask w i = is_digit (byte w i) && card_middle w i (left_run w i 20) (right_run w i 20)
+
+-- An SSN starts at s: ddd-dd-dddd, with no digit just before or just after.
+abbrev pub ssn_at : List ℕ → ℕ → Bool
+ssn_at w s =
+  (eqb s 0 || not (is_digit (byte w (s - 1))))
+  && is_digit (byte w s) && is_digit (byte w (s + 1)) && is_digit (byte w (s + 2)) && eqb (byte w (s + 3)) 45
+  && is_digit (byte w (s + 4)) && is_digit (byte w (s + 5)) && eqb (byte w (s + 6)) 45
+  && is_digit (byte w (s + 7)) && is_digit (byte w (s + 8)) && is_digit (byte w (s + 9)) && is_digit (byte w (s + 10))
+  && not (is_digit (byte w (s + 11)))
+
+-- Some SSN starts k or fewer places before i.
+abbrev pub ssn_back : List ℕ → ℕ → ℕ → Bool
+ssn_back w i zero = ssn_at w i
+ssn_back w i (suc k) = (leb (suc k) i && ssn_at w (i - suc k)) || ssn_back w i k
+
+abbrev pub ssn_mask : List ℕ → ℕ → Bool
+ssn_mask w i = is_digit (byte w i) && ssn_back w i 10
+
+-- `c` characters from p on are key characters.
+abbrev pub keys_from : List ℕ → ℕ → ℕ → Bool
+keys_from w p zero = true
+keys_from w p (suc c) = is_key (byte w p) && keys_from w (suc p) c
+
+-- An access key id starts at s: `AKIA` and 16 key characters.
+abbrev pub akia_at : List ℕ → ℕ → Bool
+akia_at w s = eqb (byte w s) 65 && eqb (byte w (s + 1)) 75 && eqb (byte w (s + 2)) 73 && eqb (byte w (s + 3)) 65 && keys_from w (s + 4) 16
+
+-- Some key id starts between 4 and k places before i.
+abbrev pub akia_back : List ℕ → ℕ → ℕ → Bool
+akia_back w i zero = false
+akia_back w i (suc k) = (leb 4 (suc k) && leb (suc k) i && akia_at w (i - suc k)) || akia_back w i k
+
+abbrev pub akia_mask : List ℕ → ℕ → Bool
+akia_mask w i = akia_back w i 19
+
+abbrev pub masked : List ℕ → ℕ → Bool
+masked w i = card_mask w i || ssn_mask w i || akia_mask w i
+
+-- The output, from position i of w on, where bs is what is left of w.
+abbrev pub scrub_from : List ℕ → ℕ → List ℕ → List ℕ
+scrub_from w i [] = []
+scrub_from w i (b ∷ bs) = cond (masked w i) 42 b ∷ scrub_from w (suc i) bs
+
+abbrev pub scrub : List ℕ → List ℕ
+scrub w = scrub_from w 0 w

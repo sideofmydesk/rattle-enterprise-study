@@ -1,0 +1,31 @@
+=== START 2026-12-23T12:45:40+00:00 bazel build //followup/syslimit/good:upper
+INFO: Invocation ID: 7d6d8878-a130-4f34-a4c8-8e9f362018b3
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //followup/syslimit/good:upper (0 packages loaded, 0 targets configured)
+Analyzing: target //followup/syslimit/good:upper (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //followup/syslimit/good:upper (0 packages loaded, 0 targets configured).
+[2 / 6] Checking the theorem of //followup/syslimit/good:upper; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/followup/syslimit/good/BUILD.bazel:3:14: Checking the theorem of //followup/syslimit/good:upper failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //followup/syslimit/good:upper) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name upper --output bazel-out/k8-fastbuild/bin/followup/syslimit/good/upper.theorem --threads 12 --logic-hashes ... (remaining 107 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+ --> followup/syslimit/good/proofs/Lib.antt:7:27
+  |
+7 | main-read-allowed known = grind
+  |                           ^^^^^
+      It did not look into `length known.loop-buf.buf`, `2 ^ usize_bits`, `usize_bits`, nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `◌∪◌ (call_on {0} "read" 0) (call_on {0} "write" 1) operation`
+      at `operation` = `abort x''`, `length known.loop-buf.buf` = `4096`, `known.this-call.lock_limit` = `4294967296`, `known.target.pointer_size` = `bits32`, `word_bytes known.target` = `4`, `256 ^ word_bytes known.target` = `4294967296`, `2 ^ usize_bits` = `4294967296`, `is_a_panic {𝓁} operation` = `false`
+      the first search took no instance of `known.ranges-loop-buf.buf-items` (if the goal needs one, list it with its arguments)
+      long terms are shown computed here, as a hole's goal is
+      (to paste this, add: from RattleDenotation.Operations use abort; from RattleDescriptions.Mode use is_a_panic; from RattleGenerated.Prelude use call_on, false, length, usize_bits, ◌^◌, ◌∪◌; from RattleLanguage.Target use bits32, word_bytes)
+
+found 1 error
+Target //followup/syslimit/good:upper failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.289s, Critical Path: 1.98s
+INFO: 3 processes: 2 internal, 1 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T12:45:42+00:00 exit=1 wall=2.3s

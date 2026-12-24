@@ -1,0 +1,5 @@
+This folder holds a small Rust crate, `quote`. `src/lib.rs` implements `quote()`, an auto-insurance quote under ten rules, which are listed in the doc comment at the top of the file. The rules and rates are invented for an example.
+
+Write the unit tests you would want in CI for this function, as a careful engineer on a team that reviews code. Put them in `tests/quote_tests.rs`, as integration tests against the public API (`quote::{quote, Application, Date, Quote}`). Cover the rules as you judge best. Compute expected premiums by hand from the rules; don't copy them from the code.
+
+You can't run cargo or any other command here. Write tests that compile and that pass on the current code. Don't change `src/lib.rs`. When you're done, reply with one short paragraph saying what the tests cover.

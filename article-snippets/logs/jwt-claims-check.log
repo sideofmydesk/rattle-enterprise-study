@@ -1,0 +1,19 @@
+=== START 2026-12-23T02:46:15+00:00 bazel build //builds/jwt-claims-check:jwt
+INFO: Invocation ID: d58e63d2-8c59-47f6-a622-21088b5f2b0d
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //builds/jwt-claims-check:jwt (1 packages loaded, 0 targets configured)
+Analyzing: target //builds/jwt-claims-check:jwt (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //builds/jwt-claims-check:jwt (1 packages loaded, 7 targets configured).
+[6 / 10] Checking the theorem of //builds/jwt-claims-check:jwt; 1s disk-cache, processwrapper-sandbox
+[7 / 10] Checking the verdict of //builds/jwt-claims-check:jwt; 0s disk-cache, processwrapper-sandbox
+[8 / 10] [Prepa] RattlePublish builds/jwt-claims-check/jwt
+INFO: Found 1 target...
+Target //builds/jwt-claims-check:jwt up-to-date:
+  bazel-bin/builds/jwt-claims-check/jwt
+INFO: Elapsed time: 5.108s, Critical Path: 4.86s
+INFO: 10 processes: 5 internal, 5 processwrapper-sandbox.
+INFO: Build completed successfully, 10 total actions
+=== END 2026-12-23T02:46:20+00:00 exit=0 wall=5.1s

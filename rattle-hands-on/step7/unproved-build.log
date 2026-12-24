@@ -1,0 +1,38 @@
+INFO: Invocation ID: f6ace979-d246-40a4-9931-4e92c6908f5f
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //step7:index (0 packages loaded, 0 targets configured)
+Analyzing: target //step7:index (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //step7:index (0 packages loaded, 0 targets configured).
+ERROR: /srv/workspaces/rattle-hands-on/step7/BUILD.bazel:3:14: Checking the theorem of //step7:index failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //step7:index) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name index --output bazel-out/k8-fastbuild/bin/step7/index.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `pick` has goals that its tactic doesn't prove
+  --> step7/src/main.rt:17:1
+   |
+17 | fn pick(items: &[u32], k: usize) -> u32 {
+   | ^
+      this-call : ThisCall
+      args : { items : slice-RefSlice-Value ℕ; k : ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { items-length : (2 * (length args.items.now)) < (address_space target); items-items : EachItem ℕ (λ item. item < (2 ^ 32)) args.items.now; k : args.k < (address_space target); }
+    goal at-requires, line 18 : ⟦index < length items.now⟧ where items = args.items, index = args.k
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.index.crate.needs use pick-at-requires-goal
+      pub pick-at-requires {𝓁} : pick-at-requires-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      pick-at-requires known = grind_qf
+
+found 1 error
+Target //step7:index failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.773s, Critical Path: 1.59s
+INFO: 4 processes: 2 disk cache hit, 2 internal.
+ERROR: Build did NOT complete successfully

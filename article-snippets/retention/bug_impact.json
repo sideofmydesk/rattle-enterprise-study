@@ -1,0 +1,22 @@
+{
+ "r1_boundary_le": {
+  "wrongly_purged": 9756,
+  "wrongly_kept": 0,
+  "purged_under_hold": 0
+ },
+ "r2_erasure_beats_hold": {
+  "wrongly_purged": 550,
+  "wrongly_kept": 0,
+  "purged_under_hold": 550
+ },
+ "r3_unknown_purged": {
+  "wrongly_purged": 10698,
+  "wrongly_kept": 0,
+  "purged_under_hold": 0
+ },
+ "r4_u32_overflow": {
+  "wrongly_purged": 572,
+  "wrongly_kept": 0,
+  "purged_under_hold": 0
+ }
+}

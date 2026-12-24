@@ -1,0 +1,112 @@
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 55 tests
+test adult_full_coverage ... ok
+test adult_liability_only ... ok
+test adult_one_claim_full_coverage ... ok
+test adult_liability_plus_collision ... ok
+test adult_one_claim_liability_only ... ok
+test adult_liability_plus_comprehensive ... ok
+test adult_student_gets_no_discount ... ok
+test born_on_quote_date_declined ... ok
+test day_before_sixteenth_birthday_declined ... ok
+test day_before_twenty_fifth_birthday_is_youthful ... ok
+test declined_monthly_quote_has_no_fee ... ok
+test deductible_does_not_change_premium ... ok
+test deductible_exactly_1000_dollars_is_allowed ... ok
+test deductible_one_cent_over_cap_declined ... ok
+test feb28_birthday_not_moved_in_non_leap_year ... ok
+test feb29_birthday_in_non_leap_year_falls_on_mar1 ... ok
+test feb29_birthday_in_leap_year_falls_on_feb29 ... FAILED
+test feb29_birthday_in_year_2000_is_leap ... FAILED
+test feb29_birthday_sixteenth_in_non_leap_year_declined_on_feb28 ... FAILED
+test financed_with_both_coverages_is_quoted ... ok
+test financed_with_collision_only_declined ... ok
+test financed_with_comprehensive_only_declined ... ok
+test financed_without_physical_damage_declined ... ok
+test financed_youthful_good_student_monthly_at_max_deductible ... ok
+test good_student_discount_applied_after_youthful_factor ... ok
+test good_student_discount_liability_only ... ok
+test good_student_gpa_4_0_qualifies ... ok
+test good_student_gpa_exactly_3_0_qualifies ... ok
+test good_student_with_a_claim_gets_no_discount_but_gets_surcharge ... ok
+test gpa_2_9_gets_no_discount ... ok
+test huge_deductible_declined ... ok
+test infant_born_this_year_declined ... ok
+test many_claims_declined ... ok
+test monthly_adult_full_coverage ... ok
+test monthly_adult_liability_rounds_up_and_adds_fee ... ok
+test monthly_exactly_divisible_does_not_round_up ... ok
+test monthly_with_good_student_discount ... ok
+test monthly_with_surcharge ... ok
+test not_financed_needs_no_physical_damage_coverage ... ok
+test part_time_student_gets_no_discount ... ok
+test payment_plan_does_not_change_annual_premium ... ok
+test quote_on_jan_1_after_dec_31_birthday ... ok
+test sixteenth_birthday_last_month_is_quoted ... FAILED
+test sixteenth_birthday_next_month_declined ... ok
+test sixteenth_birthday_on_quote_date_is_quoted ... FAILED
+test twenty_fifth_birthday_on_quote_date_is_not_youthful ... ok
+test two_claims_declined ... ok
+test two_claims_declined_even_for_good_student ... ok
+test under_16_declined_regardless_of_other_fields ... ok
+test year_boundary_birthday_on_dec_31 ... ok
+test youthful_full_coverage_rounds_down ... ok
+test youthful_liability_only_rounds_down ... ok
+test youthful_liability_plus_comprehensive_exact ... ok
+test youthful_one_claim_surcharge_after_youthful_factor ... ok
+test zero_deductible_allowed ... ok
+
+failures:
+
+---- feb29_birthday_in_leap_year_falls_on_feb29 stdout ----
+
+thread 'feb29_birthday_in_leap_year_falls_on_feb29' (1718608) panicked at tests/quote_tests.rs:356:5:
+assertion `left == right` failed
+  left: Quote { ok: false, annual_cents: 0, installment_cents: 0 }
+ right: Quote { ok: true, annual_cents: 92005, installment_cents: 92005 }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- feb29_birthday_in_year_2000_is_leap stdout ----
+
+thread 'feb29_birthday_in_year_2000_is_leap' (1718610) panicked at tests/quote_tests.rs:61:5:
+expected a quote for Application { birth: Date { year: 1984, month: 2, day: 29 }, quote_date: Date { year: 2000, month: 2, day: 29 }, financed: false, collision: false, comprehensive: false, deductible_cents: 50000, at_fault_claims: 0, full_time_student: false, gpa_tenths: 0, monthly: false }
+
+---- feb29_birthday_sixteenth_in_non_leap_year_declined_on_feb28 stdout ----
+
+thread 'feb29_birthday_sixteenth_in_non_leap_year_declined_on_feb28' (1718611) panicked at tests/quote_tests.rs:376:5:
+assertion `left == right` failed
+  left: Quote { ok: false, annual_cents: 0, installment_cents: 0 }
+ right: Quote { ok: true, annual_cents: 92005, installment_cents: 92005 }
+
+---- sixteenth_birthday_last_month_is_quoted stdout ----
+
+thread 'sixteenth_birthday_last_month_is_quoted' (1718635) panicked at tests/quote_tests.rs:61:5:
+expected a quote for Application { birth: Date { year: 2010, month: 5, day: 31 }, quote_date: Date { year: 2026, month: 6, day: 15 }, financed: false, collision: false, comprehensive: false, deductible_cents: 50000, at_fault_claims: 0, full_time_student: false, gpa_tenths: 0, monthly: false }
+
+---- sixteenth_birthday_on_quote_date_is_quoted stdout ----
+
+thread 'sixteenth_birthday_on_quote_date_is_quoted' (1718637) panicked at tests/quote_tests.rs:284:5:
+assertion `left == right` failed
+  left: Quote { ok: false, annual_cents: 0, installment_cents: 0 }
+ right: Quote { ok: true, annual_cents: 92005, installment_cents: 92005 }
+
+
+failures:
+    feb29_birthday_in_leap_year_falls_on_feb29
+    feb29_birthday_in_year_2000_is_leap
+    feb29_birthday_sixteenth_in_non_leap_year_declined_on_feb28
+    sixteenth_birthday_last_month_is_quoted
+    sixteenth_birthday_on_quote_date_is_quoted
+
+test result: FAILED. 50 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling quote v0.1.0 (/srv/workspaces/article-snippets/showcase/rust/mutants/b2_age_gt_16)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s
+     Running unittests src/lib.rs (/srv/workspaces/article-snippets/showcase/rust/target-mutants/debug/build/quote/9a5d0e29ef8ea685/out/quote-9a5d0e29ef8ea685)
+     Running tests/quote_tests.rs (/srv/workspaces/article-snippets/showcase/rust/target-mutants/debug/build/quote/c0603e0f1101042d/out/quote_tests-c0603e0f1101042d)
+error: test failed, to rerun pass `--test quote_tests`

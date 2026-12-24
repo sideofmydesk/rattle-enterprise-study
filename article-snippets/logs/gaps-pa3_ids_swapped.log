@@ -1,0 +1,222 @@
+=== START 2026-12-23T03:29:46+00:00 bazel build //gaps/bugs-authz/pa3_ids_swapped:pa3_ids_swapped
+INFO: Invocation ID: 7ff3b339-c246-4496-a8a6-ac068a9803d0
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //gaps/bugs-authz/pa3_ids_swapped:pa3_ids_swapped (1 packages loaded, 0 targets configured)
+Analyzing: target //gaps/bugs-authz/pa3_ids_swapped:pa3_ids_swapped (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //gaps/bugs-authz/pa3_ids_swapped:pa3_ids_swapped (1 packages loaded, 7 targets configured).
+[6 / 10] Checking the theorem of //gaps/bugs-authz/pa3_ids_swapped:pa3_ids_swapped; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/gaps/bugs-authz/pa3_ids_swapped/BUILD.bazel:3:14: Checking the theorem of //gaps/bugs-authz/pa3_ids_swapped:pa3_ids_swapped failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //gaps/bugs-authz/pa3_ids_swapped:pa3_ids_swapped) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name pa3_ids_swapped --output bazel-out/k8-fastbuild/bin/gaps/bugs-authz/pa3_ids_swapped/pa3_ids_swapped.theorem --threads 12 ... (remaining 114 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `parse_line` has goals that its tactic doesn't prove
+   --> gaps/bugs-authz/pa3_ids_swapped/src/main.rt:168:1
+    |
+168 | fn parse_line(line: &[u8]) -> Parsed
+    | ^
+      this-call : ThisCall
+      args : { line : slice-RefSlice-Value ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { line-length : (2 * (length args.line.now)) < (address_space target); line-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.line.now; }
+      len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.line, result = len.result; }; range : len.result < (address_space target); }
+      if-len-ge2 : { is : 2 ≤ len.result; }
+      -- no longer known: if-len-ge2
+      if-len-ge2 : { is : len.result < 2; }
+      len-else-len-ge2 : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.line, result = len-else-len-ge2.result; }; range : len-else-len-ge2.result < (address_space target); }
+      -- no longer known: if-len-ge2, len-else-len-ge2
+      if-len-ge2 : { value : slice-RefSlice-Value ℕ; branch :
+      | inl way
+        if-len-ge2 : { is : 2 ≤ len.result; }
+        index-r : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦picks self slice result⟧ where self = { start = 2; }, slice = args.line, result = index-r.result; }; range-length : (2 * (length index-r.result.now)) < (address_space target); range-items : EachItem ℕ (λ item. item < (2 ^ 8)) index-r.result.now; }
+        value-is : if-len-ge2.value ≡ index-r.result
+      | inr way
+        if-len-ge2 : { is : len.result < 2; }
+        len-else-len-ge2 : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.line, result = len-else-len-ge2.result; }; range : len-else-len-ge2.result < (address_space target); }
+        index-r-else-len-ge2 : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦picks self slice result⟧ where self = { start = len-else-len-ge2.result; }, slice = args.line, result = index-r-else-len-ge2.result; }; range-length; range-items; }
+        value-is : if-len-ge2.value ≡ index-r-else-len-ge2.result
+      }
+      ranges-if-len-ge2 : { value-length : (2 * (length if-len-ge2.value.now)) < (address_space target); value-items : EachItem ℕ (λ item. item < (2 ^ 8)) if-len-ge2.value.now; }
+      upto-tenant : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦result.now ≡ specs.upto b xs.now⟧ where b = 32, xs = if-len-ge2.value, result = upto-tenant.result; }; range-length; range-items; }
+      past-after : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦result.now ≡ specs.past b xs.now⟧ where b = 32, xs = if-len-ge2.value, result = past-after.result; }; range-length; range-items; }
+      upto-resource : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦result.now ≡ specs.upto b xs.now⟧ where b = 32, xs = past-after.result, result = upto-resource.result; }; range-length; range-items; }
+      id_of-a : { result : ℕ; ensures : { value : ⟦result ≡ specs.id_of f.now⟧ where f = upto-tenant.result, result = id_of-a.result; }; range : id_of-a.result < (2 ^ 64); }
+      id_of-b : { result : ℕ; ensures : { value : ⟦result ≡ specs.id_of f.now⟧ where f = upto-resource.result, result = id_of-b.result; }; range : id_of-b.result < (2 ^ 64); }
+      len-2 : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.line, result = len-2.result; }; range : len-2.result < (address_space target); }
+      if-len-gt0 : { is : 0 < len-2.result; }
+      -- no longer known: if-len-gt0
+      if-len-gt0 : { k : ℕ; branch :
+      | inl way
+        if-len-gt0 : { is : 0 < len-2.result; }
+        element-line : { value : ℕ; is : get_elem? args.line.now 0 ≡ Some element-line.value; }
+        ranges-k : { k : element-line.value < (2 ^ 8); }
+        k-is : if-len-gt0.k ≡ element-line.value
+      | inr way
+        if-len-gt0 : { is : len-2.result ≤ 0; }
+        k-is : if-len-gt0.k ≡ 0
+      }
+      ranges-if-len-gt0 : { k : if-len-gt0.k < (2 ^ 8); }
+      len-3 : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.line, result = len-3.result; }; range : len-3.result < (address_space target); }
+      if-len-gt1 : { is : 1 < len-3.result; }
+      -- no longer known: if-len-gt1
+      if-len-gt1 : { second : ℕ; branch :
+      | inl way
+        if-len-gt1 : { is : 1 < len-3.result; }
+        element-line : { value : ℕ; is : get_elem? args.line.now 1 ≡ Some element-line.value; }
+        ranges-second : { second : element-line.value < (2 ^ 8); }
+        second-is : if-len-gt1.second ≡ element-line.value
+      | inr way
+        if-len-gt1 : { is : len-3.result ≤ 1; }
+        second-is : if-len-gt1.second ≡ 0
+      }
+      ranges-if-len-gt1 : { second : if-len-gt1.second < (2 ^ 8); }
+      len-4 : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.line, result = len-4.result; }; range : len-4.result < (address_space target); }
+      if-len-eq0 : { kind : ℕ; branch :
+      | inl way
+        if-len-eq0 : { is : len-4.result ≡ 0; }
+        kind-is : if-len-eq0.kind ≡ 0
+      | inr way
+        if-len-eq0 : { is : ¬ (len-4.result ≡ 0); }
+        len-else-len-eq0 : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.line, result = len-else-len-eq0.result; }; range : len-else-len-eq0.result < (address_space target); }
+        after-if-len-gt2 : { kind : ℕ; branch :
+        | inl way
+          not-then-len-gt2 : { branch :
+          | inl way
+            if-len-gt2 : { is : len-else-len-eq0.result ≤ 2; }
+          | inr (inl way)
+            if-len-gt2 : { is : 2 < len-else-len-eq0.result; }
+            if-second-eq32 : { is : ¬ (if-len-gt1.second ≡ 32); }
+          | inr (inr way)
+            -- as in the way before, through if-len-gt2
+            if-second-eq32 : { is : if-len-gt1.second ≡ 32; }
+            id_ok : { result : Bool; ensures : { value : ⟦result ≡ specs.id_ok f.now⟧ where f = upto-tenant.result, result = id_ok.result; }; }
+            if-id_ok : { is : id_ok.result ≡ false; }
+          }
+          kind-is : after-if-len-gt2.kind ≡ 5
+        | inr way
+          if-len-gt2 : { is : 2 < len-else-len-eq0.result; }
+          if-second-eq32 : { is : if-len-gt1.second ≡ 32; }
+          id_ok : { result : Bool; ensures : { value : ⟦result ≡ specs.id_ok f.now⟧ where f = upto-tenant.result, result = id_ok.result; }; }
+          if-id_ok : { is : id_ok.result ≡ true; }
+          if-k-eq67 : { kind : ℕ; branch :
+          | inl way
+            if-k-eq67 : { is : if-len-gt0.k ≡ 67; }
+            has : { result : Bool; ensures : { value : ⟦result ≡ specs.has b xs.now⟧ where b = 32, xs = if-len-ge2.value, result = has.result; }; }
+            if-has : { kind : ℕ; branch :
+            | inl way
+              if-has : { is : has.result ≡ true; }
+              kind-is : if-has.kind ≡ 5
+            | inr way
+              if-has : { is : has.result ≡ false; }
+              kind-is : if-has.kind ≡ 1
+            }
+            ranges-if-has : { kind : if-has.kind < (2 ^ 8); }
+            kind-is : if-k-eq67.kind ≡ if-has.kind
+          | inr way
+            if-k-eq67 : { is : ¬ (if-len-gt0.k ≡ 67); }
+            has-else-k-eq67 : { result : Bool; ensures : { value : ⟦result ≡ specs.has b xs.now⟧ where b = 32, xs = if-len-ge2.value, result = has-else-k-eq67.result; }; }
+            after-if-has : { kind : ℕ; branch :
+            | inl way
+              not-then-has : { branch :
+              | inl way
+                if-has-else-k-eq67 : { is : has-else-k-eq67.result ≡ false; }
+              | inr way
+                if-has-else-k-eq67 : { is : has-else-k-eq67.result ≡ true; }
+                id_ok-then-has : { result : Bool; ensures : { value : ⟦result ≡ specs.id_ok f.now⟧ where f = upto-resource.result, result = id_ok-then-has.result; }; }
+                if-id_ok-then-has : { is : id_ok-then-has.result ≡ false; }
+              }
+              kind-is : after-if-has.kind ≡ 5
+            | inr way
+              if-has-else-k-eq67 : { is : has-else-k-eq67.result ≡ true; }
+              id_ok-then-has : { result : Bool; ensures : { value : ⟦result ≡ specs.id_ok f.now⟧ where f = upto-resource.result, result = id_ok-then-has.result; }; }
+              if-id_ok-then-has : { is : id_ok-then-has.result ≡ true; }
+              if-k-eq65 : { kind : ℕ; branch :
+              | inl way
+                if-k-eq65 : { is : if-len-gt0.k ≡ 65; }
+                has-then-k-eq65 : { result : Bool; ensures : { value : ⟦result ≡ specs.has b xs.now⟧ where b = 32, xs = past-after.result, result = has-then-k-eq65.result; }; }
+                if-has-then-k-eq65 : { kind : ℕ; branch :
+                | inl way
+                  if-has-then-k-eq65 : { is : has-then-k-eq65.result ≡ true; }
+                  kind-is : if-has-then-k-eq65.kind ≡ 5
+                | inr way
+                  if-has-then-k-eq65 : { is : has-then-k-eq65.result ≡ false; }
+                  kind-is : if-has-then-k-eq65.kind ≡ 2
+                }
+                ranges-if-has-then-k-eq65 : { kind : if-has-then-k-eq65.kind < (2 ^ 8); }
+                kind-is : if-k-eq65.kind ≡ if-has-then-k-eq65.kind
+              | inr way
+                if-k-eq65 : { is : ¬ (if-len-gt0.k ≡ 65); }
+                if-k-eq68 : { kind : ℕ; branch :
+                | inl way
+                  if-k-eq68 : { is : if-len-gt0.k ≡ 68; }
+                  has-then-k-eq68 : { result : Bool; ensures : { value : ⟦result ≡ specs.has b xs.now⟧ where b = 32, xs = past-after.result, result = has-then-k-eq68.result; }; }
+                  if-has-then-k-eq68 : { kind : ℕ; branch :
+                  | inl way
+                    if-has-then-k-eq68 : { is : has-then-k-eq68.result ≡ true; }
+                    kind-is : if-has-then-k-eq68.kind ≡ 5
+                  | inr way
+                    if-has-then-k-eq68 : { is : has-then-k-eq68.result ≡ false; }
+                    kind-is : if-has-then-k-eq68.kind ≡ 3
+                  }
+                  ranges-if-has-then-k-eq68 : { kind : if-has-then-k-eq68.kind < (2 ^ 8); }
+                  kind-is : if-k-eq68.kind ≡ if-has-then-k-eq68.kind
+                | inr way
+                  if-k-eq68 : { is : ¬ (if-len-gt0.k ≡ 68); }
+                  if-k-eq82 : { kind : ℕ; branch :
+                  | inl way
+                    if-k-eq82 : { is : if-len-gt0.k ≡ 82; }
+                    has-then-k-eq82 : { result : Bool; ensures : { value : ⟦result ≡ specs.has b xs.now⟧ where b = 32, xs = past-after.result, result = has-then-k-eq82.result; }; }
+                    if-has-then-k-eq82 : { kind : ℕ; branch :
+                    | inl way
+                      if-has-then-k-eq82 : { is : has-then-k-eq82.result ≡ true; }
+                      kind-is : if-has-then-k-eq82.kind ≡ 4
+                    | inr way
+                      if-has-then-k-eq82 : { is : has-then-k-eq82.result ≡ false; }
+                      kind-is : if-has-then-k-eq82.kind ≡ 5
+                    }
+                    ranges-if-has-then-k-eq82 : { kind : if-has-then-k-eq82.kind < (2 ^ 8); }
+                    kind-is : if-k-eq82.kind ≡ if-has-then-k-eq82.kind
+                  | inr way
+                    if-k-eq82 : { is : ¬ (if-len-gt0.k ≡ 82); }
+                    kind-is : if-k-eq82.kind ≡ 5
+                  }
+                  ranges-if-k-eq82 : { kind : if-k-eq82.kind < (2 ^ 8); }
+                  kind-is : if-k-eq68.kind ≡ if-k-eq82.kind
+                }
+                ranges-if-k-eq68 : { kind : if-k-eq68.kind < (2 ^ 8); }
+                kind-is : if-k-eq65.kind ≡ if-k-eq68.kind
+              }
+              ranges-if-k-eq65 : { kind : if-k-eq65.kind < (2 ^ 8); }
+              kind-is : after-if-has.kind ≡ if-k-eq65.kind
+            }
+            ranges-after-if-has : { kind : after-if-has.kind < (2 ^ 8); }
+            kind-is : if-k-eq67.kind ≡ after-if-has.kind
+          }
+          ranges-if-k-eq67 : { kind : if-k-eq67.kind < (2 ^ 8); }
+          kind-is : after-if-len-gt2.kind ≡ if-k-eq67.kind
+        }
+        ranges-after-if-len-gt2 : { kind : after-if-len-gt2.kind < (2 ^ 8); }
+        kind-is : if-len-eq0.kind ≡ after-if-len-gt2.kind
+      }
+      ranges-if-len-eq0 : { kind : if-len-eq0.kind < (2 ^ 8); }
+    goal returns-clause-unnamed-2, line 198 : ⟦result.a ≡ specs.line_a line.now⟧ where line = args.line, result = { kind = if-len-eq0.kind; a = id_of-b.result; b = id_of-a.result; }
+    goal returns-clause-unnamed-3, line 198 : ⟦result.b ≡ specs.line_b line.now⟧ where line = args.line, result = { kind = if-len-eq0.kind; a = id_of-b.result; b = id_of-a.result; }
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.pa3_ids_swapped.crate.needs use parse_line-returns-clause-unnamed-2-goal
+      pub parse_line-returns-clause-unnamed-2 {𝓁} : parse_line-returns-clause-unnamed-2-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      parse_line-returns-clause-unnamed-2 known = grind_qf
+
+found 1 error
+Target //gaps/bugs-authz/pa3_ids_swapped:pa3_ids_swapped failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 3.666s, Critical Path: 3.48s
+INFO: 7 processes: 5 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T03:29:49+00:00 exit=1 wall=3.7s

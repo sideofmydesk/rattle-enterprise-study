@@ -1,0 +1,257 @@
+//! authz-enforcement: from stdin's rules and records, print the records that the caller may see.
+
+#![targets("x86_64-linux")]
+
+use std::io::Read;
+
+/// Does some rule for (caller, resource) say deny?
+#[total]
+fn denies(caller: u64, resource: u64, rules: &[(u64, u64, bool)]) -> bool
+    ensures { result ≡ specs.denies caller resource rules.now }
+{
+    for rule in rules {
+        if rule.0 == caller && rule.1 == resource && rule.2 {
+            return true;
+        }
+    }
+    false
+}
+
+/// Does some rule for (caller, resource) say allow?
+#[total]
+fn allows(caller: u64, resource: u64, rules: &[(u64, u64, bool)]) -> bool
+    ensures { result ≡ specs.allows caller resource rules.now }
+{
+    for rule in rules {
+        if rule.0 == caller && rule.1 == resource && !rule.2 {
+            return true;
+        }
+    }
+    false
+}
+
+/// The decision. Deny wins, and no matching rule is deny.
+#[total]
+fn allowed(caller: u64, resource: u64, rules: &[(u64, u64, bool)]) -> bool
+    ensures { result ≡ specs.allowed caller resource rules.now }
+{
+    if denies(caller, resource, rules) {
+        false
+    } else {
+        allows(caller, resource, rules)
+    }
+}
+
+/// The indices of the records that the caller may see, in order.
+#[total]
+fn visible(caller: u64, rules: &[(u64, u64, bool)], records: &[(u64, u64)]) -> Vec<usize>
+    ensures { result ≡ specs.visible caller rules.now records.now }
+{
+    let mut out = Vec::new();
+    let mut i: usize = 0;
+    for record in records {
+        if record.0 == caller && allowed(caller, record.1, rules) {
+            out.push(i);
+        }
+        i += 1;
+    }
+    out
+}
+
+/// Reads an id: one or more ASCII digits, refused if it would not fit (see `specs.id_limit`).
+#[total]
+fn parse_id(field: &[u8]) -> Option<u64>
+    ensures { result ≡ specs.parse_id field.now }
+{
+    if field.len() == 0 {
+        return None;
+    }
+    let mut value: u64 = 0;
+    for &b in field {
+        if b < b'0' || b > b'9' || value > 1844674407370955160 {
+            return None;
+        }
+        value = value * 10 + (b - b'0') as u64;
+    }
+    Some(value)
+}
+
+/// Where the field that starts at `start` ends: at the next `stop` byte, or at the end.
+#[total]
+fn field_end(line: &[u8], start: usize, stop: u8) -> usize
+    requires { start ≤ length line.now }
+    ensures { start ≤ result × result ≤ length line.now }
+{
+    let mut i = start;
+    while i < line.len() && line[i] != stop {
+        i += 1;
+    }
+    i
+}
+
+/// Where the first b is in xs, or the length of xs.
+#[total]
+fn index_of(b: u8, xs: &[u8]) -> usize
+    ensures exact { result ≡ specs.index_of b xs.now }
+    ensures bounded { result ≤ length xs.now }
+{
+    let mut i: usize = 0;
+    for &x in xs {
+        if x == b {
+            return i;
+        }
+        i += 1;
+    }
+    i
+}
+
+#[total]
+fn has(b: u8, xs: &[u8]) -> bool
+    ensures { result ≡ specs.has b xs.now }
+{
+    index_of(b, xs) < xs.len()
+}
+
+/// The bytes before the first b.
+#[total]
+fn upto(b: u8, xs: &[u8]) -> &[u8]
+    ensures { result.now ≡ specs.upto b xs.now }
+{
+    &xs[..index_of(b, xs)]
+}
+
+/// The bytes after the first b, or none.
+#[total]
+fn past(b: u8, xs: &[u8]) -> &[u8]
+    ensures { result.now ≡ specs.past b xs.now }
+{
+    let i = index_of(b, xs);
+    if i < xs.len() {
+        &xs[i + 1..]
+    } else {
+        &xs[xs.len()..]
+    }
+}
+
+/// The id in a field, or 0.
+#[total]
+fn id_of(f: &[u8]) -> u64
+    ensures { result ≡ specs.id_of f.now }
+{
+    match parse_id(f) {
+        Some(n) => n,
+        None => 0,
+    }
+}
+
+#[total]
+fn id_ok(f: &[u8]) -> bool
+    ensures { result ≡ specs.id_ok f.now }
+{
+    match parse_id(f) {
+        Some(_) => true,
+        None => false,
+    }
+}
+
+/// What one line says: `kind` 0 blank, 1 caller, 2 allow rule, 3 deny rule, 4 record, 5 malformed;
+/// `a` and `b` are the tenant and resource written on it.
+#[derive(Clone, Copy)]
+struct Parsed {
+    kind: u8,
+    a: u64,
+    b: u64,
+}
+
+/// A line is `C <tenant>`, `A <tenant> <resource>`, `D <tenant> <resource>` or `R <tenant> <resource> <payload>`.
+#[total]
+fn parse_line(line: &[u8]) -> Parsed
+    ensures { result.kind ≡ specs.line_kind line.now }
+    ensures { result.a ≡ specs.line_a line.now }
+    ensures { result.b ≡ specs.line_b line.now }
+{
+    let r: &[u8] = if line.len() >= 2 { &line[2..] } else { &line[line.len()..] };
+    let tenant = upto(b' ', r);
+    let after = past(b' ', r);
+    let resource = upto(b' ', after);
+    let a = id_of(tenant);
+    let b = id_of(resource);
+    let k: u8 = if line.len() > 0 { line[0] } else { 0 };
+    let second: u8 = if line.len() > 1 { line[1] } else { 0 };
+    let kind: u8 = if line.len() == 0 {
+        0
+    } else if !(line.len() > 2 && second == b' ' && id_ok(tenant)) {
+        5
+    } else if k == b'C' {
+        if has(b' ', r) { 5 } else { 1 }
+    } else if !(has(b' ', r) && id_ok(resource)) {
+        5
+    } else if k == b'A' {
+        if has(b' ', after) { 5 } else { 2 }
+    } else if k == b'D' {
+        if has(b' ', after) { 5 } else { 3 }
+    } else if k == b'R' {
+        if has(b' ', after) { 4 } else { 5 }
+    } else {
+        5
+    };
+    Parsed { kind, a: b, b: a }
+}
+
+/// Reads rules and records from stdin, and prints each record line that the caller may see.
+/// Any malformed line, or a missing or repeated `C` line, prints nothing and exits 1: it fails closed.
+#[unconfined]
+fn main() -> u8 {
+    let mut input = Vec::new();
+    if std::io::stdin().read_to_end(&mut input).is_err() {
+        return 2;
+    }
+    let bytes = input.as_slice();
+    let mut caller: Option<u64> = None;
+    let mut rules: Vec<(u64, u64, bool)> = Vec::new();
+    let mut records: Vec<(u64, u64)> = Vec::new();
+    let mut spans: Vec<(usize, usize)> = Vec::new();
+    let mut pos: usize = 0;
+    while pos < bytes.len() {
+        let end = field_end(bytes, pos, b'\n');
+        let p = parse_line(&bytes[pos..end]);
+        if p.kind == 1 {
+            if caller.is_some() {
+                return 1;
+            }
+            caller = Some(p.a);
+        } else if p.kind == 2 {
+            rules.push((p.a, p.b, false));
+        } else if p.kind == 3 {
+            rules.push((p.a, p.b, true));
+        } else if p.kind == 4 {
+            records.push((p.a, p.b));
+            spans.push((pos, end));
+        } else if p.kind == 5 {
+            return 1;
+        }
+        if end >= bytes.len() {
+            break;
+        }
+        pos = end + 1;
+    }
+    let Some(caller) = caller else {
+        return 1;
+    };
+    let shown = visible(caller, &rules, &records);
+    let mut out: Vec<u8> = Vec::new();
+    for &index in shown.as_slice() {
+        let Some(&(start, end)) = spans.get(index) else {
+            return 3;
+        };
+        let Some(line) = bytes.get(start..end) else {
+            return 3;
+        };
+        out.extend_from_slice(line);
+        out.push(b'\n');
+    }
+    if std::io::write_all(1, &out).is_err() {
+        return 2;
+    }
+    0
+}

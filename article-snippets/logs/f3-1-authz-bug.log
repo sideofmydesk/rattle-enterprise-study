@@ -1,0 +1,65 @@
+=== START 2026-12-23T12:48:03+00:00 bazel build //followup/builds/bugs/1-authz:authz
+INFO: Invocation ID: 4db5aa56-cf0d-4152-b1b1-7e1e0d19f851
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //followup/builds/bugs/1-authz:authz (1 packages loaded, 0 targets configured)
+Analyzing: target //followup/builds/bugs/1-authz:authz (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //followup/builds/bugs/1-authz:authz (1 packages loaded, 7 targets configured).
+[6 / 10] Checking the theorem of //followup/builds/bugs/1-authz:authz; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/followup/builds/bugs/1-authz/BUILD.bazel:3:14: Checking the theorem of //followup/builds/bugs/1-authz:authz failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //followup/builds/bugs/1-authz:authz) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name authz --output bazel-out/k8-fastbuild/bin/followup/builds/bugs/1-authz/authz.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `visible` has goals that its tactic doesn't prove
+  --> followup/builds/bugs/1-authz/src/main.rt:47:1
+   |
+47 | fn visible(caller: u64, rules: &[(u64, u64, bool)], records: &[(u64, u64)]) -> Vec<usize>
+   | ^
+    given loop-record : visible-loop-record → Type κ
+      -- visible-loop-record is { this-call : ThisCall; args : { caller : ℕ; rules : slice-RefSlice-Value (TupleOf (cons ℕ (cons ℕ (cons Bool nil)))); records : slice-RefSlice-Value (TupleOf (cons ℕ (cons ℕ nil))); }; caller : ℕ; rules : slice-RefSlice-Value (TupleOf (cons ℕ (cons ℕ (cons Bool nil)))); records : slice-RefSlice-Value (TupleOf (cons ℕ (cons ℕ nil))); out : vec-Vec-Value ℕ alloc-Global-Value; out-initial : vec-Vec-Value ℕ alloc-Global-Value; i : ℕ; i-initial : ℕ; record-iterator : slice-iter-Iter-Value (TupleOf (cons ℕ (cons ℕ nil))); record-iterator-initial : slice-iter-Iter-Value (TupleOf (cons ℕ (cons ℕ nil))); target : Target; }
+      this-call : ThisCall
+      args : { caller : ℕ; rules : slice-RefSlice-Value (TupleOf (cons ℕ (cons ℕ (cons Bool nil)))); records : slice-RefSlice-Value (TupleOf (cons ℕ (cons ℕ nil))); }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { caller : args.caller < (2 ^ 64); rules-length : (length args.rules.now) < (address_space target); rules-items-field-0 : EachItem (TupleOf (cons ℕ (cons ℕ (cons Bool nil)))) (λ item. item.0 < (2 ^ 64)) args.rules.now; rules-items-field-1 : EachItem (TupleOf (cons ℕ (cons ℕ (cons Bool nil)))) (λ item. item.1 < (2 ^ 64)) args.rules.now; records-length : (length args.records.now) < (address_space target); records-items-field-0 : EachItem (TupleOf (cons ℕ (cons ℕ nil))) (λ item. item.0 < (2 ^ 64)) args.records.now; records-items-field-1 : EachItem (TupleOf (cons ℕ (cons ℕ nil))) (λ item. item.1 < (2 ^ 64)) args.records.now; }
+      new-out : { result : vec-Vec-Value ℕ alloc-Global-Value; ensures : { value : ⟦result ≡ []⟧ where result = new-out.result; }; range-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (address_space target)) (λ item. NoFact) new-out.result; }
+      into_iter : { result : slice-iter-Iter-Value (TupleOf (cons ℕ (cons ℕ nil))); ensures : { value : ⟦into_iter_gives self result⟧ where self = args.records, result = into_iter.result; }; }
+      loop-record : { out : vec-Vec-Value ℕ alloc-Global-Value; i : ℕ; record-iterator : slice-iter-Iter-Value (TupleOf (cons ℕ (cons ℕ nil))); is-finite : ((slice-iter-impl-Iterator-for-Iter-a-T-members (TupleOf (cons ℕ (cons ℕ nil)))).remaining.at_most loop-record.record-iterator) < endless; invariant : visible.loop-record { this-call = this-call; args = args; caller = args.caller; rules = args.rules; records = args.records; out = loop-record.out; i = loop-record.i; record-iterator = loop-record.record-iterator; out-initial = new-out.result; i-initial = 0; record-iterator-initial = into_iter.result; target = target; }; }
+      ranges-loop-record : { out-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (address_space target)) (λ item. NoFact) loop-record.out; i : loop-record.i < (address_space target); }
+      borrow-next : { new : slice-iter-Iter-Value (TupleOf (cons ℕ (cons ℕ nil))); }
+      next : { result : option-Option-Value (RefValue (TupleOf (cons ℕ (cons ℕ nil)))); ensures : { value : ⟦next_gives self.old result self.new⟧ where self = { old = loop-record.record-iterator; new = borrow-next.new; }, result = next.result; }; range-variants : { Some : (this-field-0 : RefValue (TupleOf (cons ℕ (cons ℕ nil)))) → (next.result ≡ option-Option-make-Some (RefValue (TupleOf (cons ℕ (cons ℕ nil)))) this-field-0) → BothFacts (this-field-0.now.0 < (2 ^ 64)) (this-field-0.now.1 < (2 ^ 64)); }; }
+      in-Some : { field-0 : RefValue (TupleOf (cons ℕ (cons ℕ nil))); is : next.result ≡ option-Option-make-Some (RefValue (TupleOf (cons ℕ (cons ℕ nil)))) in-Some.field-0; }
+      ranges-record : { record-field-0 : in-Some.field-0.now.0 < (2 ^ 64); record-field-1 : in-Some.field-0.now.1 < (2 ^ 64); }
+      allowed : { result : Bool; ensures : { value : ⟦result ≡ specs.allowed caller resource rules.now⟧ where caller = args.caller, resource = in-Some.field-0.now.1, rules = args.rules, result = allowed.result; }; }
+      if-allowed-1 : { out : vec-Vec-Value ℕ alloc-Global-Value; branch :
+      | inl way
+        if-allowed-1 : { is : allowed.result ≡ true; }
+        borrow-push : { new : vec-Vec-Value ℕ alloc-Global-Value; }
+        push : { result : ⊤; ensures : { value : ⟦self.new ≡ self.old ++ [ value ]⟧ where self = { old = loop-record.out; new = borrow-push.new; }, value = loop-record.i; }; }
+        ranges-returned-out : { out-facts; }
+        out-is : if-allowed-1.out ≡ borrow-push.new
+      | inr way
+        if-allowed-1 : { is : allowed.result ≡ false; }
+        out-is : if-allowed-1.out ≡ loop-record.out
+      }
+      ranges-if-allowed-1 : { out-facts; }
+      i : { result : ℕ; is : i.result ≡ loop-record.i + 1; range : i.result < (address_space target); }
+    goal loop-record-preserved, line 52 : visible.loop-record { this-call = this-call; args = args; caller = args.caller; rules = args.rules; records = args.records; out = if-allowed-1.out; i = i.result; record-iterator = borrow-next.new; out-initial = new-out.result; i-initial = 0; record-iterator-initial = into_iter.result; target = target; }
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.authz.crate.needs use visible-loop-record-preserved-goal
+      pub visible-loop-record-preserved {𝓁} : visible-loop-record-preserved-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      visible-loop-record-preserved known = grind_qf
+
+found 1 error
+Target //followup/builds/bugs/1-authz:authz failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 3.153s, Critical Path: 2.92s
+INFO: 7 processes: 5 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T12:48:07+00:00 exit=1 wall=3.2s

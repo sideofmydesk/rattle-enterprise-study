@@ -1,0 +1,17 @@
+INFO: Invocation ID: 6c25e6bc-aabf-4a02-b915-0276d7c85eca
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //step5/linear:linear (0 packages loaded, 0 targets configured)
+Analyzing: target //step5/linear:linear (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //step5/linear:linear (0 packages loaded, 0 targets configured).
+INFO: Found 1 target...
+Target //step5/linear:linear up-to-date:
+  bazel-bin/step5/linear/linear
+INFO: Elapsed time: 0.158s, Critical Path: 0.00s
+INFO: 1 process: 1 internal.
+INFO: Build completed successfully, 1 total action
+INFO: Running command line: bazel-bin/step5/linear/linear
+issued a ticket
+redeemed ticket 7

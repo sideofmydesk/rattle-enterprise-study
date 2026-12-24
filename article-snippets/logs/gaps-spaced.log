@@ -1,0 +1,20 @@
+=== START 2026-12-23T03:36:47+00:00 bazel build //gaps/spaced-cards:scrub
+INFO: Invocation ID: 1d4fd53c-58e1-4dfb-b308-5dfe587da7cf
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //gaps/spaced-cards:scrub (0 packages loaded, 0 targets configured)
+Analyzing: target //gaps/spaced-cards:scrub (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //gaps/spaced-cards:scrub (0 packages loaded, 0 targets configured).
+[2 / 6] Checking the theorem of //gaps/spaced-cards:scrub; 1s disk-cache, processwrapper-sandbox
+[3 / 6] [Prepa] Checking the verdict of //gaps/spaced-cards:scrub
+[3 / 6] Checking the verdict of //gaps/spaced-cards:scrub; 1s disk-cache, processwrapper-sandbox
+[4 / 6] [Prepa] RattlePublish gaps/spaced-cards/scrub
+INFO: Found 1 target...
+Target //gaps/spaced-cards:scrub up-to-date:
+  bazel-bin/gaps/spaced-cards/scrub
+INFO: Elapsed time: 12.233s, Critical Path: 12.07s
+INFO: 6 processes: 2 internal, 4 processwrapper-sandbox.
+INFO: Build completed successfully, 6 total actions
+=== END 2026-12-23T03:36:59+00:00 exit=0 wall=12.2s

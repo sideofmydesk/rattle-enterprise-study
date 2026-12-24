@@ -1,0 +1,79 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.recon.crate.given use all_ok_n-given, all_tok-given, cents_n-given, classes_n-given, count_of-given, in_ledger_n-given, index_of-given, lines_n-given, parse_num-given, ref_count_n-given, run_len-given, starts-given
+use Rattle.recon.specs as s
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, length, true, ℕ, ◌+◌, ◌++◌, ◌≡◌, ◌≤◌
+from native.List use drop
+abbrev pub index_of {𝓁} : index_of-given {𝓁, _}
+index_of = record {
+  loop-x = λ now. (s.index_of now.b now.xs.now ≡ now.i + s.index_of now.b now.x-iterator)
+    × (now.i + length now.x-iterator ≡ length now.xs.now);
+}
+
+abbrev pub starts {𝓁} : starts-given {𝓁, _}
+starts = record {
+  loop-x = λ now. (s.starts now.k.now now.f.now ≡ s.starts now.x-iterator (drop now.i now.f.now))
+    × (now.i + length now.x-iterator ≡ length now.k.now);
+}
+
+abbrev pub all_tok {𝓁} : all_tok-given {𝓁, _}
+all_tok = record {
+  loop-x = λ now. s.all_tok now.t.now ≡ s.all_tok now.x-iterator;
+}
+
+abbrev pub parse_num {𝓁} : parse_num-given {𝓁, _}
+parse_num = record {
+  loop-b = λ now. s.digits_from now.value now.b-iterator ≡ s.digits_from 0 now.field.now;
+}
+
+abbrev pub run_len {𝓁} : run_len-given {𝓁, _}
+run_len = record {
+  lines = λ now. (s.run_len now.k now.w.now now.n ≡ now.acc + s.run_len now.k now.r.now now.f)
+    × (now.acc + length now.r.now ≡ length now.w.now);
+  lines-measure = λ now. now.f;
+}
+
+abbrev pub lines_n {𝓁} : lines_n-given {𝓁, _}
+lines_n = record {
+  lines = λ now. (s.lines_n now.s.now now.n ≡ now.c + s.lines_n now.r.now now.f)
+    × (now.c + length now.r.now ≤ length now.s.now);
+  lines-measure = λ now. now.f;
+}
+
+abbrev pub all_ok_n {𝓁} : all_ok_n-given {𝓁, _}
+all_ok_n = record {
+  lines = λ now. s.all_ok_n now.k now.s.now now.n ≡ s.all_ok_n now.k now.r.now now.f;
+  lines-measure = λ now. now.f;
+}
+
+abbrev pub cents_n {𝓁} : cents_n-given {𝓁, _}
+cents_n = record {
+  lines = λ now. s.cents_n now.s.now now.n ≡ now.total + s.cents_n now.r.now now.f;
+  lines-measure = λ now. now.f;
+}
+
+abbrev pub ref_count_n {𝓁} : ref_count_n-given {𝓁, _}
+ref_count_n = record {
+  lines = λ now. (s.ref_count_n now.rf.now now.s.now now.n ≡ now.c + s.ref_count_n now.rf.now now.r.now now.f)
+    × (now.c + length now.r.now ≤ length now.s.now);
+  lines-measure = λ now. now.f;
+}
+
+abbrev pub in_ledger_n {𝓁} : in_ledger_n-given {𝓁, _}
+in_ledger_n = record {
+  lines = λ now. s.in_ledger_n now.rf.now now.cents now.s.now now.n ≡ s.in_ledger_n now.rf.now now.cents now.r.now now.f;
+  lines-measure = λ now. now.f;
+}
+
+abbrev pub classes_n {𝓁} : classes_n-given {𝓁, _}
+classes_n = record {
+  lines = λ now. now.out ++ s.classes_n now.r.now now.prows.now now.led.now now.f ≡ s.classes_n now.s.now now.prows.now now.led.now now.n;
+  lines-measure = λ now. now.f;
+}
+
+abbrev pub count_of {𝓁} : count_of-given {𝓁, _}
+count_of = record {
+  loop-x = λ now. now.c + length now.x-iterator ≤ length now.cs.now;
+}

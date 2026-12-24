@@ -1,0 +1,38 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.pa3_before_contract.crate.given use allows-given, denies-given, field_end-given, parse_id-given, visible-given
+use Rattle.pa3_before_contract.specs as s
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], bit_and, bit_or, bit_xor, cond, drop, eqb, false,
+    inl, inr, leb, length, ltb, max, min, not, pos, refl, take, true, ℕ, ℤ, ⊤, ◌%◌, ◌&&◌, ◌*◌, ◌*ℤ◌, ◌++◌,
+    ◌+◌, ◌+ℤ◌, ◌-◌, ◌-ℤ◌, ◌/◌, ◌<◌, ◌<ℤ◌, ◌>◌, ◌^◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌≤ℤ◌, ◌≥◌, ◌⊎◌
+
+abbrev pub denies {𝓁} : denies-given {𝓁, _}
+denies = record {
+  loop-rule = λ now. s.denies now.caller now.resource now.rule-iterator ≡ s.denies now.caller now.resource now.rules.now;
+}
+
+abbrev pub allows {𝓁} : allows-given {𝓁, _}
+allows = record {
+  loop-rule = λ now. s.allows now.caller now.resource now.rule-iterator ≡ s.allows now.caller now.resource now.rules.now;
+}
+
+abbrev pub visible {𝓁} : visible-given {𝓁, _}
+visible = record {
+  loop-record = λ now.
+    (now.out ++ s.visible_from now.caller now.i now.rules.now now.record-iterator ≡ s.visible now.caller now.rules.now now.records.now)
+    × (now.i + length now.record-iterator ≡ length now.records.now);
+}
+
+abbrev pub field_end {𝓁} : field_end-given {𝓁, _}
+field_end = record {
+  loop-i = λ now. (now.start ≤ now.i) × (now.i ≤ length now.line.now);
+  loop-i-measure = λ now. length now.line - now.i;
+}
+
+abbrev pub parse_id {𝓁} : parse_id-given {𝓁, _}
+parse_id = record {
+  loop-b = λ now. s.digits_from now.value now.b-iterator ≡ s.digits_from 0 now.field.now;
+}

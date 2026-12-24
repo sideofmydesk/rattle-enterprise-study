@@ -1,0 +1,6 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "g3_query_single_row_skips_tenant",
+    deps = ["@rattle//library/std"],
+)

@@ -1,0 +1,46 @@
+-- Retention filter (Edition 5, part 7). Invented rules, synthetic records, no real company or regulation.
+--
+-- A record is (category, end day, legal hold, erasure requested). Days count from an epoch.
+-- Categories: 1 unbound quote (kept 90 days), 2 policy (2555 days after it ends), 3 claim (3650 days
+-- after it closes), 4 marketing contact (30 days after consent ends). A record is purged when it is
+-- past its period (end + period < today), or when it is marketing data and erasure was requested.
+-- Two overrides keep a record whatever else holds: a legal hold, and a category we don't know.
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, None, Option, Some, [], cond, eqb, false, leb, ltb, not, true, ℕ, ◌&&◌, ◌*◌, ◌+◌, ◌++◌, ◌-◌, ◌||◌, ◌∷◌
+
+abbrev pub known : ℕ → Bool
+known cat = leb 1 cat && leb cat 4
+
+abbrev pub period : ℕ → ℕ
+period cat = cond (eqb cat 1) 90 (cond (eqb cat 2) 2555 (cond (eqb cat 3) 3650 (cond (eqb cat 4) 30 0)))
+
+abbrev pub expired : ℕ → ℕ → ℕ → Bool
+expired today cat end = ltb (end + period cat) today
+
+abbrev pub erasable : ℕ → Bool → Bool
+erasable cat erase = erase && eqb cat 4
+
+abbrev pub keep : ℕ → ℕ → ℕ → Bool → Bool → Bool
+keep today cat end hold erase = hold || not (known cat) || not (expired today cat end || erasable cat erase)
+
+-- The indices, counted from i, of the records to purge, in order.
+abbrev pub purge_from : ℕ → ℕ → List (ℕ × ℕ × Bool × Bool) → List ℕ
+purge_from _ _ [] = []
+purge_from today i (x ∷ xs) = cond (keep today x.0 x.1 x.2 x.3) [] [ i ] ++ purge_from today (suc i) xs
+
+abbrev pub purge : ℕ → List (ℕ × ℕ × Bool × Bool) → List ℕ
+purge today records = purge_from today 0 records
+
+-- Reading an id: one or more ASCII digits. Before each digit the value so far must be at most
+-- 1844674407370955160, so that value * 10 + 9 still fits in 64 bits; a longer number is refused.
+abbrev pub id_limit : ℕ
+id_limit = 1844674407370955160
+
+abbrev pub digits_from : ℕ → List ℕ → Option ℕ
+digits_from acc [] = Some acc
+digits_from acc (d ∷ ds) = cond (leb 48 d && leb d 57 && leb acc id_limit) (digits_from (acc * 10 + (d - 48)) ds) None
+
+abbrev pub parse_id : List ℕ → Option ℕ
+parse_id [] = None
+parse_id (d ∷ ds) = digits_from 0 (d ∷ ds)

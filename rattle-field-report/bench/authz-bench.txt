@@ -1,0 +1,8 @@
+input authz-1M.in: 41775692 bytes; outputs identical: True (exit, sha256[:12], bytes) rattle=0,b81fed508ce6,694903 rust=0,b81fed508ce6,694903
+rattle runs(s)=0.086 0.087 0.087 0.087 0.088 median=0.087s throughput=480.2 MB/s
+rust   runs(s)=0.087 0.090 0.088 0.086 0.087 median=0.087s throughput=478.2 MB/s
+rattle/rust median time ratio: 1.00x
+input authz-200k-2048rules.in: 8368899 bytes; outputs identical: True (exit, sha256[:12], bytes) rattle=0,5ac2b25612c4,135766 rust=0,5ac2b25612c4,135766
+rattle runs(s)=0.030 0.030 0.030 0.030 0.030 median=0.030s throughput=278.6 MB/s
+rust   runs(s)=0.027 0.027 0.027 0.027 0.026 median=0.027s throughput=312.1 MB/s
+rattle/rust median time ratio: 1.12x

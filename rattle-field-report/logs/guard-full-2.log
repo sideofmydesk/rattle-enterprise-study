@@ -1,0 +1,19 @@
+=== START 2026-12-21T01:57:29+00:00 bazel build //smuggling-guard:guard
+INFO: Invocation ID: c4ee37b0-7194-4bb6-88dd-7e583d277455
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //smuggling-guard:guard (0 packages loaded, 0 targets configured)
+Analyzing: target //smuggling-guard:guard (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //smuggling-guard:guard (2 packages loaded, 173 targets configured).
+[54 / 58] Checking the theorem of //smuggling-guard:guard; 1s disk-cache, processwrapper-sandbox
+[55 / 58] [Prepa] Checking the verdict of //smuggling-guard:guard
+[55 / 58] Checking the verdict of //smuggling-guard:guard; 1s disk-cache, processwrapper-sandbox
+INFO: Found 1 target...
+Target //smuggling-guard:guard up-to-date:
+  bazel-bin/smuggling-guard/guard
+INFO: Elapsed time: 7.525s, Critical Path: 7.15s
+INFO: 4 processes: 54 action cache hit, 1 internal, 3 processwrapper-sandbox.
+INFO: Build completed successfully, 4 total actions
+=== END 2026-12-21T01:57:37+00:00 exit=0 wall=7.5s

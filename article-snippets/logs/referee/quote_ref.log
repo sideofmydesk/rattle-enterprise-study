@@ -1,0 +1,20 @@
+=== START 2026-12-23T03:21:13+00:00 bazel build //referee/rattle/quote_ref:quote_ref
+INFO: Invocation ID: dc4ba320-5b60-45c5-8186-74703adf824e
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //referee/rattle/quote_ref:quote_ref (1 packages loaded, 0 targets configured)
+Analyzing: target //referee/rattle/quote_ref:quote_ref (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //referee/rattle/quote_ref:quote_ref (1 packages loaded, 6 targets configured).
+[6 / 10] Checking the theorem of //referee/rattle/quote_ref:quote_ref; 1s disk-cache, processwrapper-sandbox
+[7 / 10] Checking the verdict of //referee/rattle/quote_ref:quote_ref; 1s disk-cache, processwrapper-sandbox
+[8 / 10] [Prepa] RattlePublish referee/rattle/quote_ref/quote_ref
+INFO: Found 1 target...
+Target //referee/rattle/quote_ref:quote_ref up-to-date:
+  bazel-bin/referee/rattle/quote_ref/quote_ref
+INFO: Elapsed time: 5.226s, Critical Path: 5.02s
+INFO: 10 processes: 5 internal, 5 processwrapper-sandbox.
+INFO: Build completed successfully, 10 total actions
+INFO: 
+=== END 2026-12-23T03:21:18+00:00 exit=0 wall=5.2s

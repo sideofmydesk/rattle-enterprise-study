@@ -1,0 +1,161 @@
+=== START 2026-12-23T12:48:23+00:00 bazel build //followup/builds/bugs/3-smuggling:guard
+INFO: Invocation ID: be443f21-9714-4600-b03f-918840787a06
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //followup/builds/bugs/3-smuggling:guard (1 packages loaded, 0 targets configured)
+Analyzing: target //followup/builds/bugs/3-smuggling:guard (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //followup/builds/bugs/3-smuggling:guard (1 packages loaded, 7 targets configured).
+[6 / 10] Checking the theorem of //followup/builds/bugs/3-smuggling:guard; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/followup/builds/bugs/3-smuggling/BUILD.bazel:3:14: Checking the theorem of //followup/builds/bugs/3-smuggling:guard failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //followup/builds/bugs/3-smuggling:guard) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name guard --output bazel-out/k8-fastbuild/bin/followup/builds/bugs/3-smuggling/guard.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `verdict` has goals that its tactic doesn't prove
+   --> followup/builds/bugs/3-smuggling/src/main.rt:210:1
+    |
+210 | fn verdict(w: &[u8]) -> u8
+    | ^
+    given lines : verdict-lines → Type κ
+    given lines-measure : verdict-lines-measure → ℕ
+      -- verdict-lines is { this-call : ThisCall; args : { w : slice-RefSlice-Value ℕ; }; w : slice-RefSlice-Value ℕ; first : ℕ; p : ℕ; p-initial : ℕ; n : ℕ; n-initial : ℕ; ok : Bool; ok-initial : Bool; cl : ℕ; cl-initial : ℕ; te : ℕ; te-initial : ℕ; target : Target; }
+      -- verdict-lines-measure is { args : { w : List ℕ; }; w : List ℕ; p : ℕ; n : ℕ; ok : Bool; cl : ℕ; te : ℕ; }
+      this-call : ThisCall
+      args : { w : slice-RefSlice-Value ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { w-length : (2 * (length args.w.now)) < (address_space target); w-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.w.now; }
+      scan_line-first : { result : ℕ; ensures : ⟦exact : result ≡ specs.scan_line w.now p c; bounded : result ≤ c⟧ where w = args.w, p = 0, c = 8192, result = scan_line-first.result; range : scan_line-first.result < (address_space target); }
+      if-first-gt0 : { is : 0 < scan_line-first.result; }
+      crlf_at : { result : Bool; ensures : { value : ⟦result ≡ specs.crlf_at w.now p⟧ where w = args.w, p = scan_line-first.result, result = crlf_at.result; }; }
+      if-crlf_at : { is : crlf_at.result ≡ true; }
+      -- no longer known: if-first-gt0, crlf_at, if-crlf_at
+      not-then-first-gt0 : { branch :
+      | inl way
+        if-first-gt0 : { is : scan_line-first.result ≤ 0; }
+      | inr (inl way)
+        if-first-gt0 : { is : 0 < scan_line-first.result; }
+        crlf_at : { result : Bool; ensures : { value : ⟦result ≡ specs.crlf_at w.now p⟧ where w = args.w, p = scan_line-first.result, result = crlf_at.result; }; }
+        if-crlf_at : { is : crlf_at.result ≡ false; }
+      | inr (inr way)
+        -- as in the way before, through crlf_at
+        if-crlf_at : { is : crlf_at.result ≡ true; }
+        if-first-le8192 : { is : 8192 < (scan_line-first.result + 2); }
+      }
+      -- no longer known: not-then-first-gt0
+      if-first-gt0 : { is : 0 < scan_line-first.result; }
+      crlf_at : { result : Bool; ensures : { value : ⟦result ≡ specs.crlf_at w.now p⟧ where w = args.w, p = scan_line-first.result, result = crlf_at.result; }; }
+      if-crlf_at : { is : crlf_at.result ≡ true; }
+      if-first-le8192 : { is : (scan_line-first.result + 2) ≤ 8192; }
+      p : { result : ℕ; is : p.result ≡ scan_line-first.result + 2; range : p.result < (address_space target); }
+      lines : { p : ℕ; n : ℕ; ok : Bool; cl : ℕ; te : ℕ; invariant : verdict.lines { this-call = this-call; args = args; w = args.w; first = scan_line-first.result; p = lines.p; n = lines.n; ok = lines.ok; cl = lines.cl; te = lines.te; p-initial = p.result; n-initial = 100; ok-initial = true; cl-initial = 0; te-initial = 0; target = target; }; }
+      ranges-lines : { p : lines.p < (address_space target); n : lines.n < (address_space target); cl : lines.cl < (address_space target); te : lines.te < (address_space target); }
+      if-n-eq0 : { is : lines.n ≡ 0; }
+      -- no longer known: if-n-eq0
+      if-n-eq0 : { is : ¬ (lines.n ≡ 0); }
+      scan_line-l : { result : ℕ; ensures : ⟦exact : result ≡ specs.scan_line w.now p c; bounded : result ≤ c⟧ where w = args.w, p = lines.p, c = 8192, result = scan_line-l.result; range : scan_line-l.result < (address_space target); }
+      if-p-le8192 : { is : ((lines.p + scan_line-l.result) + 2) ≤ 8192; }
+      -- no longer known: if-p-le8192
+      not-then-p-le8192 : { branch :
+      | inl way
+        if-p-le8192 : { is : 8192 < ((lines.p + scan_line-l.result) + 2); }
+      | inr way
+        if-p-le8192 : { is : ((lines.p + scan_line-l.result) + 2) ≤ 8192; }
+        crlf_at-then-p-le8192 : { result : Bool; ensures : { value : ⟦result ≡ specs.crlf_at w.now p⟧ where w = args.w, p = lines.p + scan_line-l.result, result = crlf_at-then-p-le8192.result; }; }
+        if-crlf_at-then-p-le8192 : { is : crlf_at-then-p-le8192.result ≡ false; }
+      }
+      -- no longer known: not-then-p-le8192
+      if-p-le8192 : { is : ((lines.p + scan_line-l.result) + 2) ≤ 8192; }
+      crlf_at-then-p-le8192 : { result : Bool; ensures : { value : ⟦result ≡ specs.crlf_at w.now p⟧ where w = args.w, p = lines.p + scan_line-l.result, result = crlf_at-then-p-le8192.result; }; }
+      if-crlf_at-then-p-le8192 : { is : crlf_at-then-p-le8192.result ≡ true; }
+      if-l-eq0 : { is : ¬ (scan_line-l.result ≡ 0); }
+      if-ok : { is : lines.ok ≡ true; }
+      -- no longer known: if-ok
+      after-if-ok : { value : Bool; branch :
+      | inl way
+        if-ok : { is : lines.ok ≡ true; }
+        line_ok : { result : Bool; ensures : { value : ⟦result ≡ specs.line_ok w.now p l⟧ where w = args.w, p = lines.p, l = scan_line-l.result, result = line_ok.result; }; }
+        if-line_ok : { is : line_ok.result ≡ true; }
+        value-is : after-if-ok.value ≡ true
+      | inr way
+        not-then-ok : { branch :
+        | inl way
+          if-ok : { is : lines.ok ≡ false; }
+        | inr way
+          if-ok : { is : lines.ok ≡ true; }
+          line_ok : { result : Bool; ensures : { value : ⟦result ≡ specs.line_ok w.now p l⟧ where w = args.w, p = lines.p, l = scan_line-l.result, result = line_ok.result; }; }
+          if-line_ok : { is : line_ok.result ≡ false; }
+        }
+        value-is : after-if-ok.value ≡ false
+      }
+      is_cl_line : { result : Bool; ensures : { value : ⟦result ≡ specs.is_cl_line w.now p l⟧ where w = args.w, p = lines.p, l = scan_line-l.result, result = is_cl_line.result; }; }
+      b2n : { result : ℕ; ensures : { value : ⟦result ≡ cond b 1 0⟧ where b = is_cl_line.result, result = b2n.result; }; range : b2n.result < (address_space target); }
+      cl : { result : ℕ; is : cl.result ≡ lines.cl + b2n.result; range : cl.result < (address_space target); }
+      is_te_line : { result : Bool; ensures : { value : ⟦result ≡ specs.is_te_line w.now p l⟧ where w = args.w, p = lines.p, l = scan_line-l.result, result = is_te_line.result; }; }
+      b2n-2 : { result : ℕ; ensures : { value : ⟦result ≡ cond b 1 0⟧ where b = is_te_line.result, result = b2n-2.result; }; range : b2n-2.result < (address_space target); }
+      te : { result : ℕ; is : te.result ≡ lines.te + b2n-2.result; range : te.result < (address_space target); }
+      p-2 : { result : ℕ; is : p-2.result ≡ (lines.p + scan_line-l.result) + 2; range : p-2.result < (address_space target); }
+      n : { result : ℕ; is : n.result ≡ lines.n - 1; range : n.result < (address_space target); }
+      -- no longer known: if-l-eq0, after-if-ok, is_cl_line, b2n, cl, is_te_line, b2n-2, te, p-2, n
+      if-l-eq0 : { is : scan_line-l.result ≡ 0; }
+      if-not-ok : { value : ℕ; branch :
+      | inl way
+        if-not-ok : { is : lines.ok ≡ false; }
+        value-is : if-not-ok.value ≡ 3
+      | inr way
+        if-not-ok : { is : lines.ok ≡ true; }
+        if-cl-ge3 : { value : ℕ; branch :
+        | inl way
+          if-cl-ge3 : { is : 3 ≤ lines.cl; }
+          value-is : if-cl-ge3.value ≡ 4
+        | inr way
+          if-cl-ge3 : { is : lines.cl < 3; }
+          after-if-cl-ge1 : { value : ℕ; branch :
+          | inl way
+            if-cl-ge1 : { is : 1 ≤ lines.cl; }
+            if-te-ge1 : { is : 1 ≤ lines.te; }
+            value-is : after-if-cl-ge1.value ≡ 5
+          | inr way
+            not-then-cl-ge1 : { branch :
+            | inl way
+              if-cl-ge1 : { is : lines.cl < 1; }
+            | inr way
+              if-cl-ge1 : { is : 1 ≤ lines.cl; }
+              if-te-ge1 : { is : lines.te < 1; }
+            }
+            if-te-ge2 : { value : ℕ; branch :
+            | inl way
+              if-te-ge2 : { is : 2 ≤ lines.te; }
+              value-is : if-te-ge2.value ≡ 6
+            | inr way
+              if-te-ge2 : { is : lines.te < 2; }
+              value-is : if-te-ge2.value ≡ 0
+            }
+            ranges-if-te-ge2 : { value : if-te-ge2.value < (2 ^ 8); }
+            value-is : after-if-cl-ge1.value ≡ if-te-ge2.value
+          }
+          ranges-after-if-cl-ge1 : { value : after-if-cl-ge1.value < (2 ^ 8); }
+          value-is : if-cl-ge3.value ≡ after-if-cl-ge1.value
+        }
+        ranges-if-cl-ge3 : { value : if-cl-ge3.value < (2 ^ 8); }
+        value-is : if-not-ok.value ≡ if-cl-ge3.value
+      }
+      ranges-if-not-ok : { value : if-not-ok.value < (2 ^ 8); }
+    goal returns, line 249 : ⟦result ≡ specs.verdict w.now⟧ where w = args.w, result = if-not-ok.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.guard.crate.needs use verdict-returns-goal
+      pub verdict-returns {𝓁} : verdict-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      verdict-returns known = grind_qf
+
+found 1 error
+Target //followup/builds/bugs/3-smuggling:guard failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 11.064s, Critical Path: 10.86s
+INFO: 7 processes: 5 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T12:48:34+00:00 exit=1 wall=11.1s

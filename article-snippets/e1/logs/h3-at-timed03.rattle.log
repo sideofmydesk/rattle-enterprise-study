@@ -1,0 +1,16 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //e1/programs/h3-at:index (0 packages loaded, 0 targets configured)
+Analyzing: target //e1/programs/h3-at:index (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //e1/programs/h3-at:index (0 packages loaded, 0 targets configured).
+[7 / 10] [Prepa] Checking the verdict of //e1/programs/h3-at:index
+[7 / 10] Checking the verdict of //e1/programs/h3-at:index; 1s processwrapper-sandbox
+[8 / 10] [Prepa] RattlePublish e1/programs/h3-at/index
+INFO: Found 1 target...
+Target //e1/programs/h3-at:index up-to-date:
+  bazel-bin/e1/programs/h3-at/index
+INFO: Elapsed time: 4.352s, Critical Path: 4.19s
+INFO: 7 processes: 2 internal, 5 processwrapper-sandbox.
+INFO: Build completed successfully, 7 total actions

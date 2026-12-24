@@ -1,0 +1,19 @@
+=== START 2026-12-23T03:18:53+00:00 bazel build //guards/demo:demo
+INFO: Invocation ID: 6ab0794f-5f17-4d57-89df-a09cb867aa83
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //guards/demo:demo (1 packages loaded, 0 targets configured)
+Analyzing: target //guards/demo:demo (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //guards/demo:demo (1 packages loaded, 6 targets configured).
+[6 / 10] Checking the theorem of //guards/demo:demo; 1s disk-cache, processwrapper-sandbox
+[7 / 10] Checking the verdict of //guards/demo:demo; 1s disk-cache, processwrapper-sandbox
+INFO: Found 1 target...
+Target //guards/demo:demo up-to-date:
+  bazel-bin/guards/demo/demo
+INFO: Elapsed time: 4.709s, Critical Path: 4.51s
+INFO: 6 processes: 4 action cache hit, 2 internal, 4 processwrapper-sandbox.
+INFO: Build completed successfully, 6 total actions
+INFO: 
+=== END 2026-12-23T03:18:58+00:00 exit=0 wall=4.7s

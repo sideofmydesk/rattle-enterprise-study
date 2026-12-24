@@ -1,0 +1,16 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+pub mod Properties
+
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.pa3_before_contract.specs use digits_from, parse_id
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use List, length, refl, ℕ, ◌∷◌, ◌≡◌, ◌<◌, []
+from std.List use append-nil, append_assoc
+
+-- A field that isn't empty is read by `digits_from 0`.
+pub parse_id-nonempty : (xs : List ℕ) → zero < length xs → parse_id xs ≡ digits_from zero xs
+parse_id-nonempty [] h = absurd omega
+parse_id-nonempty (x ∷ xs) h = refl
+
+pub ruleset default_tactic = (auto, append-nil, append_assoc, parse_id-nonempty)

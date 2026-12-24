@@ -1,0 +1,7 @@
+from Prim.Native.Nat use ℕ
+from native.Bool use ltb
+from std.Bool use cond
+
+-- v, pushed into [lo, hi]
+abbrev pub clamp : ℕ → ℕ → ℕ → ℕ
+clamp v lo hi = cond (ltb v lo) lo (cond (ltb hi v) hi v)

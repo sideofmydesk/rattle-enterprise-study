@@ -1,0 +1,7 @@
+"""Hands-on Rattle module, modeled on rattle/tests/outside."""
+
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "/srv/workspaces/rattle/rattle",
+)

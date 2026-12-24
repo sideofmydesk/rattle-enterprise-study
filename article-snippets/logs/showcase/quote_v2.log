@@ -1,0 +1,69 @@
+=== START 2026-12-23T03:01:40+00:00 bazel build //showcase/v2/quote_v2:quote_v2
+INFO: Invocation ID: 983d56fe-eca0-4c63-9f3c-50cbf6f7d299
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //showcase/v2/quote_v2:quote_v2 (1 packages loaded, 0 targets configured)
+Analyzing: target //showcase/v2/quote_v2:quote_v2 (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //showcase/v2/quote_v2:quote_v2 (1 packages loaded, 6 targets configured).
+[7 / 9] [Prepa] Checking the theorem of //showcase/v2/quote_v2:quote_v2
+[7 / 9] Checking the theorem of //showcase/v2/quote_v2:quote_v2; 1s disk-cache, processwrapper-sandbox
+INFO: Found 1 target...
+Target //showcase/v2/quote_v2:quote_v2 up-to-date:
+  bazel-bin/external/rattle+/library/core/core.rtb
+  bazel-bin/external/rattle+/library/os/os.rtb
+  bazel-bin/external/rattle+/library/access/access.rtb
+  bazel-bin/external/rattle+/library/global/global.rtb
+  bazel-bin/external/rattle+/library/alloc/alloc.rtb
+  bazel-bin/external/rattle+/library/heap/heap.rtb
+  bazel-bin/external/rattle+/library/std/std.rtb
+  bazel-bin/showcase/v2/quote_v2/quote_v2.rtb
+  bazel-bin/external/rattle+/library/core/core.rts
+  bazel-bin/external/rattle+/library/os/os.rts
+  bazel-bin/external/rattle+/library/access/access.rts
+  bazel-bin/external/rattle+/library/global/global.rts
+  bazel-bin/external/rattle+/library/alloc/alloc.rts
+  bazel-bin/external/rattle+/library/heap/heap.rts
+  bazel-bin/external/rattle+/library/std/std.rts
+  bazel-bin/showcase/v2/quote_v2/quote_v2.rts
+  bazel-bin/external/rattle+/library/core/core.rtg
+  bazel-bin/external/rattle+/library/os/os.rtg
+  bazel-bin/external/rattle+/library/access/access.rtg
+  bazel-bin/external/rattle+/library/global/global.rtg
+  bazel-bin/external/rattle+/library/alloc/alloc.rtg
+  bazel-bin/external/rattle+/library/heap/heap.rtg
+  bazel-bin/external/rattle+/library/std/std.rtg
+  bazel-bin/showcase/v2/quote_v2/quote_v2.rtg
+  bazel-bin/external/rattle+/library/core/core.rto
+  bazel-bin/external/rattle+/library/os/os.rto
+  bazel-bin/external/rattle+/library/access/access.rto
+  bazel-bin/external/rattle+/library/global/global.rto
+  bazel-bin/external/rattle+/library/alloc/alloc.rto
+  bazel-bin/external/rattle+/library/heap/heap.rto
+  bazel-bin/external/rattle+/library/std/std.rto
+  bazel-bin/showcase/v2/quote_v2/quote_v2.rto
+  bazel-bin/showcase/v2/quote_v2/quote_v2.rti
+  bazel-bin/showcase/v2/quote_v2/quote_v2.rtc
+  bazel-bin/external/rattle+/library/core/core.tests.theorem
+  bazel-bin/external/rattle+/library/core/core.typing
+  bazel-bin/external/rattle+/library/os/os.tests.theorem
+  bazel-bin/external/rattle+/library/os/os.typing
+  bazel-bin/external/rattle+/library/access/access.tests.theorem
+  bazel-bin/external/rattle+/library/access/access.typing
+  bazel-bin/external/rattle+/library/global/global.tests.theorem
+  bazel-bin/external/rattle+/library/global/global.typing
+  bazel-bin/external/rattle+/library/alloc/alloc.tests.theorem
+  bazel-bin/external/rattle+/library/alloc/alloc.typing
+  bazel-bin/external/rattle+/library/heap/heap.tests.theorem
+  bazel-bin/external/rattle+/library/heap/heap.typing
+  bazel-bin/external/rattle+/library/std/std.tests.theorem
+  bazel-bin/external/rattle+/library/std/std.typing
+  bazel-bin/showcase/v2/quote_v2/quote_v2.tests.theorem
+  bazel-bin/showcase/v2/quote_v2/quote_v2.typing
+INFO: Elapsed time: 3.968s, Critical Path: 3.78s
+INFO: 9 processes: 1 internal, 8 processwrapper-sandbox.
+INFO: Build completed successfully, 9 total actions
+INFO: 
+INFO: 
+=== END 2026-12-23T03:01:44+00:00 exit=0 wall=4.0s

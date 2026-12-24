@@ -1,0 +1,27 @@
+=== START 2026-12-23T03:31:25+00:00 bazel build //gaps/fuel-jwt:jwt
+INFO: Invocation ID: 2ae9c57c-09b5-48c8-a47b-d4ebca23e2e3
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //gaps/fuel-jwt:jwt (0 packages loaded, 0 targets configured)
+Analyzing: target //gaps/fuel-jwt:jwt (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //gaps/fuel-jwt:jwt (0 packages loaded, 0 targets configured).
+[2 / 6] Checking the theorem of //gaps/fuel-jwt:jwt; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/gaps/fuel-jwt/BUILD.bazel:3:14: Checking the theorem of //gaps/fuel-jwt:jwt failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //gaps/fuel-jwt:jwt) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name jwt --output bazel-out/k8-fastbuild/bin/gaps/fuel-jwt/jwt.theorem --threads 12 --logic-hashes ... (remaining 115 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+  --> gaps/fuel-jwt/proofs/Fuel.antt:21:17
+   |
+21 | false-check n = grind_qf
+   |                 ^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `n ≡ suc n`, at `n` = `0`
+
+found 1 error
+Target //gaps/fuel-jwt:jwt failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.379s, Critical Path: 2.21s
+INFO: 3 processes: 2 internal, 1 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T03:31:27+00:00 exit=1 wall=2.4s

@@ -1,0 +1,35 @@
+//! upper: copies standard input to standard output, with a-z made A-Z. Its limit says that, apart
+//! from the runtime's own calls, it reads only descriptor 0 and writes only descriptor 1. The buffer
+//! is on the stack, so it needs no heap.
+
+use std::io;
+
+#[unconfined]
+fn main() -> u8
+    spec { λ run. limited_to (λ _. call_on "read" 0 ∪ call_on "write" 1) this-clauses run }
+{
+    let mut buf = [0u8; 4096];
+    loop {
+        let n = match io::read(0, &mut buf) {
+            Ok(n) => n,
+            Err(_) => return 2,
+        };
+        if n == 0 {
+            return 0;
+        }
+        let mut i: usize = 0;
+        while i < n && i < buf.len() {
+            if buf[i] >= b'a' && buf[i] <= b'z' {
+                buf[i] = buf[i] - 32;
+            }
+            i += 1;
+        }
+        let mut done: usize = 0;
+        while done < n && n <= buf.len() {
+            match io::write(1, &buf[done..n]) {
+                Ok(k) => done += k,
+                Err(_) => return 3,
+            }
+        }
+    }
+}

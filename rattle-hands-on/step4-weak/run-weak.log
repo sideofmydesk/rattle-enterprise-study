@@ -1,0 +1,18 @@
+INFO: Invocation ID: 3e312dd4-ec65-4cf4-922e-99df9577dcce
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //step4-weak:clamp (0 packages loaded, 0 targets configured)
+Analyzing: target //step4-weak:clamp (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //step4-weak:clamp (0 packages loaded, 0 targets configured).
+INFO: Found 1 target...
+Target //step4-weak:clamp up-to-date:
+  bazel-bin/step4-weak/clamp
+INFO: Elapsed time: 0.166s, Critical Path: 0.00s
+INFO: 1 process: 1 internal.
+INFO: Build completed successfully, 1 total action
+INFO: Running command line: bazel-bin/step4-weak/clamp
+clamp(5, 10, 20) = 5
+clamp(15, 10, 20) = 15
+clamp(25, 10, 20) = 20

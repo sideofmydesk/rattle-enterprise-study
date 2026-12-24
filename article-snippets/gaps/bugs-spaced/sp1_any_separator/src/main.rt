@@ -1,0 +1,330 @@
+//! egress-scrubber: copies stdin to stdout, masking card numbers, SSNs and AWS access key ids (see specs/Lib.antt).
+
+#![targets("x86_64-linux")]
+
+use std::io::Read;
+
+ghost { from native.List use get_or };
+
+/// The byte at i, or 0 past the end.
+#[total]
+fn byte(w: &[u8], i: usize) -> u8
+    ensures { result ≡ specs.byte w.now i }
+{
+    if i < w.len() { w[i] } else { 0 }
+}
+
+#[total]
+fn is_digit(b: u8) -> bool
+    ensures { result ≡ specs.is_digit b }
+{
+    b >= b'0' && b <= b'9'
+}
+
+#[total]
+fn is_key(b: u8) -> bool
+    ensures { result ≡ specs.is_key b }
+{
+    is_digit(b) || (b >= b'A' && b <= b'Z')
+}
+
+/// How many digits end just before i, at most `cap`.
+#[total]
+fn left_run(w: &[u8], i: usize, cap: usize) -> usize
+    ensures exact { result ≡ specs.left_run w.now i cap }
+    ensures bounded { result ≤ i × result ≤ cap }
+{
+    let mut n = 0;
+    while n < cap && n < i && is_digit(byte(w, i - n - 1)) {
+        n += 1;
+    }
+    n
+}
+
+/// How many digits start at i, at most `cap`.
+#[total]
+fn right_run(w: &[u8], i: usize, cap: usize) -> usize
+    requires { i < 1099511627776 × cap ≤ 20 }
+    ensures exact { result ≡ specs.right_run w.now i cap }
+    ensures bounded { result ≤ cap }
+{
+    let mut n = 0;
+    while n < cap && is_digit(byte(w, i + n)) {
+        n += 1;
+    }
+    n
+}
+
+#[total]
+fn luhn_double(d: usize) -> usize
+    requires { d < 256 }
+    ensures { result ≡ specs.luhn_double d }
+{
+    if d >= 5 { d * 2 - 9 } else { d * 2 }
+}
+
+/// The Luhn check of the n digits from s.
+#[total]
+fn luhn_ok(w: &[u8], s: usize, n: usize) -> bool
+    requires { s < 1099511627776 × n ≤ 40 }
+    ensures { result ≡ specs.luhn_ok w.now s n }
+{
+    let mut sum: usize = 0;
+    let mut j: usize = 0;
+    while j < n {
+        let b = byte(w, s + j) as usize;
+        let d = if b >= 48 { b - 48 } else { 0 };
+        let r = n - j;
+        if r % 2 == 0 {
+            sum += luhn_double(d);
+        } else {
+            sum += d;
+        }
+        j += 1;
+    }
+    sum % 10 == 0
+}
+
+#[total]
+fn card_mask(w: &[u8], i: usize) -> bool
+    requires { i < 1099511627776 }
+    ensures { result ≡ specs.card_mask w.now i }
+{
+    if !is_digit(byte(w, i)) {
+        return false;
+    }
+    let l = left_run(w, i, 20);
+    let r = right_run(w, i, 20);
+    let n = l + r;
+    n >= 13 && n <= 19 && luhn_ok(w, i - l, n) && l >= 6 && l + 4 < n
+}
+
+#[total]
+fn is_sep(b: u8) -> bool
+    ensures { result ≡ specs.is_sep b }
+{
+    b == b' ' || b == b'-'
+}
+
+/// A digit, or one space or dash with a digit on each side.
+#[total]
+fn card_char(w: &[u8], p: usize) -> bool
+    requires { p < 2199023255552 }
+    ensures { result ≡ specs.card_char w.now p }
+{
+    is_digit(byte(w, p)) || (p >= 1 && is_sep(byte(w, p)))
+}
+
+/// How many card characters end just before i, at most `cap`.
+#[total]
+fn spaced_left(w: &[u8], i: usize, cap: usize) -> usize
+    requires { i < 1099511627776 }
+    ensures exact { result ≡ specs.spaced_left w.now i cap }
+    ensures bounded { result ≤ i × result ≤ cap }
+{
+    let mut n = 0;
+    while n < cap && n < i && card_char(w, i - n - 1) {
+        n += 1;
+    }
+    n
+}
+
+/// How many card characters start at i, at most `cap`.
+#[total]
+fn spaced_right(w: &[u8], i: usize, cap: usize) -> usize
+    requires { i < 1099511627776 × cap ≤ 40 }
+    ensures exact { result ≡ specs.spaced_right w.now i cap }
+    ensures bounded { result ≤ cap }
+{
+    let mut n = 0;
+    while n < cap && card_char(w, i + n) {
+        n += 1;
+    }
+    n
+}
+
+/// How many of the n bytes from p are digits.
+#[total]
+fn digits_in(w: &[u8], p: usize, n: usize) -> usize
+    requires { p < 1099511627776 × n ≤ 80 }
+    ensures exact { result ≡ specs.digits_in w.now p n }
+    ensures bounded { result ≤ n }
+{
+    let mut c: usize = 0;
+    let mut j: usize = 0;
+    while j < n {
+        if is_digit(byte(w, p + j)) {
+            c += 1;
+        }
+        j += 1;
+    }
+    c
+}
+
+/// The Luhn check of the digits among the n bytes from s, d of them.
+#[total]
+fn spaced_luhn(w: &[u8], s: usize, n: usize, d: usize) -> bool
+    requires { s < 1099511627776 × n ≤ 80 }
+    ensures { result ≡ specs.sluhn_ok w.now s n d }
+{
+    let mut sum: usize = 0;
+    let mut left: usize = d;
+    let mut j: usize = 0;
+    while j < n {
+        let b = byte(w, s + j);
+        if is_digit(b) {
+            let x = (b - b'0') as usize;
+            if left % 2 == 0 {
+                sum += luhn_double(x);
+            } else {
+                sum += x;
+            }
+            if left >= 1 {
+                left -= 1;
+            }
+        }
+        j += 1;
+    }
+    sum % 10 == 0
+}
+
+#[total]
+fn spaced_mask(w: &[u8], i: usize) -> bool
+    requires { i < 1099511627776 }
+    ensures { result ≡ specs.spaced_mask w.now i }
+{
+    if !is_digit(byte(w, i)) {
+        return false;
+    }
+    let l = spaced_left(w, i, 40);
+    let r = spaced_right(w, i, 40);
+    let d = digits_in(w, i - l, l + r);
+    d >= 13 && d <= 19 && spaced_luhn(w, i - l, l + r, d) && digits_in(w, i - l, l) >= 6 && digits_in(w, i, r) >= 5
+}
+
+#[total]
+fn ssn_at(w: &[u8], s: usize) -> bool
+    requires { s < 1099511627776 }
+    ensures { result ≡ specs.ssn_at w.now s }
+{
+    (s == 0 || !is_digit(byte(w, s - 1)))
+        && is_digit(byte(w, s)) && is_digit(byte(w, s + 1)) && is_digit(byte(w, s + 2)) && byte(w, s + 3) == b'-'
+        && is_digit(byte(w, s + 4)) && is_digit(byte(w, s + 5)) && byte(w, s + 6) == b'-'
+        && is_digit(byte(w, s + 7)) && is_digit(byte(w, s + 8)) && is_digit(byte(w, s + 9)) && is_digit(byte(w, s + 10))
+        && !is_digit(byte(w, s + 11))
+}
+
+#[total]
+fn ssn_mask(w: &[u8], i: usize) -> bool
+    requires { i < 1099511627776 }
+    ensures { result ≡ specs.ssn_mask w.now i }
+{
+    if !is_digit(byte(w, i)) {
+        return false;
+    }
+    let mut found = ssn_at(w, i);
+    let mut k: usize = 1;
+    while k <= 10 {
+        if k <= i && ssn_at(w, i - k) {
+            found = true;
+        }
+        k += 1;
+    }
+    found
+}
+
+#[total]
+fn keys_from(w: &[u8], p: usize, c: usize) -> bool
+    requires { p < 2199023255552 × c ≤ 16 }
+    ensures { result ≡ specs.keys_from w.now p c }
+{
+    let mut j: usize = 0;
+    while j < c {
+        if !is_key(byte(w, p + j)) {
+            return false;
+        }
+        j += 1;
+    }
+    true
+}
+
+#[total]
+fn akia_at(w: &[u8], s: usize) -> bool
+    requires { s < 1099511627776 }
+    ensures { result ≡ specs.akia_at w.now s }
+{
+    byte(w, s) == b'A' && byte(w, s + 1) == b'K' && byte(w, s + 2) == b'I' && byte(w, s + 3) == b'A'
+        && keys_from(w, s + 4, 16)
+}
+
+/// Some key id starts between 4 and 19 places before i.
+#[total]
+fn akia_scan(w: &[u8], i: usize) -> bool
+    requires { i < 1099511627776 }
+    ensures { result ≡ specs.akia_back w.now i 19 }
+{
+    let mut found = false;
+    let mut k: usize = 1;
+    while k <= 19 {
+        if k >= 4 && k <= i && akia_at(w, i - k) {
+            found = true;
+        }
+        k += 1;
+    }
+    found
+}
+
+#[total]
+fn akia_mask(w: &[u8], i: usize) -> bool
+    requires { i < 1099511627776 }
+    ensures { result ≡ specs.akia_mask w.now i }
+{
+    // Only a key character can be masked as part of a key id, and most bytes are not one.
+    if !is_key(byte(w, i)) {
+        return false;
+    }
+    akia_scan(w, i)
+}
+
+#[total]
+fn masked(w: &[u8], i: usize) -> bool
+    requires { i < 1099511627776 }
+    ensures { result ≡ specs.masked w.now i }
+{
+    card_mask(w, i) || spaced_mask(w, i) || ssn_mask(w, i) || akia_mask(w, i)
+}
+
+/// The scrubbed copy of w.
+#[total]
+fn scrub(w: &[u8]) -> Vec<u8>
+    requires { length w.now < 1099511627776 }
+    ensures { result ≡ specs.scrub w.now }
+{
+    let mut out = Vec::new();
+    let mut i: usize = 0;
+    for &b in w {
+        if masked(w, i) {
+            out.push(b'*');
+        } else {
+            out.push(b);
+        }
+        i += 1;
+    }
+    out
+}
+
+#[unconfined]
+fn main() -> u8 {
+    let mut input = Vec::new();
+    if std::io::stdin().read_to_end(&mut input).is_err() {
+        return 2;
+    }
+    if input.len() >= 1099511627776 {
+        return 1;
+    }
+    let out = scrub(input.as_slice());
+    if std::io::write_all(1, &out).is_err() {
+        return 2;
+    }
+    0
+}

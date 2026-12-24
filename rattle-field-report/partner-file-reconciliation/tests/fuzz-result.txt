@@ -1,0 +1,2 @@
+6000 random files, 0 mismatches; verdicts seen: {0: 942, 1: 3231, 2: 1428, 3: 368, 4: 31}
+6000 random files, 0 mismatches; verdicts seen: {0: 944, 1: 3210, 2: 1423, 3: 387, 4: 36}

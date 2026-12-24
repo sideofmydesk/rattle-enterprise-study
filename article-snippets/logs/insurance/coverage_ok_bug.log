@@ -1,0 +1,65 @@
+=== START 2026-12-23T02:50:10+00:00 bazel build //insurance/coverage_ok_bug
+INFO: Invocation ID: c37a01cc-fa5c-4b50-8a3f-509255db28f7
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //insurance/coverage_ok_bug:coverage_ok_bug (5 packages loaded, 6 targets configured)
+Analyzing: target //insurance/coverage_ok_bug:coverage_ok_bug (5 packages loaded, 6 targets configured)
+
+INFO: Analyzed target //insurance/coverage_ok_bug:coverage_ok_bug (174 packages loaded, 8299 targets configured).
+[38 / 70] [Prepa] Checking the contracts of @rattle//library/core:core
+[68 / 70] Checking the theorem of //insurance/coverage_ok_bug:coverage_ok_bug; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/insurance/coverage_ok_bug/BUILD.bazel:3:15: Checking the theorem of //insurance/coverage_ok_bug:coverage_ok_bug failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //insurance/coverage_ok_bug:coverage_ok_bug) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name coverage_ok_bug --output bazel-out/k8-fastbuild/bin/insurance/coverage_ok_bug/coverage_ok_bug.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `coverage_ok` has goals that its tactic doesn't prove
+ --> insurance/coverage_ok_bug/src/lib.rt:7:1
+  |
+7 | pub fn coverage_ok(financed: bool, collision: bool, comprehensive: bool) -> bool
+  | ^
+      this-call : ThisCall
+      args : { financed : Bool; collision : Bool; comprehensive : Bool; }
+      after-if-not-financed : { value : Bool; branch :
+      | inl way
+        after-if-not-financed-2 : { branch :
+        | inl way
+          if-not-financed : { is : args.financed ≡ false; }
+        | inr way
+          if-not-financed : { is : args.financed ≡ true; }
+          after-if-collision : { branch :
+          | inl way
+            if-collision : { is : args.collision ≡ true; }
+          | inr way
+            if-collision : { is : args.collision ≡ false; }
+            if-comprehensive : { is : args.comprehensive ≡ true; }
+          }
+        }
+        value-is : after-if-not-financed.value ≡ true
+      | inr way
+        if-not-financed : { is : args.financed ≡ true; }
+        if-collision : { is : args.collision ≡ false; }
+        if-comprehensive : { is : args.comprehensive ≡ false; }
+        value-is : after-if-not-financed.value ≡ false
+      }
+    goal returns, line 10 : ⟦result ≡ specs.coverage_ok financed collision comprehensive⟧ where financed = args.financed, collision = args.collision, comprehensive = args.comprehensive, result = after-if-not-financed.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.coverage_ok_bug.contracts.coverage_ok-ensures-as-written {𝓁} record {} known.this-call known.args.financed known.args.collision known.args.comprehensive known.after-if-not-financed.value`
+      -- at `Rattle.coverage_ok_bug.specs.coverage_ok known.args.financed known.args.collision known.args.comprehensive` = `std.Bool.false`, `known.after-if-not-financed.value` = `std.Bool.true`
+      -- `known.args.financed` = `std.Bool.true`, `std.Bool.not known.args.financed` = `std.Bool.false`, `known.args.collision` = `std.Bool.true`, `known.args.comprehensive` = `std.Bool.false`, `std.Bool.◌&&◌ known.args.collision known.args.comprehensive`
+      -- = `std.Bool.false`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.coverage_ok_bug.crate.needs use coverage_ok-returns-goal
+      pub coverage_ok-returns {𝓁} : coverage_ok-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      coverage_ok-returns known = grind_qf
+
+found 1 error
+Target //insurance/coverage_ok_bug:coverage_ok_bug failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 3.172s, Critical Path: 2.04s
+INFO: 69 processes: 60 disk cache hit, 9 internal.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T02:50:13+00:00 exit=1 wall=3.2s

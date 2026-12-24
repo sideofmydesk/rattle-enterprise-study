@@ -1,0 +1,44 @@
+=== START 2026-12-21T01:35:52+00:00 bazel build //egress-scrubber:scrub
+INFO: Invocation ID: 13d95e24-c4c9-4f95-806b-817aac848fe7
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //egress-scrubber:scrub (1 packages loaded, 0 targets configured)
+Analyzing: target //egress-scrubber:scrub (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //egress-scrubber:scrub (3 packages loaded, 178 targets configured).
+[51 / 58] [Prepa] Checking the theorem of //egress-scrubber:scrub.tests ... (2 actions, 0 running)
+[54 / 58] Checking the theorem of //egress-scrubber:scrub; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/rattle-field-report/egress-scrubber/BUILD.bazel:3:14: Checking the theorem of //egress-scrubber:scrub failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //egress-scrubber:scrub) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name scrub --output bazel-out/k8-fastbuild/bin/egress-scrubber/scrub.theorem --threads 12 --logic-hashes ... (remaining 113 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: this hole needs `cond (masked w j) 42 b ≡ cond (masked w (j + 0)) 42 b`
+  --> egress-scrubber/proofs/Properties.antt:23:37
+   |
+23 | scrub_from-at w j (b ∷ bs) zero h = ?zero
+   |                                     ^^^^^
+    w : List ℕ
+    j : ℕ
+    b : ℕ
+    bs : List ℕ
+    h : 0 < length (b ∷ bs)  (computed: 0 < suc (length bs))
+
+error: this hole needs `get_or (scrub_from w (suc j) bs) k 0 ≡ cond (masked w (j + suc k)) 42 (get_or bs k 0)`
+  --> egress-scrubber/proofs/Properties.antt:24:40
+   |
+24 | scrub_from-at w j (b ∷ bs) (suc k) h = ?suc
+   |                                        ^^^^
+    w : List ℕ
+    j : ℕ
+    b : ℕ
+    bs : List ℕ
+    k : ℕ
+    h : suc k < length (b ∷ bs)  (computed: suc k < suc (length bs))
+
+found 2 errors
+Target //egress-scrubber:scrub failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 10.270s, Critical Path: 9.77s
+INFO: 7 processes: 48 action cache hit, 5 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-21T01:36:03+00:00 exit=1 wall=10.3s

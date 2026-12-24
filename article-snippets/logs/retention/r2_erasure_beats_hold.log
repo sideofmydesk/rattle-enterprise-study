@@ -1,0 +1,46 @@
+=== START 2026-12-23T03:26:58+00:00 bazel build //retention/bugs/r2_erasure_beats_hold:r2_erasure_beats_hold
+INFO: Invocation ID: ad5d099c-e660-474a-8709-d32022780c89
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //retention/bugs/r2_erasure_beats_hold:r2_erasure_beats_hold (1 packages loaded, 0 targets configured)
+Analyzing: target //retention/bugs/r2_erasure_beats_hold:r2_erasure_beats_hold (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //retention/bugs/r2_erasure_beats_hold:r2_erasure_beats_hold (1 packages loaded, 7 targets configured).
+[6 / 10] Checking the theorem of //retention/bugs/r2_erasure_beats_hold:r2_erasure_beats_hold; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/retention/bugs/r2_erasure_beats_hold/BUILD.bazel:3:14: Checking the theorem of //retention/bugs/r2_erasure_beats_hold:r2_erasure_beats_hold failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //retention/bugs/r2_erasure_beats_hold:r2_erasure_beats_hold) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name r2_erasure_beats_hold --output bazel-out/k8-fastbuild/bin/retention/bugs/r2_erasure_beats_hold/r2_erasure_beats_hold.theorem ... (remaining 116 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `keep` has goals that its tactic doesn't prove
+  --> retention/bugs/r2_erasure_beats_hold/src/main.rt:30:1
+   |
+30 | fn keep(today: u32, cat: u32, end: u32, hold: bool, erase: bool) -> bool
+   | ^
+      this-call : ThisCall
+      args : { today : ℕ; cat : ℕ; end : ℕ; hold : Bool; erase : Bool; }
+      ranges : { today : args.today < (2 ^ 32); cat : args.cat < (2 ^ 32); end : args.end < (2 ^ 32); }
+      if-erase : { is : args.erase ≡ true; }
+      if-cat-eq4 : { is : args.cat ≡ 4; }
+    goal returns-then-cat-eq4, line 34 : ⟦result ≡ specs.keep today cat end hold erase⟧ where today = args.today, cat = args.cat, end = args.end, hold = args.hold, erase = args.erase, result = false
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.r2_erasure_beats_hold.crate.contracts.keep-ensures-as-written {𝓁} record {} known.this-call known.args.today known.args.cat known.args.end known.args.hold known.args.erase std.Bool.false`
+      -- at `Rattle.r2_erasure_beats_hold.specs.keep known.args.today known.args.cat known.args.end known.args.hold known.args.erase` = `std.Bool.true`, `known.args.hold` = `std.Bool.true`, `known.args.cat`
+      -- = `4`, `Prim.Native.Nat.compare 1 known.args.cat` = `Prim.Native.Nat.lt`, `native.Bool.leb 1 known.args.cat` = `std.Bool.true`, `Prim.Native.Nat.compare known.args.cat 4` = `Prim.Native.Nat.eq`, `native.Bool.leb known.args.cat 4` = `std.Bool.true`, `Rattle.r2_erasure_beats_hold.specs.known known.args.cat` = `std.Bool.true`, `std.Bool.not (Rattle.r2_erasure_beats_hold.specs.known known.args.cat)`
+      -- = `std.Bool.false`, `std.Bool.◌||◌ known.args.hold (std.Bool.not (Rattle.r2_erasure_beats_hold.specs.known known.args.cat))` = `std.Bool.true`, `Prim.Native.Nat.compare known.args.cat 1`
+      -- = `Prim.Native.Nat.gt`, `native.Bool.eqb known.args.cat 1` = `std.Bool.false`, and 17 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.r2_erasure_beats_hold.crate.needs use keep-returns-then-cat-eq4-goal
+      pub keep-returns-then-cat-eq4 {𝓁} : keep-returns-then-cat-eq4-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      keep-returns-then-cat-eq4 known = grind_qf
+
+found 1 error
+Target //retention/bugs/r2_erasure_beats_hold:r2_erasure_beats_hold failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.363s, Critical Path: 2.18s
+INFO: 7 processes: 5 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T03:27:01+00:00 exit=1 wall=2.4s

@@ -1,0 +1,49 @@
+//! Age on a quote date. (Synthetic example: invented rules, no real insurer.)
+
+#![targets("x86_64-linux")]
+
+#[derive(Clone, Copy)]
+pub struct Date {
+    pub year: u32,
+    pub month: u32,
+    pub day: u32,
+}
+
+#[total]
+fn is_leap(y: u32) -> bool
+    ensures { result ≡ specs.leap y }
+{
+    (y % 4 == 0 && y % 100 != 0) || y % 400 == 0
+}
+
+/// Days before month m in a year (no leap day).
+#[total]
+fn days_before(m: u32) -> u64
+    ensures { result ≤ 334 }
+{
+    if m <= 1 { 0 } else if m == 2 { 31 } else if m == 3 { 59 } else if m == 4 { 90 }
+    else if m == 5 { 120 } else if m == 6 { 151 } else if m == 7 { 181 } else if m == 8 { 212 }
+    else if m == 9 { 243 } else if m == 10 { 273 } else if m == 11 { 304 } else { 334 }
+}
+
+/// Days from the start of year 0 to the date.
+#[total]
+fn day_number(d: Date) -> u64
+    requires { d.year ≤ 9999 }
+    ensures { result < 2 ^ 33 }
+{
+    let y = d.year as u64;
+    let leap_days = y / 4 + y / 400 - y / 100;
+    365 * y + leap_days + days_before(d.month) + d.day as u64
+}
+
+/// The driver's age on the quote date, in whole years.
+#[total]
+pub fn age_on(birth: Date, quote: Date) -> u32
+    requires { birth.year ≤ quote.year }
+    requires { quote.year ≤ 9999 }
+    ensures { result ≡ specs.age_on birth.year birth.month birth.day quote.year quote.month quote.day }
+{
+    let days = day_number(quote) - day_number(birth);
+    (days / 365) as u32
+}

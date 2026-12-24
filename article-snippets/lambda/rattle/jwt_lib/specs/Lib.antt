@@ -1,0 +1,219 @@
+-- jwt-claims-check with a payload schema (Edition 5): is a token's claims set acceptable under a
+-- policy, and is the request payload well formed and in range? The signature was checked upstream;
+-- this sees only the decoded claims and the raw payload. Invented service, synthetic data.
+--
+-- Input: exactly three lines, each ended by LF, nothing after them.
+--   policy: now=<num> iss=<tok> aud=<list> scope=<list>
+--   claims: exp=<num> nbf=<num> iss=<tok> aud=<tok> scope=<list>
+--   payload, canonical JSON, no spaces, keys in this order:
+--     {"op":"<tok>","policy_number":<num>,"amount_cents":<num>}
+-- Fields are separated by one space, in this order. <num> is 1 or more ASCII digits that fit in
+-- 64 bits (see parse_num). <tok> is 1 or more bytes from A-Z a-z 0-9 . _ : / -. <list> is one or
+-- more <tok> separated by commas. In the policy, aud lists the allowed audiences and scope the
+-- required scopes. In the claims, scope lists the granted scopes.
+--
+-- Verdict, first that applies: 1 schema error (any deviation from the format above);
+-- 2 expired (not exp > now); 3 not yet valid (not nbf ≤ now); 4 audience not allowed;
+-- 5 issuer doesn't match; 6 a required scope is missing; 7 the payload doesn't have the shape above;
+-- 8 the payload is out of range: op is not quote, bind or endorse, or policy_number is not 1..99999999,
+-- or amount_cents is over 100000000; 0 accept. The token is judged before the payload.
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, eqb, false, leb, length, ltb, not, true, ℕ,
+    ◌&&◌, ◌*◌, ◌+◌, ◌-◌, ◌||◌, ◌∷◌
+from native.List use drop, take
+
+-- Bytes and lists.
+abbrev pub index_of : ℕ → List ℕ → ℕ
+index_of b [] = 0
+index_of b (x ∷ xs) = cond (eqb x b) 0 (suc (index_of b xs))
+
+abbrev pub has : ℕ → List ℕ → Bool
+has b xs = ltb (index_of b xs) (length xs)
+
+-- Before the first b, and after it ([] if there is no b).
+abbrev pub upto : ℕ → List ℕ → List ℕ
+upto b xs = take (index_of b xs) xs
+
+abbrev pub past : ℕ → List ℕ → List ℕ
+past b xs = drop (suc (index_of b xs)) xs
+
+abbrev pub starts : List ℕ → List ℕ → Bool
+starts [] f = true
+starts (k ∷ ks) [] = false
+starts (k ∷ ks) (x ∷ xs) = eqb k x && starts ks xs
+
+abbrev pub same : List ℕ → List ℕ → Bool
+same a b = eqb (length a) (length b) && starts a b
+
+-- Tokens and lists of them.
+abbrev pub is_tok : ℕ → Bool
+is_tok b = (leb 48 b && leb b 57) || (leb 65 b && leb b 90) || (leb 97 b && leb b 122)
+  || eqb b 46 || eqb b 95 || eqb b 58 || eqb b 47 || eqb b 45
+
+abbrev pub all_tok : List ℕ → Bool
+all_tok [] = true
+all_tok (x ∷ xs) = is_tok x && all_tok xs
+
+abbrev pub tok_ok : List ℕ → Bool
+tok_ok t = ltb 0 (length t) && all_tok t
+
+-- n bounds the number of items looked at; it is always called with length + 1, which is enough.
+abbrev pub list_ok_n : List ℕ → ℕ → Bool
+list_ok_n l zero = false
+list_ok_n l (suc n) = tok_ok (upto 44 l) && (not (has 44 l) || list_ok_n (past 44 l) n)
+
+abbrev pub list_ok : List ℕ → Bool
+list_ok l = list_ok_n l (suc (length l))
+
+abbrev pub in_list_n : List ℕ → List ℕ → ℕ → Bool
+in_list_n t l zero = false
+in_list_n t l (suc n) = same t (upto 44 l) || (has 44 l && in_list_n t (past 44 l) n)
+
+-- t is one of the items of l.
+abbrev pub in_list : List ℕ → List ℕ → Bool
+in_list t l = in_list_n t l (suc (length l))
+
+abbrev pub all_in_n : List ℕ → List ℕ → ℕ → Bool
+all_in_n need l zero = false
+all_in_n need l (suc n) = in_list (upto 44 need) l && (not (has 44 need) || all_in_n (past 44 need) l n)
+
+-- Every item of need is an item of l.
+abbrev pub all_in : List ℕ → List ℕ → Bool
+all_in need l = all_in_n need l (suc (length need))
+
+-- Numbers: one or more digits; before each digit the value so far must be at most
+-- 1844674407370955160, so that value * 10 + 9 still fits in 64 bits.
+abbrev pub num_limit : ℕ
+num_limit = 1844674407370955160
+
+abbrev pub digits_from : ℕ → List ℕ → Option ℕ
+digits_from acc [] = Some acc
+digits_from acc (d ∷ ds) = cond (leb 48 d && leb d 57 && leb acc num_limit) (digits_from (acc * 10 + (d - 48)) ds) None
+
+abbrev pub parse_num : List ℕ → Option ℕ
+parse_num [] = None
+parse_num (d ∷ ds) = digits_from 0 (d ∷ ds)
+
+abbrev pub num_ok : List ℕ → Bool
+num_ok v = elim (parse_num v) [ None ↦ false | Some n ↦ true ]
+
+abbrev pub num : List ℕ → ℕ
+num v = elim (parse_num v) [ None ↦ 0 | Some n ↦ n ]
+
+-- Keys.
+abbrev pub k_now : List ℕ
+k_now = [ 110, 111, 119, 61 ]
+abbrev pub k_iss : List ℕ
+k_iss = [ 105, 115, 115, 61 ]
+abbrev pub k_aud : List ℕ
+k_aud = [ 97, 117, 100, 61 ]
+abbrev pub k_scope : List ℕ
+k_scope = [ 115, 99, 111, 112, 101, 61 ]
+abbrev pub k_exp : List ℕ
+k_exp = [ 101, 120, 112, 61 ]
+abbrev pub k_nbf : List ℕ
+k_nbf = [ 110, 98, 102, 61 ]
+
+-- The value of a field that starts with key.
+abbrev pub val : List ℕ → List ℕ → List ℕ
+val key f = drop (length key) f
+
+-- Field i of a line (0-based), and the rest of the line from field i on.
+abbrev pub from : ℕ → List ℕ → List ℕ
+from zero l = l
+from (suc i) l = past 32 (from i l)
+
+abbrev pub fld : ℕ → List ℕ → List ℕ
+fld i l = upto 32 (from i l)
+
+-- The two lines, and what follows the second.
+abbrev pub policy : List ℕ → List ℕ
+policy w = upto 10 w
+
+abbrev pub claims : List ℕ → List ℕ
+claims w = upto 10 (past 10 w)
+
+abbrev pub payload : List ℕ → List ℕ
+payload w = upto 10 (past 10 (past 10 w))
+
+abbrev pub framed : List ℕ → Bool
+framed w = has 10 w && has 10 (past 10 w) && has 10 (past 10 (past 10 w))
+  && eqb (length (past 10 (past 10 (past 10 w)))) 0
+
+-- A line's fields: each has its key and a value of its kind, and the last field ends the line.
+abbrev pub policy_ok : List ℕ → Bool
+policy_ok p =
+  starts k_now (fld 0 p) && num_ok (val k_now (fld 0 p))
+  && starts k_iss (fld 1 p) && tok_ok (val k_iss (fld 1 p))
+  && starts k_aud (fld 2 p) && list_ok (val k_aud (fld 2 p))
+  && starts k_scope (fld 3 p) && list_ok (val k_scope (fld 3 p)) && not (has 32 (from 3 p))
+
+abbrev pub claims_ok : List ℕ → Bool
+claims_ok c =
+  starts k_exp (fld 0 c) && num_ok (val k_exp (fld 0 c))
+  && starts k_nbf (fld 1 c) && num_ok (val k_nbf (fld 1 c))
+  && starts k_iss (fld 2 c) && tok_ok (val k_iss (fld 2 c))
+  && starts k_aud (fld 3 c) && tok_ok (val k_aud (fld 3 c))
+  && starts k_scope (fld 4 c) && list_ok (val k_scope (fld 4 c)) && not (has 32 (from 4 c))
+
+abbrev pub schema_ok : List ℕ → Bool
+schema_ok w = framed w && policy_ok (policy w) && claims_ok (claims w)
+
+-- The decision on well-formed input, in terms of the fields' values.
+abbrev pub decide : ℕ → List ℕ → List ℕ → List ℕ → ℕ → ℕ → List ℕ → List ℕ → List ℕ → ℕ
+decide now iss auds need exp nbf ciss caud scopes =
+  cond (not (ltb now exp)) 2 (
+  cond (not (leb nbf now)) 3 (
+  cond (not (in_list caud auds)) 4 (
+  cond (not (same ciss iss)) 5 (
+  cond (not (all_in need scopes)) 6 0))))
+
+-- The token's verdict on well-formed input (0 accepts it).
+abbrev pub token : List ℕ → ℕ
+token w = decide (num (val k_now (fld 0 (policy w)))) (val k_iss (fld 1 (policy w)))
+         (val k_aud (fld 2 (policy w))) (val k_scope (fld 3 (policy w)))
+         (num (val k_exp (fld 0 (claims w)))) (num (val k_nbf (fld 1 (claims w))))
+         (val k_iss (fld 2 (claims w))) (val k_aud (fld 3 (claims w))) (val k_scope (fld 4 (claims w)))
+
+-- The payload. Keys with their quotes and punctuation: {"op":"  then  ","policy_number":  then  "amount_cents":
+abbrev pub k_op : List ℕ
+k_op = [ 123, 34, 111, 112, 34, 58, 34 ]
+abbrev pub k_pn : List ℕ
+k_pn = [ 44, 34, 112, 111, 108, 105, 99, 121, 95, 110, 117, 109, 98, 101, 114, 34, 58 ]
+abbrev pub k_amt : List ℕ
+k_amt = [ 34, 97, 109, 111, 117, 110, 116, 95, 99, 101, 110, 116, 115, 34, 58 ]
+
+-- The op ends at the next quote (34); policy_number at the next comma (44); amount_cents at } (125).
+abbrev pub op_of : List ℕ → List ℕ
+op_of b = upto 34 (val k_op b)
+abbrev pub after_op : List ℕ → List ℕ
+after_op b = past 34 (val k_op b)
+abbrev pub pn_of : List ℕ → List ℕ
+pn_of b = upto 44 (val k_pn (after_op b))
+abbrev pub after_pn : List ℕ → List ℕ
+after_pn b = past 44 (val k_pn (after_op b))
+abbrev pub amt_of : List ℕ → List ℕ
+amt_of b = upto 125 (val k_amt (after_pn b))
+abbrev pub after_amt : List ℕ → List ℕ
+after_amt b = past 125 (val k_amt (after_pn b))
+
+abbrev pub payload_shape_ok : List ℕ → Bool
+payload_shape_ok b =
+  starts k_op b && has 34 (val k_op b) && tok_ok (op_of b)
+  && starts k_pn (after_op b) && has 44 (val k_pn (after_op b)) && num_ok (pn_of b)
+  && starts k_amt (after_pn b) && has 125 (val k_amt (after_pn b)) && num_ok (amt_of b)
+  && eqb (length (after_amt b)) 0
+
+abbrev pub op_allowed : List ℕ → Bool
+op_allowed op = same op [ 113, 117, 111, 116, 101 ] || same op [ 98, 105, 110, 100 ]
+  || same op [ 101, 110, 100, 111, 114, 115, 101 ]
+
+abbrev pub payload_verdict : List ℕ → ℕ
+payload_verdict b = cond (not (payload_shape_ok b)) 7 (
+  cond (not (op_allowed (op_of b) && leb 1 (num (pn_of b)) && leb (num (pn_of b)) 99999999
+             && leb (num (amt_of b)) 100000000)) 8 0)
+
+abbrev pub verdict : List ℕ → ℕ
+verdict w = cond (not (schema_ok w)) 1 (cond (eqb (token w) 0) (payload_verdict (payload w)) (token w))

@@ -1,0 +1,20 @@
+=== START 2026-12-23T03:48:50+00:00 bazel build //gaps/onepass-recon:recon
+INFO: Invocation ID: a545b634-98f6-4183-935e-259eb1661092
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //gaps/onepass-recon:recon (0 packages loaded, 0 targets configured)
+Analyzing: target //gaps/onepass-recon:recon (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //gaps/onepass-recon:recon (0 packages loaded, 0 targets configured).
+[6 / 10] Checking the theorem of //gaps/onepass-recon:recon; 1s disk-cache, processwrapper-sandbox
+[7 / 10] [Prepa] Checking the verdict of //gaps/onepass-recon:recon
+[7 / 10] Checking the verdict of //gaps/onepass-recon:recon; 1s disk-cache, processwrapper-sandbox
+[8 / 10] [Prepa] RattlePublish gaps/onepass-recon/recon
+INFO: Found 1 target...
+Target //gaps/onepass-recon:recon up-to-date:
+  bazel-bin/gaps/onepass-recon/recon
+INFO: Elapsed time: 12.386s, Critical Path: 12.20s
+INFO: 7 processes: 2 internal, 5 processwrapper-sandbox.
+INFO: Build completed successfully, 7 total actions
+=== END 2026-12-23T03:49:03+00:00 exit=0 wall=12.4s

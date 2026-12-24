@@ -1,0 +1,20 @@
+=== START 2026-12-23T03:13:14+00:00 bazel build //rowguard/rattle/guard:guard
+INFO: Invocation ID: 9f76a9cf-063d-4318-94f4-5fb1d5b91c93
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //rowguard/rattle/guard:guard (0 packages loaded, 0 targets configured)
+Analyzing: target //rowguard/rattle/guard:guard (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //rowguard/rattle/guard:guard (0 packages loaded, 0 targets configured).
+[6 / 10] Checking the theorem of //rowguard/rattle/guard:guard; 1s disk-cache, processwrapper-sandbox
+[7 / 10] Checking the verdict of //rowguard/rattle/guard:guard; 0s disk-cache, processwrapper-sandbox
+[8 / 10] [Prepa] RattlePublish rowguard/rattle/guard/guard
+INFO: Found 1 target...
+Target //rowguard/rattle/guard:guard up-to-date:
+  bazel-bin/rowguard/rattle/guard/guard
+INFO: Elapsed time: 4.967s, Critical Path: 4.78s
+INFO: 7 processes: 2 internal, 5 processwrapper-sandbox.
+INFO: Build completed successfully, 7 total actions
+INFO: 
+=== END 2026-12-23T03:13:19+00:00 exit=0 wall=5.0s

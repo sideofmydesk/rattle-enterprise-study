@@ -1,0 +1,18 @@
+=== START 2026-12-23T03:07:04+00:00 bazel build //lambda/rattle/jwt_lib:libjwtcheck.so //lambda/rattle/jwt_lib:jwt_lib
+INFO: Invocation ID: f6931d9a-77d3-4abf-a1a0-b1a339a8881b
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 2 targets (0 packages loaded, 0 targets configured)
+Analyzing: 2 targets (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed 2 targets (0 packages loaded, 0 targets configured).
+[19 / 21] Checking the theorem of //lambda/rattle/jwt_lib:jwt_lib; 1s disk-cache, processwrapper-sandbox
+[20 / 21] [Prepa] Checking the typing of //lambda/rattle/jwt_lib:jwt_lib
+INFO: Found 2 targets...
+INFO: Elapsed time: 3.879s, Critical Path: 3.70s
+INFO: 9 processes: 2 action cache hit, 1 internal, 8 processwrapper-sandbox.
+INFO: Build completed successfully, 9 total actions
+INFO: 
+INFO: 
+=== END 2026-12-23T03:07:08+00:00 exit=0 wall=3.9s

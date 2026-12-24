@@ -1,0 +1,38 @@
+INFO: Invocation ID: 6af57e63-299d-488d-b917-a40f9349dc67
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //step5/overflow:overflow (0 packages loaded, 0 targets configured)
+Analyzing: target //step5/overflow:overflow (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //step5/overflow:overflow (0 packages loaded, 0 targets configured).
+ERROR: /srv/workspaces/rattle-hands-on/step5/overflow/BUILD.bazel:3:14: Checking the theorem of //step5/overflow:overflow failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //step5/overflow:overflow) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name overflow --output bazel-out/k8-fastbuild/bin/step5/overflow/overflow.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `add` has goals that its tactic doesn't prove
+ --> step5/overflow/src/main.rt:4:1
+  |
+4 | fn add(a: u8, b: u8) -> u8 {
+  | ^
+      this-call : ThisCall
+      args : { a : ℕ; b : ℕ; }
+      ranges : { a : args.a < (2 ^ 8); b : args.b < (2 ^ 8); }
+    goal overflow_add-result, line 5 : (args.a + args.b) < (2 ^ 8)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ (Prim.Native.Nat.◌+◌ known.args.a known.args.b) (Prim.Native.Nat.◌^◌ 2 8)`, at `known.args.a` = `255`
+      -- `known.args.b` = `1`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.overflow.crate.needs use add-overflow_add-result-goal
+      pub add-overflow_add-result {𝓁} : add-overflow_add-result-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      add-overflow_add-result known = grind_qf
+
+found 1 error
+Target //step5/overflow:overflow failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.741s, Critical Path: 1.56s
+INFO: 4 processes: 2 disk cache hit, 2 internal.
+ERROR: Build did NOT complete successfully

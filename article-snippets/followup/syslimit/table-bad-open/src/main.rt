@@ -1,0 +1,43 @@
+//! upper, second form: the copying loop sits in a module that `specs/Allows.antt` limits to
+//! read, readv and write calls (any operands) and allocation.
+
+mod copying {
+    use std::io::{self, Read};
+
+    #[unconfined]
+    pub fn run() -> u8 {
+        // Added: open a file.
+        if std::fs::File::open("/etc/hostname").is_err() {
+            return 4;
+        }
+        let mut buf = [0u8; 4096];
+        loop {
+            let n = match io::stdin().read(&mut buf) {
+                Ok(n) => n,
+                Err(_) => return 2,
+            };
+            if n == 0 {
+                return 0;
+            }
+            let mut i: usize = 0;
+            while i < n && i < buf.len() {
+                if buf[i] >= b'a' && buf[i] <= b'z' {
+                    buf[i] = buf[i] - 32;
+                }
+                i += 1;
+            }
+            let mut done: usize = 0;
+            while done < n && n <= buf.len() {
+                match io::write(1, &buf[done..n]) {
+                    Ok(k) => done += k,
+                    Err(_) => return 3,
+                }
+            }
+        }
+    }
+}
+
+#[unconfined]
+fn main() -> u8 {
+    copying::run()
+}

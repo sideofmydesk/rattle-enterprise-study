@@ -1,0 +1,16 @@
+=== START 2026-12-23T03:37:07+00:00 bazel build //builds/egress-scrubber:scrub
+INFO: Invocation ID: 440e13c4-41b0-4dfa-8197-4ae852f656d7
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //builds/egress-scrubber:scrub (1 packages loaded, 0 targets configured)
+Analyzing: target //builds/egress-scrubber:scrub (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //builds/egress-scrubber:scrub (1 packages loaded, 7 targets configured).
+INFO: Found 1 target...
+Target //builds/egress-scrubber:scrub up-to-date:
+  bazel-bin/builds/egress-scrubber/scrub
+INFO: Elapsed time: 0.224s, Critical Path: 0.02s
+INFO: 10 processes: 5 disk cache hit, 5 internal.
+INFO: Build completed successfully, 10 total actions
+=== END 2026-12-23T03:37:07+00:00 exit=0 wall=0.2s

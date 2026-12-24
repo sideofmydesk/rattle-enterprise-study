@@ -1,0 +1,64 @@
+/// The verdict on a request head: 0 passes it.
+#[total]
+fn verdict(w: &[u8]) -> u8
+    ensures { result ≡ specs.verdict w.now }
+{
+    let first = scan_line(w, 0, 8192);
+    if !(first > 0 && crlf_at(w, first) && first + 2 <= 8192) {
+        return 2;
+    }
+    let mut p = first + 2;
+    let mut n: usize = 100;
+    let mut ok = true;
+    let mut cl: usize = 0;
+    let mut te: usize = 0;
+    'lines: loop {
+        if n == 0 {
+            return 1;
+        }
+        let l = scan_line(w, p, 8192);
+        if !(p + l + 2 <= 8192 && crlf_at(w, p + l)) {
+            return 1;
+        }
+        if l == 0 {
+            break 'lines;
+        }
+        ok = ok && line_ok(w, p, l);
+        cl += b2n(is_cl_line(w, p, l));
+        te += b2n(is_te_line(w, p, l));
+        p = p + l + 2;
+        n -= 1;
+    }
+    if !ok {
+        3
+    } else if cl >= 2 {
+        4
+    } else if cl >= 1 && te >= 1 {
+        5
+    } else if te >= 2 {
+        6
+    } else {
+        0
+    }
+}
+
+abbrev pub verdict : List ℕ → ℕ
+verdict w =
+  cond (not (request_ok w)) 2 (
+  cond (not (ends w (head0 w) max_lines)) 1 (
+  cond (not (all_ok w (head0 w) max_lines)) 3 (
+  cond (leb 2 (cl_lines w (head0 w) max_lines)) 4 (
+  cond (leb 1 (cl_lines w (head0 w) max_lines) && leb 1 (te_lines w (head0 w) max_lines)) 5 (
+  cond (leb 2 (te_lines w (head0 w) max_lines)) 6 0)))))
+
+abbrev pub request_ok : List ℕ → Bool
+request_ok w = ltb 0 (line_len w 0) && crlf_at w (line_len w 0) && leb (line_len w 0 + 2) max_head
+
+-- How many Content-Length lines, and Transfer-Encoding lines, from p up to the empty line.
+unfoldable pub cl_lines : List ℕ → ℕ → ℕ → ℕ
+cl_lines w p zero = 0
+cl_lines w p (suc n) = cond (eqb (line_len w p) 0) 0 (cond (is_cl_line w p (line_len w p)) 1 0 + cl_lines w (p + line_len w p + 2) n)
+
+unfoldable pub te_lines : List ℕ → ℕ → ℕ → ℕ
+te_lines w p zero = 0
+te_lines w p (suc n) = cond (eqb (line_len w p) 0) 0 (cond (is_te_line w p (line_len w p)) 1 0 + te_lines w (p + line_len w p + 2) n)

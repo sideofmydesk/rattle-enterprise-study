@@ -1,0 +1,357 @@
+//! Boundary guards (Edition 5, part 5): self-limit, allowed services, query guard, tool-call gate,
+//! URL check, path guard. Synthetic: invented services, hosts, tools and limits.
+
+#![targets("x86_64-linux")]
+
+/// Where the first b is in xs, or the length of xs.
+#[total]
+fn index_of(b: u8, xs: &[u8]) -> usize
+    ensures exact { result ≡ specs.index_of b xs.now }
+    ensures bounded { result ≤ length xs.now }
+{
+    let mut i: usize = 0;
+    for &x in xs {
+        if x == b {
+            return i;
+        }
+        i += 1;
+    }
+    i
+}
+
+#[total]
+fn has(b: u8, xs: &[u8]) -> bool
+    ensures { result ≡ specs.has b xs.now }
+{
+    index_of(b, xs) < xs.len()
+}
+
+/// The bytes before the first b.
+#[total]
+fn upto(b: u8, xs: &[u8]) -> &[u8]
+    ensures { result.now ≡ specs.upto b xs.now }
+{
+    &xs[..index_of(b, xs)]
+}
+
+/// The bytes after the first b, or none.
+#[total]
+fn past(b: u8, xs: &[u8]) -> &[u8]
+    ensures { result.now ≡ specs.past b xs.now }
+{
+    let i = index_of(b, xs);
+    if i < xs.len() {
+        &xs[i + 1..]
+    } else {
+        &xs[xs.len()..]
+    }
+}
+
+/// Does f start with k?
+#[total]
+fn starts(k: &[u8], f: &[u8]) -> bool
+    ensures { result ≡ specs.starts k.now f.now }
+{
+    let mut i: usize = 0;
+    for &x in k {
+        if i >= f.len() || f[i] != x {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
+#[total]
+fn same(a: &[u8], b: &[u8]) -> bool
+    ensures { result ≡ specs.same a.now b.now }
+{
+    a.len() == b.len() && starts(a, b)
+}
+
+/// What follows the key k in f (none if f is shorter).
+#[total]
+fn val<'a>(k: &[u8], f: &'a [u8]) -> &'a [u8]
+    ensures { result.now ≡ specs.val k.now f.now }
+{
+    if k.len() <= f.len() {
+        &f[k.len()..]
+    } else {
+        &f[f.len()..]
+    }
+}
+
+#[total]
+fn is_tok(b: u8) -> bool
+    ensures { result ≡ specs.is_tok b }
+{
+    (b >= b'0' && b <= b'9') || (b >= b'A' && b <= b'Z') || (b >= b'a' && b <= b'z')
+        || b == b'.' || b == b'_' || b == b':' || b == b'/' || b == b'-'
+}
+
+#[total]
+fn all_tok(t: &[u8]) -> bool
+    ensures { result ≡ specs.all_tok t.now }
+{
+    for &x in t {
+        if !is_tok(x) {
+            return false;
+        }
+    }
+    true
+}
+
+#[total]
+fn tok_ok(t: &[u8]) -> bool
+    ensures { result ≡ specs.tok_ok t.now }
+{
+    t.len() > 0 && all_tok(t)
+}
+
+#[total]
+fn list_ok_n(l: &[u8], n: usize) -> bool
+    ensures { result ≡ specs.list_ok_n l.now n }
+{
+    let mut r: &[u8] = l;
+    let mut k = n;
+    'items: loop {
+        if k == 0 {
+            return false;
+        }
+        if !tok_ok(upto(b',', r)) {
+            return false;
+        }
+        if !has(b',', r) {
+            return true;
+        }
+        r = past(b',', r);
+        k -= 1;
+    }
+}
+
+/// A comma-separated list of one or more tokens.
+#[total]
+fn list_ok(l: &[u8]) -> bool
+    ensures { result ≡ specs.list_ok l.now }
+{
+    list_ok_n(l, l.len() + 1)
+}
+
+#[total]
+fn in_list_n(t: &[u8], l: &[u8], n: usize) -> bool
+    ensures { result ≡ specs.in_list_n t.now l.now n }
+{
+    let mut r: &[u8] = l;
+    let mut k = n;
+    'items: loop {
+        if k == 0 {
+            return false;
+        }
+        if same(t, upto(b',', r)) {
+            return true;
+        }
+        if !has(b',', r) {
+            return false;
+        }
+        r = past(b',', r);
+        k -= 1;
+    }
+}
+
+/// t is one of the items of l.
+#[total]
+fn in_list(t: &[u8], l: &[u8]) -> bool
+    ensures { result ≡ specs.in_list t.now l.now }
+{
+    in_list_n(t, l, l.len() + 1)
+}
+
+#[total]
+fn all_in_n(need: &[u8], l: &[u8], n: usize) -> bool
+    ensures { result ≡ specs.all_in_n need.now l.now n }
+{
+    let mut r: &[u8] = need;
+    let mut k = n;
+    'items: loop {
+        if k == 0 {
+            return false;
+        }
+        if !in_list(upto(b',', r), l) {
+            return false;
+        }
+        if !has(b',', r) {
+            return true;
+        }
+        r = past(b',', r);
+        k -= 1;
+    }
+}
+
+/// Every item of need is an item of l.
+#[total]
+fn all_in(need: &[u8], l: &[u8]) -> bool
+    ensures { result ≡ specs.all_in need.now l.now }
+{
+    all_in_n(need, l, need.len() + 1)
+}
+
+/// One or more digits, refused if it would not fit (see `specs.num_limit`).
+#[total]
+fn parse_num(field: &[u8]) -> Option<u64>
+    ensures { result ≡ specs.parse_num field.now }
+{
+    if field.len() == 0 {
+        return None;
+    }
+    let mut value: u64 = 0;
+    for &b in field {
+        if b < b'0' || b > b'9' || value > 1844674407370955160 {
+            return None;
+        }
+        value = value * 10 + (b - b'0') as u64;
+    }
+    Some(value)
+}
+
+#[total]
+fn num_ok(v: &[u8]) -> bool
+    ensures { result ≡ specs.num_ok v.now }
+{
+    match parse_num(v) {
+        Some(_) => true,
+        None => false,
+    }
+}
+
+#[total]
+fn num(v: &[u8]) -> u64
+    ensures { result ≡ specs.num v.now }
+{
+    match parse_num(v) {
+        Some(n) => n,
+        None => 0,
+    }
+}
+
+// 1 Self-limit.
+
+#[derive(Clone, Copy)]
+pub struct Budget {
+    pub used: u64,
+    pub cap: u64,
+}
+
+#[derive(Clone, Copy)]
+pub struct Step {
+    pub ok: bool,
+    pub budget: Budget,
+}
+
+/// Take a step that costs `cost`, if the budget allows it.
+#[total]
+pub fn take(b: Budget, cost: u64) -> Step
+    requires { b.used ≤ b.cap }
+    ensures { result.ok ≡ specs.may_take b.used b.cap cost }
+    ensures { result.budget.cap ≡ b.cap }
+    ensures { result.budget.used ≡ cond result.ok (b.used + cost) b.used }
+    ensures { result.budget.used ≤ result.budget.cap }
+{
+    if cost <= b.cap - b.used {
+        Step { ok: true, budget: Budget { used: b.used + cost, cap: b.cap } }
+    } else {
+        Step { ok: false, budget: b }
+    }
+}
+
+// 2 Allowed services.
+
+/// The service is exactly one of the allow-list's comma-separated names.
+#[total]
+pub fn service_allowed(name: &[u8], allow: &[u8]) -> bool
+    ensures { result ≡ specs.service_ok name.now allow.now }
+{
+    tok_ok(name) && in_list(name, allow)
+}
+
+// 3 Query guard.
+
+pub const GET_POLICY: u32 = 1;
+pub const LIST_CLAIMS: u32 = 2;
+pub const EXPORT_ALL: u32 = 3;
+
+#[derive(Clone, Copy)]
+pub struct Query {
+    pub id: u32,
+    pub tenant: u64,
+    pub limit: u32,
+}
+
+/// The planned query may run for a caller of `caller_tenant`.
+#[total]
+pub fn query_allowed(caller_tenant: u64, q: Query) -> bool
+    ensures { result ≡ specs.query_ok caller_tenant q.id q.tenant q.limit }
+{
+    q.tenant == caller_tenant && (q.id == GET_POLICY || q.id == LIST_CLAIMS) && q.limit >= 1 && q.limit <= 100
+}
+
+// 4 Tool-call gate.
+
+/// The agent's tool call may run.
+#[total]
+pub fn tool_allowed(name: &[u8], read_tools: &[u8], write_tools: &[u8], confirmed: bool, args_len: usize) -> bool
+    ensures { result ≡ specs.tool_ok name.now read_tools.now write_tools.now confirmed args_len }
+{
+    tok_ok(name) && (in_list(name, read_tools) || (in_list(name, write_tools) && confirmed)) && args_len <= 4096
+}
+
+// 5 URL check.
+
+/// The URL is https to an allowed host, with a strict path or none.
+#[total]
+pub fn url_allowed(url: &[u8], hosts: &[u8]) -> bool
+    ensures { result ≡ specs.url_ok url.now hosts.now }
+{
+    let rest = val(b"https://", url);
+    let host = upto(b'/', rest);
+    let path = val(host, rest);
+    starts(b"https://", url) && in_list(host, hosts) && all_tok(path)
+}
+
+// 6 Path guard.
+
+/// A segment is a token that isn't . or ..
+#[total]
+fn seg_ok(s: &[u8]) -> bool
+    ensures { result ≡ specs.seg_ok s.now }
+{
+    tok_ok(s) && !same(s, b".") && !same(s, b"..")
+}
+
+#[total]
+fn path_ok_n(p: &[u8], n: usize) -> bool
+    ensures { result ≡ specs.path_ok_n p.now n }
+{
+    let mut r: &[u8] = p;
+    let mut k = n;
+    'segments: loop {
+        if k == 0 {
+            return false;
+        }
+        if !seg_ok(upto(b'/', r)) {
+            return false;
+        }
+        if !has(b'/', r) {
+            return true;
+        }
+        r = past(b'/', r);
+        k -= 1;
+    }
+}
+
+/// The relative path stays under its root: no absolute path, no . or .., no empty segment.
+#[total]
+pub fn path_allowed(p: &[u8]) -> bool
+    ensures { result ≡ specs.path_ok p.now }
+{
+    path_ok_n(p, p.len() + 1)
+}

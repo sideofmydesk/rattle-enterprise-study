@@ -1,0 +1,55 @@
+=== START 2026-12-23T12:51:17+00:00 bazel build //followup/syslimit/table-bad-open:upper
+INFO: Invocation ID: c7a37645-75df-410f-bc2e-5745e49f1382
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //followup/syslimit/table-bad-open:upper (1 packages loaded, 0 targets configured)
+Analyzing: target //followup/syslimit/table-bad-open:upper (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //followup/syslimit/table-bad-open:upper (1 packages loaded, 6 targets configured).
+[6 / 10] Checking the theorem of //followup/syslimit/table-bad-open:upper; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/followup/syslimit/table-bad-open/BUILD.bazel:3:14: Checking the theorem of //followup/syslimit/table-bad-open:upper failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //followup/syslimit/table-bad-open:upper) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name upper --output bazel-out/k8-fastbuild/bin/followup/syslimit/table-bad-open/upper.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `copying-run` has goals that its tactic doesn't prove
+ --> followup/syslimit/table-bad-open/src/main.rt:8:5
+  |
+8 |     pub fn run() -> u8 {
+  |     ^
+    given File-ghosts : fs-file-File-Ghosts
+    given loop-buf : copying-run-loop-buf → Type κ
+    given loop-i : copying-run-loop-i → Type κ
+    given loop-done : copying-run-loop-done → Type κ
+      -- copying-run-loop-buf is { this-call : ThisCall; args : { }; buf : List ℕ; buf-initial : List ℕ; target : Target; }
+      -- copying-run-loop-i is { this-call : ThisCall; args : { }; buf : List ℕ; buf-initial : List ℕ; n : ℕ; i : ℕ; i-initial : ℕ; target : Target; }
+      -- copying-run-loop-done is { this-call : ThisCall; args : { }; buf : List ℕ; n : ℕ; done : ℕ; done-initial : ℕ; target : Target; }
+      -- each loop's invariant is ⊤ until Invariants.antt gives these
+      this-call : ThisCall
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+    goal open-effects, line 10 : DoesNoOther (fs-file-impl-File-open-allows str-RefStr-Value fs-arguments-impl-AsPath-for-str-members (ops-impl-Drop-for-T-members str-RefStr-Value) File-ghosts (str-RefStr-source no_declarations []).decode this-call (str-RefStr-make-RefStr (&copying-run-string-0))) (copying-run-allows this-call)
+      open : { result : result-Result-Value fs-file-File-Value io-error-Error-Value; }
+      is_err : { result : Bool; ensures : { value : ⟦result ≡ elim self.now [ Ok _ ↦ false | Err _ ↦ true ]⟧ where self = { now = open.result; }, result = is_err.result; }; }
+    goal drop-value-effects, line 10 : DoesNoOther (result-Result-impl-Drop-drop-allows fs-file-File-Value io-error-Error-Value (fs-file-impl-Drop-for-File-members File-ghosts) io-error-Error-impl-Drop-members this-call open.result) (copying-run-allows this-call)
+    give those in proofs/Invariants.antt, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod invariants ⦃this_target : ThisTarget⦄ where
+      from Rattle.upper.crate.given use copying-run-given
+      abbrev pub copying-run {𝓁} : copying-run-given {𝓁, _}
+      copying-run = record { File-ghosts = ..; loop-buf = ..; loop-i = ..; loop-done = ..; }
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.upper.crate.needs use copying-run-open-effects-goal
+      pub copying-run-open-effects {𝓁} : copying-run-open-effects-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      copying-run-open-effects known = grind_qf
+
+found 1 error
+Target //followup/syslimit/table-bad-open:upper failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.093s, Critical Path: 1.89s
+INFO: 7 processes: 5 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T12:51:19+00:00 exit=1 wall=2.1s

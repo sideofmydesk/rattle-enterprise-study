@@ -1,0 +1,152 @@
+{
+ "h1-max": {
+  "target": "hello",
+  "rattle": {
+   "file": "programs/h1-max/src/main.rt",
+   "line": 12,
+   "A": "    println!(\"Hello, Rattle!\");",
+   "B": "    println!(\"Hello, Rattle!!\");"
+  },
+  "cargo": {
+   "file": "twins/h1-max/src/main.rs",
+   "line": 8,
+   "A": "    println!(\"Hello, Rattle!\");",
+   "B": "    println!(\"Hello, Rattle!!\");"
+  }
+ },
+ "h2-clamp": {
+  "target": "clamp",
+  "rattle": {
+   "file": "programs/h2-clamp/src/main.rt",
+   "line": 21,
+   "A": "    println!(\"clamp(5, 10, 20) = {}\", clamp(5, 10, 20));",
+   "B": "    println!(\"clamp(5, 10, 20) => {}\", clamp(5, 10, 20));"
+  },
+  "cargo": {
+   "file": "twins/h2-clamp/src/main.rs",
+   "line": 14,
+   "A": "    println!(\"clamp(5, 10, 20) = {}\", clamp(5, 10, 20));",
+   "B": "    println!(\"clamp(5, 10, 20) => {}\", clamp(5, 10, 20));"
+  }
+ },
+ "h3-at": {
+  "target": "index",
+  "rattle": {
+   "file": "programs/h3-at/src/main.rt",
+   "line": 25,
+   "A": "    println!(\"at(items, 1) = {}\", at(&items, 1));",
+   "B": "    println!(\"at(items, 1) => {}\", at(&items, 1));"
+  },
+  "cargo": {
+   "file": "twins/h3-at/src/main.rs",
+   "line": 14,
+   "A": "    println!(\"at(items, 1) = {}\", at(&items, 1));",
+   "B": "    println!(\"at(items, 1) => {}\", at(&items, 1));"
+  }
+ },
+ "h4-ticket": {
+  "target": "linear",
+  "rattle": {
+   "file": "programs/h4-ticket/src/main.rt",
+   "line": 21,
+   "A": "    println!(\"issued a ticket\");",
+   "B": "    println!(\"issued a ticket!\");"
+  },
+  "cargo": {
+   "file": "twins/h4-ticket/src/main.rs",
+   "line": 18,
+   "A": "    println!(\"issued a ticket\");",
+   "B": "    println!(\"issued a ticket!\");"
+  }
+ },
+ "h5-add": {
+  "target": "overflow",
+  "rattle": {
+   "file": "programs/h5-add/src/main.rt",
+   "line": 13,
+   "A": "    println!(\"add(100, 27) = {}\", add(100, 27));",
+   "B": "    println!(\"add(100, 27) => {}\", add(100, 27));"
+  },
+  "cargo": {
+   "file": "twins/h5-add/src/main.rs",
+   "line": 8,
+   "A": "    println!(\"add(100, 27) = {}\", add(100, 27));",
+   "B": "    println!(\"add(100, 27) => {}\", add(100, 27));"
+  }
+ },
+ "b1-authz": {
+  "target": "authz",
+  "rattle": {
+   "file": "programs/b1-authz/src/main.rt",
+   "line": 146,
+   "A": "        return 2;",
+   "B": "        return 102;"
+  },
+  "cargo": {
+   "file": "twins/b1-authz/src/main.rs",
+   "line": 59,
+   "A": "    if std::io::stdin().read_to_end(&mut input).is_err() { std::process::exit(2); }",
+   "B": "    if std::io::stdin().read_to_end(&mut input).is_err() { std::process::exit(102); }"
+  }
+ },
+ "b2-scrub": {
+  "target": "scrub",
+  "rattle": {
+   "file": "programs/b2-scrub/src/main.rt",
+   "line": 217,
+   "A": "        return 2;",
+   "B": "        return 102;"
+  },
+  "cargo": {
+   "file": "twins/b2-scrub/src/main.rs",
+   "line": 62,
+   "A": "    if std::io::stdin().read_to_end(&mut input).is_err() { std::process::exit(2); }",
+   "B": "    if std::io::stdin().read_to_end(&mut input).is_err() { std::process::exit(102); }"
+  }
+ },
+ "b3-guard": {
+  "target": "guard",
+  "rattle": {
+   "file": "programs/b3-guard/src/main.rt",
+   "line": 256,
+   "A": "        return 20;",
+   "B": "        return 120;"
+  },
+  "cargo": {
+   "file": "twins/b3-guard/src/main.rs",
+   "line": 54,
+   "A": "    if std::io::stdin().read_to_end(&mut input).is_err() { std::process::exit(20); }",
+   "B": "    if std::io::stdin().read_to_end(&mut input).is_err() { std::process::exit(120); }"
+  }
+ },
+ "b4-jwt": {
+  "target": "jwt",
+  "rattle": {
+   "file": "programs/b4-jwt/src/main.rt",
+   "line": 333,
+   "A": "        return 20;",
+   "B": "        return 120;"
+  },
+  "cargo": {
+   "file": "twins/b4-jwt/src/main.rs",
+   "line": 44,
+   "A": "    if std::io::stdin().read_to_end(&mut input).is_err() { std::process::exit(20); }",
+   "B": "    if std::io::stdin().read_to_end(&mut input).is_err() { std::process::exit(120); }"
+  }
+ },
+ "b5-recon": {
+  "target": "recon",
+  "rattle": {
+   "file": "programs/b5-recon/src/main.rt",
+   "line": 414,
+   "A": "        return 20;",
+   "B": "        return 120;"
+  },
+  "cargo": {
+   "file": "twins/b5-recon/src/main.rs",
+   "line": 57,
+   "A": "    if std::io::stdin().read_to_end(&mut input).is_err() { std::process::exit(20); }",
+   "B": "    if std::io::stdin().read_to_end(&mut input).is_err() { std::process::exit(120); }"
+  }
+ }
+}

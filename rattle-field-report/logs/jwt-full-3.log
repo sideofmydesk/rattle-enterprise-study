@@ -1,0 +1,18 @@
+=== START 2026-12-21T02:12:47+00:00 bazel build //jwt-claims-check:jwt
+INFO: Invocation ID: 6bc58c06-1225-48e0-8286-c896d7b50b17
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //jwt-claims-check:jwt (0 packages loaded, 0 targets configured)
+Analyzing: target //jwt-claims-check:jwt (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //jwt-claims-check:jwt (0 packages loaded, 0 targets configured).
+[2 / 6] Checking the theorem of //jwt-claims-check:jwt; 1s disk-cache, processwrapper-sandbox
+[3 / 6] Checking the verdict of //jwt-claims-check:jwt; 1s disk-cache, processwrapper-sandbox
+INFO: Found 1 target...
+Target //jwt-claims-check:jwt up-to-date:
+  bazel-bin/jwt-claims-check/jwt
+INFO: Elapsed time: 4.890s, Critical Path: 4.73s
+INFO: 4 processes: 2 action cache hit, 1 internal, 3 processwrapper-sandbox.
+INFO: Build completed successfully, 4 total actions
+=== END 2026-12-21T02:12:52+00:00 exit=0 wall=4.9s

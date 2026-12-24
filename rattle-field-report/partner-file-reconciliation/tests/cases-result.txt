@@ -1,0 +1,24 @@
+ok   all match: got 0 MMM, want 0 MMM
+ok   cents differ -> flagged: got 0 MF, want 0 MF
+ok   unknown ref -> flagged: got 0 F, want 0 F
+ok   duplicate ref -> both flagged: got 0 FF, want 0 FF
+ok   malformed row -> rejected, counted, no cents: got 0 MR, want 0 MR
+ok   rejected row with bad ref: got 0 R, want 0 R
+ok   count mismatch: got 2 M, want 2 M
+ok   cents mismatch: got 3 M, want 3 M
+ok   no rows: got 0 , want 0 
+ok   no ledger: got 0 F, want 0 F
+ok   overflow: got 4 FF, want 4 FF
+ok   largest readable total: got 0 FF, want 0 FF
+ok   total 2^64-1 isn't readable (parse limit) -> structure: got 1 , want 1 None
+ok   number too large -> rejected: got 0 R, want 0 R
+ok   no trailer: got 1 , want 1 None
+ok   two trailers: got 1 , want 1 None
+ok   line after trailer: got 1 , want 1 None
+ok   trailer without LF: got 1 , want 1 None
+ok   ledger line after a row: got 1 , want 1 None
+ok   malformed ledger line: got 1 , want 1 None
+ok   trailer with extra field: got 1 , want 1 None
+ok   empty input: got 1 , want 1 None
+ok   CRLF rows -> rejected: got 0 R, want 0 R
+23 cases, 0 failures

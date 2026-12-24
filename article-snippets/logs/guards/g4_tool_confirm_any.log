@@ -1,0 +1,98 @@
+=== START 2026-12-23T03:19:20+00:00 bazel build //guards/bugs/g4_tool_confirm_any:g4_tool_confirm_any
+INFO: Invocation ID: a635a269-12eb-4126-9f47-677348218b2a
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //guards/bugs/g4_tool_confirm_any:g4_tool_confirm_any (1 packages loaded, 0 targets configured)
+Analyzing: target //guards/bugs/g4_tool_confirm_any:g4_tool_confirm_any (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //guards/bugs/g4_tool_confirm_any:g4_tool_confirm_any (1 packages loaded, 6 targets configured).
+[7 / 9] [Prepa] Checking the theorem of //guards/bugs/g4_tool_confirm_any:g4_tool_confirm_any
+[7 / 9] Checking the theorem of //guards/bugs/g4_tool_confirm_any:g4_tool_confirm_any; 1s disk-cache, processwrapper-sandbox
+ERROR: /srv/workspaces/article-snippets/guards/bugs/g4_tool_confirm_any/BUILD.bazel:3:15: Checking the theorem of //guards/bugs/g4_tool_confirm_any:g4_tool_confirm_any failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //guards/bugs/g4_tool_confirm_any:g4_tool_confirm_any) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name g4_tool_confirm_any --output bazel-out/k8-fastbuild/bin/guards/bugs/g4_tool_confirm_any/g4_tool_confirm_any.theorem --threads 12 ... (remaining 112 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `tool_allowed` has goals that its tactic doesn't prove
+   --> guards/bugs/g4_tool_confirm_any/src/lib.rt:301:1
+    |
+301 | pub fn tool_allowed(name: &[u8], read_tools: &[u8], write_tools: &[u8], confirmed: bool, args_len: usize) -> bool
+    | ^
+      this-call : ThisCall
+      args : { name : slice-RefSlice-Value ℕ; read_tools : slice-RefSlice-Value ℕ; write_tools : slice-RefSlice-Value ℕ; confirmed : Bool; args_len : ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { name-length : (2 * (length args.name.now)) < (address_space target); name-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.name.now; read_tools-length : (2 * (length args.read_tools.now)) < (address_space target); read_tools-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.read_tools.now; write_tools-length : (2 * (length args.write_tools.now)) < (address_space target); write_tools-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.write_tools.now; args_len : args.args_len < (address_space target); }
+      tok_ok : { result : Bool; ensures : { value : ⟦result ≡ specs.tok_ok t.now⟧ where t = args.name, result = tok_ok.result; }; }
+      after-if-tok_ok : { value : Bool; branch :
+      | inl way
+        if-tok_ok : { is : tok_ok.result ≡ true; }
+        in_list : { result : Bool; ensures : { value : ⟦result ≡ specs.in_list t.now l.now⟧ where t = args.name, l = args.read_tools, result = in_list.result; }; }
+        after-if-in_list : { branch :
+        | inl way
+          after-if-in_list-then-tok_ok : { branch :
+          | inl way
+            if-in_list : { is : in_list.result ≡ true; }
+          | inr way
+            if-in_list : { is : in_list.result ≡ false; }
+            in_list-else-in_list : { result : Bool; ensures : { value : ⟦result ≡ specs.in_list t.now l.now⟧ where t = args.name, l = args.write_tools, result = in_list-else-in_list.result; }; }
+            if-in_list-else-in_list : { is : in_list-else-in_list.result ≡ true; }
+          }
+        | inr way
+          if-in_list : { is : in_list.result ≡ false; }
+          in_list-else-in_list : { result : Bool; ensures : { value : ⟦result ≡ specs.in_list t.now l.now⟧ where t = args.name, l = args.write_tools, result = in_list-else-in_list.result; }; }
+          if-in_list-else-in_list : { is : in_list-else-in_list.result ≡ false; }
+          if-confirmed : { is : args.confirmed ≡ true; }
+        }
+        if-args_len-le4096 : { is : args.args_len ≤ 4096; }
+        value-is : after-if-tok_ok.value ≡ true
+      | inr way
+        not-then-tok_ok : { branch :
+        | inl way
+          if-tok_ok : { is : tok_ok.result ≡ false; }
+        | inr (inl way)
+          if-tok_ok : { is : tok_ok.result ≡ true; }
+          in_list : { result : Bool; ensures : { value : ⟦result ≡ specs.in_list t.now l.now⟧ where t = args.name, l = args.read_tools, result = in_list.result; }; }
+          if-in_list : { is : in_list.result ≡ false; }
+          in_list-else-in_list : { result : Bool; ensures : { value : ⟦result ≡ specs.in_list t.now l.now⟧ where t = args.name, l = args.write_tools, result = in_list-else-in_list.result; }; }
+          if-in_list-else-in_list : { is : in_list-else-in_list.result ≡ false; }
+          if-confirmed : { is : args.confirmed ≡ false; }
+        | inr (inr way)
+          -- as in the way before, through in_list
+          after-if-in_list : { branch :
+          | inl way
+            after-if-in_list-then-tok_ok : { branch :
+            | inl way
+              if-in_list : { is : in_list.result ≡ true; }
+            | inr way
+              if-in_list : { is : in_list.result ≡ false; }
+              in_list-else-in_list : { result : Bool; ensures : { value : ⟦result ≡ specs.in_list t.now l.now⟧ where t = args.name, l = args.write_tools, result = in_list-else-in_list.result; }; }
+              if-in_list-else-in_list : { is : in_list-else-in_list.result ≡ true; }
+            }
+          | inr way
+            if-in_list : { is : in_list.result ≡ false; }
+            in_list-else-in_list : { result : Bool; ensures : { value : ⟦result ≡ specs.in_list t.now l.now⟧ where t = args.name, l = args.write_tools, result = in_list-else-in_list.result; }; }
+            if-in_list-else-in_list : { is : in_list-else-in_list.result ≡ false; }
+            if-confirmed : { is : args.confirmed ≡ true; }
+          }
+          if-args_len-le4096 : { is : 4096 < args.args_len; }
+        }
+        value-is : after-if-tok_ok.value ≡ false
+      }
+    goal returns, line 304 : ⟦result ≡ specs.tool_ok name.now read_tools.now write_tools.now confirmed args_len⟧ where name = args.name, read_tools = args.read_tools, write_tools = args.write_tools, confirmed = args.confirmed, args_len = args.args_len, result = after-if-tok_ok.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.g4_tool_confirm_any.crate.needs use tool_allowed-returns-goal
+      pub tool_allowed-returns {𝓁} : tool_allowed-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      tool_allowed-returns known = grind_qf
+
+found 1 error
+Target //guards/bugs/g4_tool_confirm_any:g4_tool_confirm_any failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 7.483s, Critical Path: 7.28s
+INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+=== END 2026-12-23T03:19:28+00:00 exit=1 wall=7.5s

@@ -1,0 +1,21 @@
+=== START 2026-12-21T02:27:25+00:00 bazel build //partner-file-reconciliation:recon
+INFO: Invocation ID: 9d6e4ca9-c30a-452a-bfb0-551fdcbb24e0
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //partner-file-reconciliation:recon (0 packages loaded, 0 targets configured)
+Analyzing: target //partner-file-reconciliation:recon (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //partner-file-reconciliation:recon (2 packages loaded, 173 targets configured).
+[54 / 58] Checking the theorem of //partner-file-reconciliation:recon; 1s disk-cache, processwrapper-sandbox
+[55 / 58] [Prepa] Checking the verdict of //partner-file-reconciliation:recon
+[55 / 58] Checking the verdict of //partner-file-reconciliation:recon; 1s disk-cache, processwrapper-sandbox
+[56 / 58] [Prepa] RattlePublish partner-file-reconciliation/recon
+INFO: Found 1 target...
+Target //partner-file-reconciliation:recon up-to-date:
+  bazel-bin/partner-file-reconciliation/recon
+INFO: Elapsed time: 12.453s, Critical Path: 12.08s
+INFO: 10 processes: 48 action cache hit, 5 internal, 5 processwrapper-sandbox.
+INFO: Build completed successfully, 10 total actions
+INFO: 
+=== END 2026-12-21T02:27:37+00:00 exit=0 wall=12.5s

@@ -1,0 +1,39 @@
+-- The properties that the field report asks of jwt-claims-check, proved about the spec.
+-- `check`'s contract is `result ≡ specs.verdict w.now`, and `main` prints `allow` only when
+-- `check` returned 0, so each one carries over to the program.
+
+from Rattle.jwt.specs use all_in, claims, decide, fld, in_list, k_aud, k_exp, k_iss, k_nbf, k_now, k_scope, num, policy, same, schema_ok, val, verdict
+from RattleGenerated.Prelude use Bool, List, cond, leb, ltb, not, true, ℕ, ◌≡◌
+
+-- What the decision core needs to return 0.
+pub decided : (now : ℕ) (iss auds need : List ℕ) (exp nbf : ℕ) (ciss caud scopes : List ℕ)
+  → decide now iss auds need exp nbf ciss caud scopes ≡ 0
+  → (ltb now exp ≡ true) × (leb nbf now ≡ true) × (in_list caud auds ≡ true)
+  × (same ciss iss ≡ true) × (all_in need scopes ≡ true)
+decided now iss auds need exp nbf ciss caud scopes h = (grind (h), grind (h), grind (h), grind (h), grind (h))
+
+-- An accepted input is well formed, and its decision core returned 0.
+pub accepted-core : (w : List ℕ) → verdict w ≡ 0
+  → (schema_ok w ≡ true)
+  × (decide (num (val k_now (fld 0 (policy w)))) (val k_iss (fld 1 (policy w)))
+         (val k_aud (fld 2 (policy w))) (val k_scope (fld 3 (policy w)))
+         (num (val k_exp (fld 0 (claims w)))) (num (val k_nbf (fld 1 (claims w))))
+         (val k_iss (fld 2 (claims w))) (val k_aud (fld 3 (claims w))) (val k_scope (fld 4 (claims w))) ≡ 0)
+accepted-core w h = (grind (h), grind (h))
+
+-- The field report's checks, for an accepted input: the schema holds, exp > now, nbf ≤ now,
+-- the claims' aud is one of the policy's, the issuers match, and every required scope is granted.
+pub accepted : (w : List ℕ) → verdict w ≡ 0
+  → (schema_ok w ≡ true)
+  × (ltb (num (val k_now (fld 0 (policy w)))) (num (val k_exp (fld 0 (claims w)))) ≡ true)
+  × (leb (num (val k_nbf (fld 1 (claims w)))) (num (val k_now (fld 0 (policy w)))) ≡ true)
+  × (in_list (val k_aud (fld 3 (claims w))) (val k_aud (fld 2 (policy w))) ≡ true)
+  × (same (val k_iss (fld 2 (claims w))) (val k_iss (fld 1 (policy w))) ≡ true)
+  × (all_in (val k_scope (fld 3 (policy w))) (val k_scope (fld 4 (claims w))) ≡ true)
+accepted w h =
+  let a = accepted-core w h in
+  let d = decided (num (val k_now (fld 0 (policy w)))) (val k_iss (fld 1 (policy w)))
+         (val k_aud (fld 2 (policy w))) (val k_scope (fld 3 (policy w)))
+         (num (val k_exp (fld 0 (claims w)))) (num (val k_nbf (fld 1 (claims w))))
+         (val k_iss (fld 2 (claims w))) (val k_aud (fld 3 (claims w))) (val k_scope (fld 4 (claims w))) a.1 in
+  (a.0, d.0, d.1, d.2, d.3, d.4)

@@ -1,0 +1,67 @@
+-- The properties that the field report asks of authz-enforcement, proved about the spec.
+-- `visible`'s contract is `result ≡ specs.visible …`, so each one carries over to the program.
+
+from Rattle.pa1_caller_trailing.specs use allowed, allows, denies, matches, visible, visible_from
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, eqb, false, not, true, ℕ, ◌&&◌, ◌++◌, ◌-◌, ◌∷◌, ◌≡◌, ◌≤◌, ◌⊎◌, inl, inr, refl
+from native.List use get_elem?
+from std.Path use ap, sym, ◌∙◌
+
+-- Deny wins: if some rule for (c, r) says deny, the decision is deny, whatever else the rules say.
+pub deny-wins : (c r : ℕ) (rules : List (ℕ × ℕ × Bool)) → denies c r rules ≡ true → allowed c r rules ≡ false
+deny-wins c r rules h = grind_qf
+
+-- No match is deny: if no rule names (c, r), the decision is deny.
+pub no-match-no-deny : (c r : ℕ) (rules : List (ℕ × ℕ × Bool)) → matches c r rules ≡ false → denies c r rules ≡ false
+no-match-no-deny c r [] h = refl
+no-match-no-deny c r (x ∷ xs) h = let tail : matches c r xs ≡ false = grind_qf in grind_qf (no-match-no-deny c r xs tail)
+
+pub no-match-no-allow : (c r : ℕ) (rules : List (ℕ × ℕ × Bool)) → matches c r rules ≡ false → allows c r rules ≡ false
+no-match-no-allow c r [] h = refl
+no-match-no-allow c r (x ∷ xs) h = let tail : matches c r xs ≡ false = grind_qf in grind_qf (no-match-no-allow c r xs tail)
+
+pub no-match-deny : (c r : ℕ) (rules : List (ℕ × ℕ × Bool)) → matches c r rules ≡ false → allowed c r rules ≡ false
+no-match-deny c r rules h = grind_qf (no-match-no-allow c r rules h)
+
+-- Every index that the component returns names a record of the caller's tenant whose decision is allow.
+-- Counting from j: the i-th returned index points j places back into the records.
+abbrev pub Sound : ℕ → ℕ → List (ℕ × ℕ × Bool) → List (ℕ × ℕ) → ℕ → Type 0
+Sound c j rules xs i = (rec : ℕ × ℕ) × (get_elem? xs (i - j) ≡ Some rec) × (j ≤ i) × (rec.0 ≡ c) × (allowed c rec.1 rules ≡ true)
+
+-- A record found further on is found here too, one place further.
+pub sound-later : (c j : ℕ) (rules : List (ℕ × ℕ × Bool)) (x : ℕ × ℕ) (xs : List (ℕ × ℕ)) (i : ℕ)
+  → Sound c (suc j) rules xs i → Sound c j rules (x ∷ xs) i
+sound-later c j rules x xs i s =
+  let one-more : i - j ≡ suc (i - suc j) = omega (s.2) in
+  let at : get_elem? (x ∷ xs) (i - j) ≡ Some s.0 = ap (λ n. get_elem? (x ∷ xs) n) one-more ∙ s.1 in
+  (s.0, at, omega (s.2), s.3, s.4)
+
+-- One record further: the first record is x, and the rest are handled by ih.
+pub sound-step : (c j : ℕ) (rules : List (ℕ × ℕ × Bool)) (x : ℕ × ℕ) (xs : List (ℕ × ℕ)) (b : Bool)
+  → (eqb x.0 c && allowed c x.1 rules ≡ b)
+  → ((k i : ℕ) → get_elem? (visible_from c (suc j) rules xs) k ≡ Some i → Sound c (suc j) rules xs i)
+  → (k i : ℕ) → get_elem? (cond b [ j ] [] ++ visible_from c (suc j) rules xs) k ≡ Some i → Sound c j rules (x ∷ xs) i
+sound-step c j rules x xs true e ih zero i h =
+  let same : j ≡ i = cc h in
+  let none-left : i - j ≡ zero = omega (same) in
+  let at : get_elem? (x ∷ xs) (i - j) ≡ Some x = ap (λ n. get_elem? (x ∷ xs) n) none-left in
+  (x, at, omega (same), grind_qf, grind_qf)
+sound-step c j rules x xs true e ih (suc k) i h = sound-later c j rules x xs i (ih k i h)
+sound-step c j rules x xs false e ih k i h = sound-later c j rules x xs i (ih k i h)
+
+pub sound-from : (c j : ℕ) (rules : List (ℕ × ℕ × Bool)) (xs : List (ℕ × ℕ)) (k i : ℕ)
+  → get_elem? (visible_from c j rules xs) k ≡ Some i → Sound c j rules xs i
+sound-from c j rules [] k i h = absurd cc
+sound-from c j rules (x ∷ xs) k i h =
+  sound-step c j rules x xs (eqb x.0 c && allowed c x.1 rules) refl (sound-from c (suc j) rules xs) k i h
+
+-- The statement for the component: each index i that `visible` returns names a record (tenant, resource)
+-- of the caller's tenant, and the decision for (caller, resource) is allow.
+pub visible-sound : (c : ℕ) (rules : List (ℕ × ℕ × Bool)) (records : List (ℕ × ℕ)) (k i : ℕ)
+  → get_elem? (visible c rules records) k ≡ Some i
+  → (rec : ℕ × ℕ) × (get_elem? records i ≡ Some rec) × (rec.0 ≡ c) × (allowed c rec.1 rules ≡ true)
+visible-sound c rules records k i h =
+  let s = sound-from c zero rules records k i h in
+  let back : i ≡ i - zero = omega in
+  (s.0, ap (λ n. get_elem? records n) back ∙ s.1, s.3, s.4)

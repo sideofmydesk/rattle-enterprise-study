@@ -1,0 +1,78 @@
+-- Auto quote rules (invented for this example; no real insurer, rate or regulation).
+--
+--  1 Age is whole years on the quote date; a Feb 29 birthday falls on Mar 1 in a year that is not a leap year.
+--  2 A driver under 16 gets no quote.
+--  3 A driver under 25 is youthful: the premium is multiplied by 150/100.
+--  4 Good-student discount: a youthful driver who is a full-time student with a GPA of 3.0 or more
+--    (30 in tenths) and no at-fault claims gets 90/100, applied after the youthful factor.
+--  5 Surcharge: exactly one at-fault claim multiplies the premium by 125/100, applied after the discount.
+--  6 A financed vehicle needs both collision and comprehensive coverage, or there is no quote.
+--  7 The deductible is at most $1,000 (100000 cents), or there is no quote.
+--  8 Two or more at-fault claims: no quote.
+--  9 The premium is in whole cents: base liability 61337, collision +40013, comprehensive +14999;
+--    each factor rounds down.
+-- 10 Monthly plan: each installment is the annual premium divided by 12, rounded up, plus a 300-cent fee.
+--    Paid in full, the one installment is the annual premium.
+-- 11 Household: any other household member who is 16 or older on the quote date (age as in rule 1)
+--    and is neither listed as a driver nor excluded means no quote. Listed members don't change the premium.
+--    (Up to two other members; a member born after the quote year is ignored.)
+
+from RattleGenerated.Prelude use Bool, cond, eqb, leb, ltb, not, ℕ, ◌%◌, ◌&&◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌||◌
+
+-- Rule 1.
+abbrev pub leap : ℕ → Bool
+leap y = (eqb (y % 4) 0 && not (eqb (y % 100) 0)) || eqb (y % 400) 0
+
+-- Whether the birthday (month bm, day bd) has come by month qm, day qd of year y.
+abbrev pub had_birthday : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+had_birthday bm bd y qm qd = cond (eqb bm 2 && eqb bd 29 && not (leap y))
+  (ltb 3 qm || (eqb qm 3 && leb 1 qd))
+  (ltb bm qm || (eqb bm qm && leb bd qd))
+
+abbrev pub age_on : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+age_on by bm bd qy qm qd = cond (had_birthday bm bd qy qm qd) (qy - by) (qy - by - 1)
+
+-- Rule 3.
+abbrev pub youthful : ℕ → Bool
+youthful age = ltb age 25
+
+-- Rule 4. Arguments: age, full-time student, GPA in tenths, at-fault claims.
+abbrev pub good_student : ℕ → Bool → ℕ → ℕ → Bool
+good_student age student gpa claims = youthful age && student && leb 30 gpa && eqb claims 0
+
+-- Rule 11, one member. Arguments: present; birth year, month, day; listed; excluded; quote year, month, day.
+abbrev pub member_blocks : Bool → ℕ → ℕ → ℕ → Bool → Bool → ℕ → ℕ → ℕ → Bool
+member_blocks present by bm bd listed excluded qy qm qd =
+  present && leb by qy && leb 16 (age_on by bm bd qy qm qd) && not listed && not excluded
+
+-- Rules 2, 6, 7, 8, 11. Arguments: age, financed, collision, comprehensive, deductible cents, at-fault claims,
+-- household clear (no member blocks).
+abbrev pub eligible : ℕ → Bool → Bool → Bool → ℕ → ℕ → Bool → Bool
+eligible age financed collision comprehensive deductible claims household_ok =
+  leb 16 age && (not financed || (collision && comprehensive)) && leb deductible 100000 && ltb claims 2
+    && household_ok
+
+-- Rule 9: the base premium in cents.
+abbrev pub base : Bool → Bool → ℕ
+base collision comprehensive = 61337 + cond collision 40013 0 + cond comprehensive 14999 0
+
+-- Rules 3, 4, 5, 9, in that order. Arguments: age, collision, comprehensive, student, GPA, claims.
+abbrev pub after_youthful : ℕ → Bool → Bool → ℕ
+after_youthful age collision comprehensive =
+  cond (youthful age) (base collision comprehensive * 150 / 100) (base collision comprehensive)
+
+abbrev pub after_discount : ℕ → Bool → Bool → Bool → ℕ → ℕ → ℕ
+after_discount age collision comprehensive student gpa claims =
+  cond (good_student age student gpa claims)
+    (after_youthful age collision comprehensive * 90 / 100)
+    (after_youthful age collision comprehensive)
+
+abbrev pub premium : ℕ → Bool → Bool → Bool → ℕ → ℕ → ℕ
+premium age collision comprehensive student gpa claims =
+  cond (eqb claims 1)
+    (after_discount age collision comprehensive student gpa claims * 125 / 100)
+    (after_discount age collision comprehensive student gpa claims)
+
+-- Rule 10. Arguments: annual premium, monthly plan.
+abbrev pub installment : ℕ → Bool → ℕ
+installment annual monthly = cond monthly ((annual + 11) / 12 + 300) annual

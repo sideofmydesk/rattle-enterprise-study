@@ -1,0 +1,101 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+pub mod Properties
+
+from Rattle.core.specs.Lemmas.Auto use auto, with_elements
+from Rattle.recon.specs use all_ok_n, byte, cents_n, cents_of, class_of, classes_n, digits_from, has, in_ledger_n, index_of, lines_n, parse_num, past, ref_count_n, ref_of, row_ok, run_len, same, upto
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, Some, cond, eqb, false, length, not, refl, true, ℕ, ◌&&◌, ◌+◌, ◌-◌, ◌<◌, ◌≡◌, ◌≤◌, ◌||◌, ◌∷◌, []
+from native.List use drop, drop-eq-get_or-cons, drop_of_length-le, get_elem?, get_elem?-eq-get_or, length-drop
+from std.List use append-nil, append_assoc
+
+-- A field that isn't empty is read by `digits_from 0`.
+pub parse_num-nonempty : (xs : List ℕ) → zero < length xs → parse_num xs ≡ digits_from zero xs
+parse_num-nonempty [] h = absurd omega
+parse_num-nonempty (x ∷ xs) h = refl
+
+-- An element found by index heads the list dropped to that index.
+pub drop-elem : (l : List ℕ) (j v : ℕ) → get_elem? l j ≡ Some v → drop j l ≡ v ∷ drop (suc j) l
+drop-elem [] j v h = absurd (grind (h))
+drop-elem (x ∷ xs) zero v h = grind (h)
+drop-elem (x ∷ xs) (suc j) v h = drop-elem xs j v h
+
+-- Each counted walk, unfolded once at a count that isn't written as `suc`, and at zero.
+pub run_len-step : (k : ℕ) (r : List ℕ) (c : ℕ) → zero < c
+  → run_len k r c ≡ cond (has 10 r && eqb (byte r 0) k) (suc (index_of 10 r) + run_len k (past 10 r) (c - 1)) 0
+run_len-step k r zero h = absurd omega
+run_len-step k r (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub run_len-none : (k : ℕ) (r : List ℕ) (c : ℕ) → c ≡ zero → run_len k r c ≡ 0
+run_len-none k r zero h = refl
+run_len-none k r (suc c) h = absurd omega
+
+pub lines_n-step : (s : List ℕ) (c : ℕ) → zero < c
+  → lines_n s c ≡ cond (has 10 s) (suc (lines_n (past 10 s) (c - 1))) 0
+lines_n-step s zero h = absurd omega
+lines_n-step s (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub lines_n-none : (s : List ℕ) (c : ℕ) → c ≡ zero → lines_n s c ≡ 0
+lines_n-none s zero h = refl
+lines_n-none s (suc c) h = absurd omega
+
+pub all_ok_n-step : (k : ℕ) (s : List ℕ) (c : ℕ) → zero < c
+  → all_ok_n k s c ≡ (not (has 10 s) || (row_ok k (upto 10 s) && all_ok_n k (past 10 s) (c - 1)))
+all_ok_n-step k s zero h = absurd omega
+all_ok_n-step k s (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub all_ok_n-none : (k : ℕ) (s : List ℕ) (c : ℕ) → c ≡ zero → all_ok_n k s c ≡ false
+all_ok_n-none k s zero h = refl
+all_ok_n-none k s (suc c) h = absurd omega
+
+pub cents_n-step : (s : List ℕ) (c : ℕ) → zero < c
+  → cents_n s c ≡ cond (has 10 s) (cond (row_ok 80 (upto 10 s)) (cents_of (upto 10 s)) 0 + cents_n (past 10 s) (c - 1)) 0
+cents_n-step s zero h = absurd omega
+cents_n-step s (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub cents_n-none : (s : List ℕ) (c : ℕ) → c ≡ zero → cents_n s c ≡ 0
+cents_n-none s zero h = refl
+cents_n-none s (suc c) h = absurd omega
+
+pub ref_count_n-step : (ref s : List ℕ) (c : ℕ) → zero < c
+  → ref_count_n ref s c ≡ cond (has 10 s) (cond (row_ok 80 (upto 10 s) && same ref (ref_of (upto 10 s))) 1 0 + ref_count_n ref (past 10 s) (c - 1)) 0
+ref_count_n-step ref s zero h = absurd omega
+ref_count_n-step ref s (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub ref_count_n-none : (ref s : List ℕ) (c : ℕ) → c ≡ zero → ref_count_n ref s c ≡ 0
+ref_count_n-none ref s zero h = refl
+ref_count_n-none ref s (suc c) h = absurd omega
+
+pub in_ledger_n-step : (ref : List ℕ) (m : ℕ) (s : List ℕ) (c : ℕ) → zero < c
+  → in_ledger_n ref m s c ≡ (has 10 s && ((same ref (ref_of (upto 10 s)) && eqb m (cents_of (upto 10 s))) || in_ledger_n ref m (past 10 s) (c - 1)))
+in_ledger_n-step ref m s zero h = absurd omega
+in_ledger_n-step ref m s (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub in_ledger_n-none : (ref : List ℕ) (m : ℕ) (s : List ℕ) (c : ℕ) → c ≡ zero → in_ledger_n ref m s c ≡ false
+in_ledger_n-none ref m s zero h = refl
+in_ledger_n-none ref m s (suc c) h = absurd omega
+
+pub classes_n-step : (s prows led : List ℕ) (c : ℕ) → zero < c
+  → classes_n s prows led c ≡ cond (has 10 s) (class_of (upto 10 s) prows led ∷ classes_n (past 10 s) prows led (c - 1)) []
+classes_n-step s prows led zero h = absurd omega
+classes_n-step s prows led (suc c) h = let e : suc c - 1 ≡ c = omega in rw (e) refl
+
+pub classes_n-none : (s prows led : List ℕ) (c : ℕ) → c ≡ zero → classes_n s prows led c ≡ []
+classes_n-none s prows led zero h = refl
+classes_n-none s prows led (suc c) h = absurd omega
+
+-- The index of a byte is at most the length, and what follows a found byte is shorter.
+pub index_of-le : (b : ℕ) (xs : List ℕ) → index_of b xs ≤ length xs
+index_of-le b [] = omega
+index_of-le b (x ∷ xs) = let ih = index_of-le b xs in grind (ih)
+
+pub past-length : (b : ℕ) (xs : List ℕ) → has b xs ≡ true → length (past b xs) + suc (index_of b xs) ≡ length xs
+past-length b xs h = let d = length-drop (suc (index_of b xs)) xs in grind (d, h)
+
+pub drop-shorter : (e : ℕ) (r : List ℕ) → e < length r → length (drop (e + 1) r) + (e + 1) ≡ length r
+drop-shorter e r h = let d = length-drop (e + 1) r in grind (d, h)
+
+pub ruleset default_tactic = (auto, with_elements, append-nil, append_assoc,
+  parse_num-nonempty, drop-eq-get_or-cons, drop_of_length-le, drop-elem,
+  get_elem?-eq-get_or, index_of-le, past-length, drop-shorter,
+  run_len-step, run_len-none, lines_n-step, lines_n-none, all_ok_n-step, all_ok_n-none, cents_n-step, cents_n-none, ref_count_n-step, ref_count_n-none, in_ledger_n-step, in_ledger_n-none, classes_n-step, classes_n-none)

@@ -1,0 +1,9 @@
+input scrub-400k.in: 28331781 bytes; outputs identical: True (exit, sha256[:12], bytes) rattle=0,8c45716c7f40,28331781 rust=0,8c45716c7f40,28331781
+rattle runs(s)=1.223 1.236 1.235 1.216 1.229 median=1.229s throughput=23.1 MB/s
+rust   runs(s)=1.146 1.206 1.152 1.212 1.235 median=1.206s throughput=23.5 MB/s
+rattle/rust median time ratio: 1.02x
+--- after the akia_mask early exit (both versions)
+input scrub-400k.in: 28331781 bytes; outputs identical: True (exit, sha256[:12], bytes) rattle=0,8c45716c7f40,28331781 rust=0,8c45716c7f40,28331781
+rattle runs(s)=1.073 1.066 1.076 1.069 1.054 median=1.069s throughput=26.5 MB/s
+rust   runs(s)=0.905 0.904 0.905 0.914 0.904 median=0.905s throughput=31.3 MB/s
+rattle/rust median time ratio: 1.18x

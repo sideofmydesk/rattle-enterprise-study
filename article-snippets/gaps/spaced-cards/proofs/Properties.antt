@@ -1,0 +1,90 @@
+-- The properties that the field report asks of egress-scrubber, proved about the spec.
+-- `scrub`'s contract is `result ≡ specs.scrub w.now`, so each one carries over to the program.
+
+from Rattle.scrub.specs use akia_at, akia_back, akia_mask, byte, card_mask, card_middle, is_digit, left_run, luhn_ok, masked, right_run, scrub, scrub_from, ssn_at, ssn_back, ssn_mask
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, cond, false, leb, length, ltb, refl, true, ℕ, ◌&&◌, ◌+◌, ◌-◌, ◌<◌, ◌≡◌, ◌≤◌, ◌||◌, ◌∷◌, [], inl, inr, ◌⊎◌
+from native.List use get_or
+from std.Path use ap, subst, sym, ◌∙◌
+
+-- The output has the input's length.
+pub scrub_from-length : (w : List ℕ) (j : ℕ) (bs : List ℕ) → length (scrub_from w j bs) ≡ length bs
+scrub_from-length w j [] = refl
+scrub_from-length w j (b ∷ bs) = grind (scrub_from-length w (suc j) bs)
+
+pub scrub-length : (w : List ℕ) → length (scrub w) ≡ length w
+scrub-length w = scrub_from-length w zero w
+
+-- Byte k of the output: `*` where the spec masks, and the input's byte elsewhere.
+pub scrub_from-at : (w : List ℕ) (j : ℕ) (bs : List ℕ) (k : ℕ)
+  → k < length bs → get_or (scrub_from w j bs) k 0 ≡ cond (masked w (j + k)) 42 (get_or bs k 0)
+scrub_from-at w j [] k h = absurd omega
+scrub_from-at w j (b ∷ bs) zero h =
+  let e : j ≡ j + 0 = omega in ap (λ n. cond (masked w n) 42 b) e
+scrub_from-at w j (b ∷ bs) (suc k) h =
+  let e : suc j + k ≡ j + suc k = omega in
+  scrub_from-at w (suc j) bs k (omega (h)) ∙ ap (λ n. cond (masked w n) 42 (get_or bs k 0)) e
+
+pub scrub-at : (w : List ℕ) (k : ℕ) → k < length w → get_or (scrub w) k 0 ≡ cond (masked w k) 42 (byte w k)
+scrub-at w k h = let e : 0 + k ≡ k = omega in scrub_from-at w zero w k h ∙ ap (λ n. cond (masked w n) 42 (byte w k)) e
+
+-- Unchanged where nothing is masked ("other bytes unchanged").
+pub unmasked-kept : (w : List ℕ) (k : ℕ) → k < length w → masked w k ≡ false → get_or (scrub w) k 0 ≡ byte w k
+unmasked-kept w k h m = grind_qf (scrub-at w k h)
+
+-- A masked byte becomes `*`.
+pub masked-star : (w : List ℕ) (k : ℕ) → k < length w → masked w k ≡ true → get_or (scrub w) k 0 ≡ 42
+masked-star w k h m = grind_qf (scrub-at w k h)
+
+-- If an SSN starts k ≤ K places before i, then `ssn_back w i K` finds it.
+pub ssn_back-hit : (w : List ℕ) (i K k : ℕ) → k ≤ K → k ≤ i → ssn_at w (i - k) ≡ true → ssn_back w i K ≡ true
+ssn_back-hit w i zero k le li h = let e : i - k ≡ i = omega in rw (sym e) h
+ssn_back-hit w i (suc K) k le li h =
+  let cases : (k ≡ suc K) ⊎ (k ≤ K) = omega in
+  elim cases [
+    | inl eq ↦ let h2 : ssn_at w (i - suc K) ≡ true = subst (λ x. ssn_at w (i - x) ≡ true) eq h in grind (h2)
+    | inr le2 ↦ grind_qf (ssn_back-hit w i K k le2 li h)
+  ]
+
+-- No SSN survives: every digit of an SSN is masked, so it is `*` in the output.
+pub ssn-masked : (w : List ℕ) (s k : ℕ) → ssn_at w s ≡ true → k ≤ 10 → is_digit (byte w (s + k)) ≡ true → masked w (s + k) ≡ true
+ssn-masked w s k h le d =
+  let e : (s + k) - k ≡ s = omega in
+  let hit : ssn_back w (s + k) 10 ≡ true = ssn_back-hit w (s + k) 10 k le (omega) (rw (e) h) in
+  grind_qf
+
+-- If a key id starts k places before i, with 4 ≤ k ≤ K, then `akia_back w i K` finds it.
+pub akia_back-hit : (w : List ℕ) (i K k : ℕ) → 4 ≤ k → k ≤ K → k ≤ i → akia_at w (i - k) ≡ true → akia_back w i K ≡ true
+akia_back-hit w i zero k four le li h = absurd omega
+akia_back-hit w i (suc K) k four le li h =
+  let cases : (k ≡ suc K) ⊎ (k ≤ K) = omega in
+  elim cases [
+    | inl eq ↦ let h2 : akia_at w (i - suc K) ≡ true = subst (λ x. akia_at w (i - x) ≡ true) eq h in grind (h2)
+    | inr le2 ↦ grind_qf (akia_back-hit w i K k four le2 li h)
+  ]
+
+-- No access key id survives: the 16 characters after `AKIA` are masked, so they are `*` in the output.
+pub akia-masked : (w : List ℕ) (s k : ℕ) → akia_at w s ≡ true → 4 ≤ k → k ≤ 19 → masked w (s + k) ≡ true
+akia-masked w s k h four le =
+  let e : (s + k) - k ≡ s = omega in
+  let hit : akia_back w (s + k) 19 ≡ true = akia_back-hit w (s + k) 19 k four le (omega) (subst (λ x. akia_at w x ≡ true) (sym e) h) in
+  grind_qf
+
+-- A card number keeps at most its first 6 and last 4 digits: a digit of a card number (a run of 13 to 19
+-- digits that passes Luhn) that the output keeps has fewer than 6 digits before it in the run, or is
+-- one of the last 4 (r counts it and the digits after it).
+pub card-kept-ends : (w : List ℕ) (i : ℕ)
+  → is_digit (byte w i) ≡ true
+  → leb 13 (left_run w i 20 + right_run w i 20) ≡ true
+  → leb (left_run w i 20 + right_run w i 20) 19 ≡ true
+  → luhn_ok w (i - left_run w i 20) (left_run w i 20 + right_run w i 20) ≡ true
+  → masked w i ≡ false
+  → (left_run w i 20 < 6) ⊎ (right_run w i 20 ≤ 4)
+card-kept-ends w i d lo hi luhn m =
+  let notmid : card_middle w i (left_run w i 20) (right_run w i 20) ≡ false = grind_qf in
+  let cases : (left_run w i 20 < 6) ⊎ (6 ≤ left_run w i 20) = omega in
+  elim cases [
+    | inl lt ↦ inl lt
+    | inr ge ↦ inr (grind only (notmid, ge, lo, hi, luhn))
+  ]
