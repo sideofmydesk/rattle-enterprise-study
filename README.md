@@ -2,7 +2,7 @@
 
 Code, contracts, proofs, planted bugs, test harnesses and raw results behind **Side Of My Desk™ Research Edition 5**: *What Can You Build in Rattle for Enterprise Systems?*
 
-**Status:** private working copy, not yet released. Paper DOI and edition page to follow.
+**Status:** released with the preprint on 24 December 2026. Paper: https://doi.org/10.5281/zenodo.25617384. An edition page for engineers will follow at https://research.sideofmydesk.com/edition-5/.
 
 - Rattle: https://github.com/anthropics/rattle, pinned to commit `3237c1496bb7566637d2bacf51c67d8c984d4e56` (initial release, 17 December 2026). Rattle itself is not included; see `EXPORT_NOTES.md`.
 - All rules and data are invented or synthetic. No real company's rules, data or code are used.
